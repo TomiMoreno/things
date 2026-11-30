@@ -48,6 +48,12 @@ h1{font-size:34px;line-height:1.05;margin:4px 0 4px;font-weight:900;text-wrap:ba
 .sw{width:52px;height:30px;border-radius:30px;background:rgba(0,0,0,.25);position:relative;flex:none;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
 .sw.on{background:var(--acc)}.sw.on::after{left:25px}
+.steps{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 44px 52px 44px;align-items:center;background:rgba(0,0,0,.16);border-radius:14px;padding:6px 6px 6px 12px;font-size:14px;line-height:1.15}
+.step button{height:40px;border-radius:10px;background:rgba(255,255,255,.16);font-size:22px;font-weight:900}
+.step button:disabled{opacity:.3}
+.step b{text-align:center;font-size:18px;white-space:nowrap}
+.note{margin:8px 2px 0;font-size:14px;opacity:.8;font-weight:700}
 .big{display:block;width:100%;min-height:56px;border-radius:18px;background:var(--acc);color:#3b2a00;font-size:20px;font-weight:900;margin-top:16px;box-shadow:0 4px 0 #c79b12}
 .big:active{transform:translateY(3px);box-shadow:0 1px 0 #c79b12}
 .big.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.22)}
@@ -150,6 +156,19 @@ details li{margin:6px 0}
         <button class="opt" data-v="medio">Medio<small>hasta 50</small></button>
         <button class="opt" data-v="dificil">Difícil<small>hasta 100</small></button>
       </div></div>
+    <div class="grp"><label>Tamaño del tablero</label>
+      <div class="seg four" id="sSize">
+        <button class="opt" data-v="chico">Chico</button><button class="opt" data-v="normal">Normal</button>
+        <button class="opt" data-v="grande">Grande</button><button class="opt" data-v="enorme">Enorme</button>
+      </div>
+      <div class="steps" id="sSteps">
+        <div class="step" data-k="cols"><span>Columnas</span><button aria-label="Menos">−</button><b></b><button aria-label="Más">+</button></div>
+        <div class="step" data-k="slots"><span>Lugares para ★</span><button aria-label="Menos">−</button><b></b><button aria-label="Más">+</button></div>
+        <div class="step" data-k="stars"><span>Estrellas</span><button aria-label="Menos">−</button><b></b><button aria-label="Más">+</button></div>
+        <div class="step" data-k="per"><span>Cuentas por ★</span><button aria-label="Menos">−</button><b></b><button aria-label="Más">+</button></div>
+      </div>
+      <p class="note" id="sNote"></p>
+    </div>
     <div class="grp">
       <div class="tog"><span>Mostrar resultados<small>Ayuda: ves la respuesta en cada carta</small></span><button class="sw" id="tRes" aria-label="Mostrar resultados"></button></div>
       <div class="tog"><span>Mover con un toque<small>La carta va sola a su lugar (piensa por vos)</small></span><button class="sw" id="tAuto" aria-label="Mover con un toque"></button></div>
@@ -191,13 +210,17 @@ details li{margin:6px 0}
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const DIFF={
-  facil:{name:'Fácil',cats:5,need:[3,4],max:20,minOp:1,fMax:10,dMax:6,qMax:10,deal:[1,2,3,4],movesF:4,time:360},
-  medio:{name:'Medio',cats:7,need:[4,6],max:50,minOp:2,fMax:12,dMax:10,qMax:12,deal:[2,3,4,5],movesF:3.2,time:480},
-  dificil:{name:'Difícil',cats:9,need:[5,7],max:100,minOp:3,fMax:15,dMax:12,qMax:15,deal:[2,3,4,5,6],movesF:2.7,time:600}};
+  facil:{name:'Fácil',max:20,minOp:1,fMax:10,dMax:6,qMax:10,movesF:4,spc:14,mf:2.2},
+  medio:{name:'Medio',max:50,minOp:2,fMax:12,dMax:10,qMax:12,movesF:3.2,spc:11,mf:1.8},
+  dificil:{name:'Difícil',max:100,minOp:3,fMax:15,dMax:12,qMax:15,movesF:2.7,spc:9,mf:1.5}};
+const SIZE={cols:[3,7],slots:[2,6],stars:[2,16],per:[3,9]};
+const minSlots=z=>Math.max(2,Math.ceil(z.stars*z.per/40));
+const PRESETS={chico:{cols:3,slots:3,stars:4,per:3},normal:{cols:4,slots:4,stars:7,per:5},grande:{cols:5,slots:5,stars:10,per:6},enorme:{cols:6,slots:6,stars:14,per:7}};
 const MODES={clasica:'Clásica',reloj:'Contrarreloj',zen:'Zen',diario:'Del día'};
 const SYM={add:'+',sub:'−',mul:'×',div:'÷'};
 const STAR='<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
-let cfg=Object.assign({mode:'clasica',diff:'medio',ops:['add','sub'],showRes:false,auto:false},store.get('msol.cfg',{}));
+let cfg=Object.assign({mode:'clasica',diff:'medio',ops:['add','sub'],showRes:false,auto:false,size:{...PRESETS.normal}},store.get('msol.cfg',{}));
+if(!cfg.size)cfg.size={...PRESETS.normal};
 let SIM=false,S=null,els={},slots={},sel=null,drag=null,screen='menu',toastT=0;
 const board=$('#board');
 
@@ -217,7 +240,7 @@ function candidates(N,ops,d){
   return g.filter(x=>x.length);
 }
 function newGame(c,seed){
-  const F={facil:2.2,medio:1.8,dificil:1.5}[c.diff];
+  const F=DIFF[c.diff].mf;
   for(let t=0;t<40;t++){
     deal(c,seed,t);
     const keep=S;S=JSON.parse(JSON.stringify(keep));SIM=true;
@@ -235,8 +258,9 @@ function deal(c,seed,attempt){
   const pool=[];for(let N=hasAS?Math.max(3,Math.round(d.max*.15)):2;N<=maxN;N++){const n=candidates(N,ops,d).reduce((s,x)=>s+x.length,0);if(n>=3)pool.push([N,n])}
   shuffle(r,pool);
   const cards={},all=[];let id=1;const used=new Set();
-  for(let k=0;k<d.cats;k++){
-    let need=ri(r,d.need[0],d.need[1]);
+  const z={...(c.size||PRESETS.normal)};z.slots=Math.max(z.slots,minSlots(z));const nr=[Math.max(3,z.per-1),z.per];
+  for(let k=0;k<z.stars;k++){
+    let need=ri(r,nr[0],nr[1]);
     let p=pool.find(([N,n])=>!used.has(N)&&n>=need);
     if(!p){const rest=pool.filter(([N])=>!used.has(N)).sort((a,b)=>b[1]-a[1]);p=rest[0];if(!p)break;need=Math.min(need,p[1])}
     const N=p[0];used.add(N);
@@ -247,7 +271,10 @@ function deal(c,seed,attempt){
     for(const [a,op,b] of eqs){cards[id]={id,t:'eq',v:N,a,op,b};all.push(id++)}
   }
   shuffle(r,all);
-  let p=0;const cols=d.deal.map(n=>{const col=all.slice(p,p+n).map(id=>({id,up:false}));p+=n;if(col.length)col[col.length-1].up=true;return col});
+  const T=all.length,nc=z.cols,cap=Math.max(nc,Math.round(T*(attempt<10?.38:.28)));
+  let dl=Array.from({length:nc},(_,i)=>Math.min(i+2,6));while(dl.reduce((a,b)=>a+b,0)>cap&&dl.some(x=>x>1))dl=dl.map(x=>Math.max(1,x-1));
+  if(attempt>=20){const st=all.filter(i=>cards[i].t==='cat'),eq=all.filter(i=>cards[i].t!=='cat'),nt=dl.reduce((a,b)=>a+b,0);all.length=0;all.push(...eq.slice(0,nt),...shuffle(r,[...st,...eq.slice(nt)]))}
+  let p=0;const cols=dl.map(n=>{const col=all.slice(p,p+n).map(id=>({id,up:false}));p+=n;if(col.length)col[col.length-1].up=true;return col});
   const stock=all.slice(p);
   const isCat=i=>cards[i].t==='cat';
   if(!cols.some(c=>c.length&&isCat(c[c.length-1].id))&&!stock.slice(0,4).some(isCat)){
@@ -257,8 +284,8 @@ function deal(c,seed,attempt){
     else{for(const c of cols)for(const o of c)if(isCat(o.id)&&!o.up&&j<0){j=1;const tmp=o.id;o.id=stock[t];stock[t]=tmp}}
   }
   const cats=Object.values(cards).filter(x=>x.t==='cat').length;
-  S={cfg:{mode:c.mode,diff:c.diff,ops:ops.slice()},seed,cards,cols,stock,waste:[],found:d.deal.map(()=>({cat:null,cards:[]})),gone:[],
-    moves:0,limit:Math.round(all.length*d.movesF/5)*5,timeLimit:d.time,elapsed:0,score:0,errors:0,good:0,hints:0,done:0,total:cats,over:null,hist:[]};
+  S={cfg:{mode:c.mode,diff:c.diff,ops:ops.slice(),size:{...z}},seed,cards,cols,stock,waste:[],found:Array.from({length:z.slots},()=>({cat:null,cards:[]})),gone:[],
+    moves:0,limit:Math.round(all.length*d.movesF/5)*5,timeLimit:Math.max(60,Math.round(T*d.spc/30)*30),elapsed:0,score:0,errors:0,good:0,hints:0,done:0,total:cats,over:null,hist:[]};
 }
 
 /* ---------- reglas ---------- */
@@ -368,11 +395,12 @@ function build(){
   for(const id in S.cards){const e=document.createElement('div');e.className='card hide';e.dataset.id=id;e.innerHTML=cardHTML(S.cards[id]);board.appendChild(e);els[id]=e}
 }
 function layout(){
-  const W=board.clientWidth,H=board.clientHeight,n=S.cols.length;
-  const gap=Math.max(6,Math.min(14,W*.025));let cw=(W-gap*(n+1))/n,ch=cw*1.38;const tab=gap*2;
-  if(ch*3.9+tab+gap*3>H){ch=Math.max(60,(H-tab-gap*3)/3.9);cw=ch/1.38}
-  const x0=(W-(n*cw+(n-1)*gap))/2,y1=gap*.4,y2=y1+ch+tab,y3=y2+ch+gap*1.3;
-  return{W,H,cw,ch,gap,x:i=>x0+i*(cw+gap),y1,y2,y3};
+  const W=board.clientWidth,H=board.clientHeight,nc=S.cols.length,nf=S.found.length,n=Math.max(nc,nf,3);
+  const gap=Math.max(5,Math.min(14,W*.025));let cw=Math.min(104,(W-gap*(n+1))/n),ch=cw*1.38;const tab=gap*2;
+  if(ch*3.9+tab+gap*3>H){ch=Math.max(54,(H-tab-gap*3)/3.9);cw=ch/1.38}
+  const row=k=>{const x0=(W-(k*cw+(k-1)*gap))/2;return i=>x0+i*(cw+gap)};
+  const y1=gap*.4,y2=y1+ch+tab,y3=y2+ch+gap*1.3;
+  return{W,H,cw,ch,gap,x:row(n),xf:row(nf),xc:row(nc),y1,y2,y3};
 }
 function render(){
   if(!S||screen!=='game')return;
@@ -382,13 +410,13 @@ function render(){
   st.classList.toggle('empty',!S.stock.length);st.querySelector('.n').textContent=S.stock.length;
   st.querySelector('.plus').innerHTML=S.stock.length||!S.waste.length?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
   st.style.opacity=S.stock.length||S.waste.length?1:.4;
-  S.found.forEach((s,f)=>{const e=slots['f'+f];place(e,L.x(f),L.y2);e.classList.toggle('occ',!!s.cat);if(s.cat)e.querySelector('.tab').textContent=s.cards.length+'/'+C(s.cat).need});
-  S.cols.forEach((c,i)=>place(slots['c'+i],L.x(i),L.y3));
+  S.found.forEach((s,f)=>{const e=slots['f'+f];place(e,L.xf(f),L.y2);e.classList.toggle('occ',!!s.cat);if(s.cat)e.querySelector('.tab').textContent=s.cards.length+'/'+C(s.cat).need});
+  S.cols.forEach((c,i)=>place(slots['c'+i],L.xc(i),L.y3));
   const P={};
   S.stock.forEach((id,k)=>P[id]={x:L.x(0),y:L.y1,z:1+k,hide:1});
   const n=S.waste.length;
   S.waste.forEach((id,k)=>{const d=n-1-k;P[id]={x:L.x(1)+Math.min(d,2)*L.cw*.3,y:L.y1,z:200-d,side:d>0,hide:d>2}});
-  S.found.forEach((s,f)=>{const ids=s.cat?[s.cat,...s.cards]:[];ids.forEach((id,k)=>P[id]={x:L.x(f),y:L.y2,z:300+k,found:1,hide:k<ids.length-2})});
+  S.found.forEach((s,f)=>{const ids=s.cat?[s.cat,...s.cards]:[];ids.forEach((id,k)=>P[id]={x:L.xf(f),y:L.y2,z:300+k,found:1,hide:k<ids.length-2})});
   S.cols.forEach((col,ci)=>{
     let nd=0,nu=0;col.forEach((o,k)=>{if(k<col.length-1)o.up?nu++:nd++});
     let fd=L.ch*.12,fu=L.cw*.32;const avail=L.H-L.y3-L.ch-4,need=nd*fd+nu*fu;
@@ -397,7 +425,7 @@ function render(){
     col.forEach((o,k)=>{
       let cnt='';const c=C(o.id);
       if(c.t==='cat'){let m=0;for(let j=k+1;j<col.length&&col[j].up&&C(col[j].id).v===c.v;j++)m++;cnt=m+'/'+c.need}
-      P[o.id]={x:L.x(ci),y,z:10+k,back:!o.up,covered:o.up&&k<col.length-1,cnt};y+=o.up?fu:fd});
+      P[o.id]={x:L.xc(ci),y,z:10+k,back:!o.up,covered:o.up&&k<col.length-1,cnt};y+=o.up?fu:fd});
   });
   const selIds=sel?sel.run:[];
   for(const id in S.cards){
@@ -423,8 +451,8 @@ function toast(t,k){if(SIM)return;const e=$('#toast');e.textContent=t;e.classNam
 /* ---------- entrada ---------- */
 function targetAt(cx,cy){
   const r=board.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,L=layout(),g=L.gap/2;
-  for(let f=0;f<S.found.length;f++)if(x>L.x(f)-g&&x<L.x(f)+L.cw+g&&y>L.y2-g*2&&y<L.y2+L.ch+g)return{zone:'found',f};
-  if(y>L.y3-g)for(let c=0;c<S.cols.length;c++)if(x>L.x(c)-g&&x<L.x(c)+L.cw+g)return{zone:'col',c};
+  for(let f=0;f<S.found.length;f++)if(x>L.xf(f)-g&&x<L.xf(f)+L.cw+g&&y>L.y2-g*2&&y<L.y2+L.ch+g)return{zone:'found',f};
+  if(y>L.y3-g)for(let c=0;c<S.cols.length;c++)if(x>L.xc(c)-g&&x<L.xc(c)+L.cw+g)return{zone:'col',c};
   return null;
 }
 board.addEventListener('pointerdown',e=>{
@@ -502,7 +530,7 @@ function end(kind){
   S.over=kind;let bonus=0;
   if(kind==='win'){bonus=100+(limited()?(S.limit-S.moves)*2:0)+(timed()?Math.max(0,S.timeLimit-S.elapsed):0);S.score+=bonus}
   const st=store.get('msol.stats',{played:0,won:0,best:{}});st.played++;if(kind==='win')st.won++;
-  const key=S.cfg.mode==='diario'?'diario'+S.seed:[S.cfg.mode,S.cfg.diff,S.cfg.ops.join('')].join('|');
+  const key=S.cfg.mode==='diario'?'diario'+S.seed:[S.cfg.mode,S.cfg.diff,S.cfg.ops.join(''),Object.values(S.cfg.size||{}).join('.')].join('|');
   const prev=st.best[key]||0,rec=kind==='win'&&S.score>prev;if(rec)st.best[key]=S.score;
   if(kind==='win'&&(!st.bestPace||S.elapsed/S.good<st.bestPace))st.bestPace=S.elapsed/S.good;
   store.set('msol.stats',st);store.del('msol.save');
@@ -533,6 +561,11 @@ function show(s){screen=s;$('#menu').classList.toggle('hidden',s!=='menu');$('#g
 function menu(){
   const on=(sel,v)=>document.querySelectorAll(sel+' .opt').forEach(b=>b.classList.toggle('on',Array.isArray(v)?v.includes(b.dataset.v):b.dataset.v===v));
   on('#sMode',cfg.mode);on('#sOps',cfg.ops);on('#sDiff',cfg.diff);
+  const pk=Object.keys(PRESETS).find(k=>Object.keys(PRESETS[k]).every(x=>PRESETS[k][x]===cfg.size[x]));on('#sSize',pk||'');
+  cfg.size.slots=Math.max(cfg.size.slots,minSlots(cfg.size));
+  document.querySelectorAll('#sSteps .step').forEach(e=>{const k=e.dataset.k,v=cfg.size[k],hi=SIZE[k][1],lo=k==='slots'?minSlots(cfg.size):SIZE[k][0];e.querySelector('b').textContent=k==='per'&&v>3?(v-1)+'–'+v:v;const b=e.querySelectorAll('button');b[0].disabled=v<=lo;b[1].disabled=v>=hi||(k!=='slots'&&k!=='cols'&&minSlots({...cfg.size,[k]:v+1})>SIZE.slots[1])});
+  const tot=cfg.size.stars*(cfg.size.per+.5);
+  $('#sNote').textContent=`Unas ${Math.round(tot)} cartas en total${cfg.size.cols>=6||cfg.size.slots>=6?' · con 6 o más, las cartas se ven más chicas':''}.`;
   $('#tRes').classList.toggle('on',cfg.showRes);$('#tAuto').classList.toggle('on',cfg.auto);
   const sv=store.get('msol.save',null);$('#bResume').classList.toggle('hidden',!sv);
   const st=store.get('msol.stats',{played:0,won:0,best:{}});
@@ -544,10 +577,13 @@ function menu(){
 document.querySelectorAll('#sMode .opt').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.v;menu()});
 document.querySelectorAll('#sDiff .opt').forEach(b=>b.onclick=()=>{cfg.diff=b.dataset.v;menu()});
 document.querySelectorAll('#sOps .opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v,i=cfg.ops.indexOf(v);if(i>=0){if(cfg.ops.length>1)cfg.ops.splice(i,1)}else cfg.ops.push(v);cfg.ops.sort((a,b)=>'add sub mul div'.indexOf(a)-'add sub mul div'.indexOf(b));menu()});
+document.querySelectorAll('#sSize .opt').forEach(b=>b.onclick=()=>{cfg.size={...PRESETS[b.dataset.v]};menu()});
+document.querySelectorAll('#sSteps .step').forEach(e=>{const k=e.dataset.k,[lo,hi]=SIZE[k];const b=e.querySelectorAll('button');
+  b[0].onclick=()=>{cfg.size[k]=Math.max(k==='slots'?minSlots(cfg.size):lo,cfg.size[k]-1);menu()};b[1].onclick=()=>{cfg.size[k]=Math.min(hi,cfg.size[k]+1);menu()}});
 $('#tRes').onclick=()=>{cfg.showRes=!cfg.showRes;menu()};
 $('#tAuto').onclick=()=>{cfg.auto=!cfg.auto;menu()};
 $('#bPlay').onclick=()=>start(cfg);
-$('#bDaily').onclick=()=>start({mode:'diario',diff:'medio',ops:['add','sub','mul','div']},today());
+$('#bDaily').onclick=()=>start({mode:'diario',diff:'medio',ops:['add','sub','mul','div'],size:{...PRESETS.normal}},today());
 $('#bResume').onclick=()=>{const sv=store.get('msol.save',null);if(!sv)return;S=sv;S.hist=S.hist||[];sel=null;show('game');build();requestAnimationFrame(()=>{render();hud()})};
 $('#hero').innerHTML=[['7','mul','8',56,-14,6],null,['60','sub','4',56,14,64]].map((c,i)=>{
   const x=i*28+12,base=`style="--cw:84px;--ch:116px;left:calc(50% - 42px + ${(i-1)*70}px);top:${i===1?0:22}px;transform:rotate(${(i-1)*12}deg);z-index:${i===1?3:1}"`;
