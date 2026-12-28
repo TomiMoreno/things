@@ -1,0 +1,106 @@
+[
+  {
+    "id": "encajonado",
+    "title": "Encajonado",
+    "type": "game",
+    "date": "2026-12",
+    "path": "encajonado/index.html",
+    "cover": "covers/encajonado.webp",
+    "code": "https://github.com/TomiMoreno/things/tree/main/encajonado",
+    "description": {
+      "es": "Un cartero encerrado en una caja llena de bichos. Arcade de plataformas y disparos en 16 bits, con jefes y modo historia.",
+      "en": "A mailman locked in a box full of bugs. A 16-bit platform shooter with bosses and a story mode."
+    }
+  },
+  {
+    "id": "solitario-matematico",
+    "title": "Solitario Matemático",
+    "type": "game",
+    "date": "2026-11",
+    "path": "solitario-matematico/index.html",
+    "cover": "covers/solitario-matematico.webp",
+    "code": "https://github.com/TomiMoreno/things/tree/gh-pages/solitario-matematico",
+    "description": {
+      "es": "Un solitario donde se juntan las cuentas que dan el mismo resultado. Se puede instalar y jugar sin conexión.",
+      "en": "A solitaire where you match sums that share a result. Installable, and it works offline."
+    }
+  },
+  {
+    "id": "tahir",
+    "title": "Tahir",
+    "type": "game",
+    "date": "2026-01",
+    "url": "https://tahirgame.vercel.app",
+    "cover": "covers/tahir.webp",
+    "code": "https://github.com/TomiMoreno/tahir",
+    "description": {
+      "es": "Tres en línea sobre un tablero de proporción áurea: ponés tres fichas y después las deslizás. De a dos o contra la máquina.",
+      "en": "Three in a row on a golden-ratio board: place three pieces, then slide them. Two players or against the computer."
+    }
+  },
+  {
+    "id": "queens",
+    "title": "Queens",
+    "type": "game",
+    "date": "2025-07",
+    "url": "https://queens-game-flame.vercel.app",
+    "cover": "covers/queens.webp",
+    "code": "https://github.com/TomiMoreno/queens",
+    "description": {
+      "es": "Una reina por fila, por columna y por color, sin que se toquen. Con mapas al azar y un botón que lo resuelve.",
+      "en": "One queen per row, column and color, none of them touching. With random maps and a solve button."
+    }
+  },
+  {
+    "id": "factorize-or-die",
+    "title": "Factorize or Die",
+    "type": "game",
+    "date": "2023-01",
+    "url": "https://factorize-or-die.vercel.app",
+    "cover": "covers/factorize-or-die.webp",
+    "code": "https://github.com/TomiMoreno/factorize-or-die",
+    "description": {
+      "es": "Factorizá el número en primos antes de que se acabe el tiempo.",
+      "en": "Break the number into primes before time runs out."
+    }
+  },
+  {
+    "id": "waves-v2",
+    "title": "Waves v2",
+    "type": "visual",
+    "date": "2024-03",
+    "url": "https://www.tomimoreno.com/waves-v2.html",
+    "cover": "covers/waves-v2.webp",
+    "code": "https://github.com/TomiMoreno/Portfolio/blob/main/public/waves-v2.html",
+    "description": {
+      "es": "Corrientes de partículas movidas por ruido de Perlin.",
+      "en": "Currents of particles moved by Perlin noise."
+    }
+  },
+  {
+    "id": "waves-v1",
+    "title": "Waves v1",
+    "type": "visual",
+    "date": "2024-03",
+    "url": "https://www.tomimoreno.com/waves-v1.html",
+    "cover": "covers/waves-v1.webp",
+    "code": "https://github.com/TomiMoreno/Portfolio/blob/main/public/waves-v1.html",
+    "description": {
+      "es": "La primera versión de las olas con ruido de Perlin.",
+      "en": "The first take on the Perlin noise waves."
+    }
+  },
+  {
+    "id": "pi-one-by-one",
+    "title": "Pi one by one",
+    "type": "tool",
+    "date": "2024-03",
+    "path": "piOneByOne.html",
+    "cover": "covers/pi-one-by-one.webp",
+    "code": "https://github.com/TomiMoreno/things/blob/main/piOneByOne.html",
+    "description": {
+      "es": "Los dígitos de pi de a uno, para copiarlos en un cuaderno.",
+      "en": "The digits of pi one at a time, to copy them into a notebook."
+    }
+  }
+]
