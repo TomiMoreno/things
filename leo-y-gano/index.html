@@ -595,6 +595,67 @@ body.un #keys .k{width:auto;height:50px;padding:0 14px;font-size:25px}
 .mode[aria-pressed=true]{background:#fff;color:#1840b8}
 @media(max-height:740px){#parade svg{width:40px;height:40px}#parade svg:nth-child(n+8){display:none}.mt{margin:4px 0 2px}.hi{margin-bottom:10px}.dif{min-height:66px;padding:8px 16px}.dif b{font-size:24px}.mrow{margin-top:12px}}
 @media(max-height:740px){.hi{font-size:17px}.mode{min-height:50px}.adv{min-height:60px;margin-bottom:10px}.difs{gap:10px}}
+
+/* Colecciones y evoluciones */
+#stage{position:relative;isolation:isolate}
+#stage.ascended{border-radius:14px;box-shadow:0 0 0 4px #ffd343,0 0 22px #ffb52d85}
+#stage .ascFrame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#stage.ascended>.sc{filter:saturate(1.18)}
+.ascFrame .burst{transform-origin:160px 120px;animation:ascBurst 1.4s ease-out both}
+.ascFrame .gem{animation:ascGem 1.7s var(--wait) ease-in-out infinite alternate}
+@keyframes ascBurst{0%{transform:scale(.08);opacity:0}22%{opacity:1}100%{transform:scale(1.18);opacity:0}}
+@keyframes ascGem{from{opacity:.28}to{opacity:1}}
+#forms{display:flex;justify-content:center;gap:4px;margin:6px auto 12px}
+#forms[hidden]{display:none}
+#forms button,#albumTabs button{font-size:15px;font-weight:bold;color:inherit;background:transparent;border:2px solid currentColor;border-radius:14px;padding:6px 11px;min-height:40px}
+#forms button[aria-pressed=true],#albumTabs button[aria-pressed=true]{background:#ffe060;color:#402700;border-color:#db9320}
+#albumTabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 0;background:var(--panel);position:sticky;top:-16px;z-index:3}
+#chest .big.close{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 #157030,0 18px 0 var(--panel)}
+#chest .box{scroll-padding:82px 0}
+@media(max-width:365px){#albumTabs button{padding:5px 6px;font-size:13px}}
+@media(max-height:500px){#albumTabs,#chest .big.close{position:static}}
+#evoHelp{font-size:16px;margin:4px 0 10px}
+.it.evolved,.lq.evolved{background:linear-gradient(145deg,#fff8be,#ffcd51);box-shadow:inset 0 0 0 2px #ec9714;color:#4a2705}
+.it.evolved::before{content:"★";position:absolute;left:4px;top:1px;color:#a55300}
+.it .copies{display:flex;gap:3px;justify-content:center;margin:4px}
+.copies b{height:6px;width:16px;background:currentColor;opacity:.2;border-radius:3px}
+.copies b.lit{background:#e89a00;opacity:1}
+#inv h3{clear:both}
+#inv .alb:empty{display:none}
+#inv .it.no svg{filter:brightness(0);opacity:.18}
+#sub .evoTag{background:#ffda4f;color:#512b09}
+.sc .pkHero{transform-box:view-box;transform-origin:0 0;animation:pkJump 2.2s ease-in-out infinite}
+.sc .pkHero.vuelo,.sc .pkHero.flota{animation:pkFly 3s ease-in-out infinite}
+.sc .pkHero.carrera{animation:pkRace 2s ease-in-out infinite}
+.sc .pkHero.giro{animation:pkTurn 2.6s ease-in-out infinite}
+.sc .pkHero.paso,.sc .pkHero.motor{animation:pkWalk 1.1s ease-in-out infinite}
+.sc .pkHero.absorbe{animation:pkEat 1.9s ease-in-out infinite}
+.sc .pkArm{transform-origin:center top;animation:pkWave 1.3s ease-in-out infinite alternate}
+.sc .pkWing{transform-origin:left center;animation:pkWave .45s ease-in-out infinite alternate}
+.sc .pkOrbit{animation:pkWheel 16s linear infinite}
+.sc .pkWheel{animation:pkWheel .6s linear infinite}
+.sc .pkSpark{animation:pkSpark 1.9s ease-out infinite}
+.sc .pkIn .pkSpark{animation-direction:reverse}
+.pkAuto{opacity:0}
+.sc .pkBot,.sc .pkAuto{transform-origin:center bottom;animation:pkShift 4s infinite}
+.sc .pkAuto{animation-delay:-2s}
+@keyframes pkShift{0%,48%,100%{opacity:0;transform:scale(1.18,.12)}50%,98%{opacity:1;transform:none}}
+@keyframes pkSpark{0%{transform:translateY(-16px) scale(.2);opacity:0}45%{opacity:1}100%{transform:translateY(-151px) rotate(145deg);opacity:0}}
+@keyframes pkJump{10%,70%{transform:none}20%,57%{transform:translateY(10px) scale(1.06,.84)}38%{transform:translateY(-20px) rotate(-9deg)}}
+@keyframes pkFly{22%{transform:translate(-24px,-13px) rotate(-8deg)}65%{transform:translate(24px,7px) rotate(9deg)}}
+@keyframes pkRace{0%,100%{transform:translateX(-42px)}45%{transform:translateX(42px) rotate(6deg)}60%{transform:translateX(36px) rotate(-5deg)}}
+@keyframes pkTurn{0%,22%{transform:none}50%,100%{transform:rotate(360deg)}}
+@keyframes pkWalk{25%{transform:translateY(5px) rotate(5deg)}75%{transform:translateY(5px) rotate(-5deg)}}
+@keyframes pkEat{50%{transform:scale(1.15)}}
+@keyframes pkWave{from{transform:rotate(-12deg)}to{transform:rotate(22deg)}}
+@media(prefers-reduced-motion:no-preference){.pkRoad{animation:pkRoad .32s linear infinite}}
+@keyframes pkRoad{to{stroke-dashoffset:-48}}
+@keyframes pkWheel{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+ .sc .pkHero,.sc .pkHero *,.sc .pkSpark,.sc .pkOrbit,.ascFrame *{animation:none!important}
+ .sc .pkSpark,.ascFrame .burst{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -640,11 +701,13 @@ body.un #keys .k{width:auto;height:50px;padding:0 14px;font-size:25px}
 
 <div class="ov" id="res" hidden><div class="lb"><p id="rt"></p><div id="rs" class="s3"></div><p id="rp"></p><button class="big" id="rgo"></button><button class="big" id="rag">Jugarlo de nuevo ↻</button></div></div>
 
-<div class="ov" id="fx" hidden><div class="box" id="fxb"><div id="stage"></div><p id="cap"></p><p id="sub"></p><button class="big" id="go">¡Seguir! →</button></div></div>
+<div class="ov" id="fx" hidden><div class="box" id="fxb"><div id="stage"></div><p id="cap"></p><p id="sub"></p><div id="forms" hidden><button data-form="base">Inicial</button><button data-form="plus">★ Evolución</button></div>
+<button class="big" id="go">¡Seguir! →</button></div></div>
 
 <div class="ov" id="chest" hidden><div class="box">
   <h2>Mi cofre</h2>
-  <div id="inv"></div>
+  <p id="evoHelp"></p><div id="albumTabs"><button data-filter="all">Todas</button><button data-filter="near">Falta una</button><button data-filter="plus">★ Evoluciones</button></div>
+<div id="inv"></div>
   <p id="stat"></p>
   <div class="row"><button class="ghost" id="rst">Empezar de cero</button><button class="danger" id="rsty" hidden>Sí, borrar todo</button></div>
   <button class="big close">Volver</button>
@@ -684,9 +747,69 @@ const G=[['ta-za','ma-te','le-che'],['lo-bo','pe-rro'],['va-ca','to-ro','ca-bra'
 const grp=k=>G.find(g=>g.includes(k))||[k];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const DIF={f:{lv:['1'],n:4,sim:1},m:{lv:['1','2'],n:6,sim:3},d:{lv:['2','3'],n:9,sim:6}};
+const packs=[
+ ['elem','Criaturas elementales','islas','salto',[
+  ['volt','Voltín, ratón eléctrico','mouse','ffca29','fa6145','rayo'],
+  ['fuego','Lumbre, dragón de fuego','dragon','ff7048','ffdd56','fuego'],
+  ['gota','Ola, tortuga acuática','shell','41cbe6','168ba3','agua']]],
+ ['astro','Guerreros del cosmos','cosmos','vuelo',[
+  ['nova','Nova, puño solar','fighter','ff852e','2548b7','fuego'],
+  ['zen','Zen, guardián lunar','fighter','803be0','47edf8','rayo']]],
+ ['dojo','Tortugas del dojo','ciudad','giro',[
+  ['junco','Junco y su bastón','dojo','7bce59','2655d9','viento'],
+  ['cana','Caña y sus abanicos','dojo','42c48c','ea395d','flor'],
+  ['musgo','Musgo y su martillo','dojo','a1d53c','8c38c9','rayo'],
+  ['loto','Loto y su disco','dojo','49c879','f97919','fuego']]],
+ ['can','Rescate canino','islas','salto',[
+  ['bomba','Chorro, perro bombero','dog','ffdfac','ed3743','agua'],
+  ['nube','Nube, perrita piloto','dog','fff5eb','bd50ce','viento'],
+  ['pala','Pala, cachorro constructor','dog','bf7849','ffbf16','rayo']]],
+ ['pista','Autos de carrera','pista','carrera',[
+  ['brio','Brío, auto de rally','car','ef364e','ffdd38','fuego'],
+  ['curva','Curva, auto de pista','car','16bfcd','673dc5','rayo']]],
+ ['juguete','Juguetes viajeros','cosmos','salto',[
+  ['lazo','Lazo, vaquero de cuerda','cow','c77939','41dbce','viento'],
+  ['orbita','Órbita, astronauta','space','f4faff','8a58ea','rayo']]],
+ ['hielo','Reino de hielo','nieve','flota',[
+  ['iris','Iris, princesa de hielo','ice','47bfe8','ecfaff','nieve'],
+  ['copito','Copito, muñeco de nieve','snow','fcffff','ee476b','nieve']]],
+ ['dino','Dinosaurios','selva','paso',[
+  ['rex','Rugido, tiranosaurio','rex','82ce44','ff8b28','fuego'],
+  ['rap','Flecha, velocirraptor','rap','39c6aa','3360c9','viento'],
+  ['tri','Trino, triceratops','tri','d485ee','944bb8','flor']]],
+ ['mecha','Robots convertibles','ciudad','motor',[
+  ['eje','Eje, robot de rally','bot','326ee9','ffae26','rayo'],
+  ['biela','Biela, robot de pista','bot','f35445','42eceb','fuego']]],
+ ['capa','Héroes de la ciudad','ciudad','vuelo',[
+  ['eco','Eco, héroe murciélago','bat','494377','ffe652','viento'],
+  ['cent','Centella, la velocista','speed','ff4c31','ffdc34','rayo'],
+  ['alto','Cielo, héroe volador','fly','1483da','ff497f','agua']]],
+ ['arena','Liga de luchadores','pista','giro',[
+  ['mazo','Mazo, campeón de la arena','fighter','e43968','fed23b','fuego'],
+  ['guante','Guante, campeona de la arena','fighter','0abca5','7638c5','rayo']]],
+ ['pom','Pompón y sus poderes','cosmos','absorbe',[
+  ['pompon','Pompón, cometa glotón','puff','ff88be','9656f7','flor']]],
+ ['reino','Reino saltarín','islas','salto',[
+  ['brote','Brote, dinosaurio del bosque','rex','35ce86','ffef41','flor'],
+  ['rosa','Rosa, princesa del jardín','ice','ff65a0','ffdd49','flor'],
+  ['roca','Roca, rey tortuga','shell','ffad34','269c72','fuego']]],
+ ['bosque','Amigos de Turbo','selva','carrera',[
+  ['zorro','Vela, zorro volador','fox','ff9225','37d8ef','viento'],
+  ['pua','Púa, equidna luchador','spine','d83455','ffcf40','rayo']]],
+ ['pixel','Bestias de bloques','noche','paso',[
+  ['cubo','Cubote, monstruo de bloques','cube','81da52','225b52','rayo'],
+  ['onix','Ónix, dragón de bloques','pixel','483d70','de67ff','fuego']]]
+];
 const GRS=['ara','esc','gig','ama','gru','noel','bloq','ava','pla','ti','to','tu','ru','tb','pa'];
 
-const DEF={v:6,st:{},mis:null,pq:[],dias:0,sq:0,keys:0,box:0,pend:null,prog:0,run:null,set:{nm:'',mode:'r',dif:'f',caps:true,syl:false,snd:true,gr:GRS.slice()},inv:{ok:0,bad:0},alb:{},slots:[],bag:[],miss:[],turn:0,cur:null,last:null,scr:'menu'};
+const packKeys=packs.map(p=>p[0]);
+GRS.push(...packKeys);
+const groupOptions=document.querySelector('[data-s="gr"]');
+for(const [key,label] of packs){
+ const button=document.createElement('button');button.dataset.v=key;button.textContent=label;
+ groupOptions.append(button);
+}
+const DEF={v:7,st:{},mis:null,pq:[],dias:0,sq:0,keys:0,box:0,pend:null,prog:0,run:null,set:{nm:'',mode:'r',dif:'f',caps:true,syl:false,snd:true,gr:GRS.slice()},inv:{ok:0,bad:0},alb:{},slots:[],bag:[],miss:[],turn:0,cur:null,last:null,scr:'menu'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF);
 const KEY='leoygano-v1';
@@ -1396,6 +1519,123 @@ Object.assign(ICO,{pa1:()=>sv('-52 -152 100 100',pili()),pa2:()=>sv('-68 -122 13
 
 const RW=[['ara','ar1','Araña Sombra'],['ara','ar2','Araña Chispa'],['ara','ar3','Araña Lila'],['ara','w','Araña Coral'],['ara','w2','Araña Coral al revés'],['ti','ti1','Tito y el bloque estrella'],['ti','ti2','Tito contra Bellotón'],['ti','ti3','Tito y la lava'],['to','to1','Toto y el fantasma'],['to','to2','Toto supersalto'],['tu','tu1','Turbo a toda velocidad'],['tu','tu2','Turbo rebota'],['tu','tu3','Turbo contra el robot'],['tb','tb1','Tripulante mecánico'],['tb','tb2','Pícaro el alien'],['ru','ru1','Mili y su monopatín'],['ru','ru2','Papá Rulo y la pizza'],['esc','esc','Capitán Rayo'],['gig','gig','Coloso de piedra'],['ama','ama','Pompitas'],['gru','gru','Yeti gruñón'],['noel','noel','Papá Noel'],['bloq','d','Gema turquesa'],['bloq','tnt','Bloque explosivo'],['ava','c','Avatar saltarín'],['ava','obb','Avatar en las plataformas'],['pla','s','Planta lanzasemillas'],['pla','gir','Girasol'],['pa','pa1','Pili la flamenca guitarrista'],['pa','pa2','Don Bubo y su batería'],['pa','pa3','Tucho y las maracas']].map(([g,id,n])=>({g,id,n}));
 const MG=[['Mt',[],'Trofeo dorado'],['Meq',['ara','esc','gig'],'Equipo de héroes'],['Mnav',['noel','gru'],'Noche de Navidad'],['Mmina',['bloq'],'Mega mina'],['Mjar',['pla'],'Jardín salvado'],['Mfie',['ama','ava'],'Fiesta de Pompitas'],['Mar',['ara'],'Equipo Araña'],['Mti',['ti'],'Tito llega a la meta'],['Mtu',['tu'],'Turbo en el rulo'],['Mca',['ti','to','tu'],'La gran carrera'],['Mtb',['tb'],'¡Al espacio!'],['Mru',['ru'],'Familia Rulos'],['Mpa',['pa'],'El gran concierto pajarero']].map(([id,gs,n])=>({id,gs,n}));
+// Los dibujos usan el mismo sistema de coordenadas para la miniatura y el premio.
+function packArt([id,,kind,base,trim],plus=false){
+ const c='#'+base,a='#'+trim,ink='#18233f',w='#fff',gold='#ffcf36',skin='#ffcb96';
+ const path=(d,f,s=2.6)=>`<path d="${d}" fill="${f}" stroke-width="${s}"/>`;
+ const oval=(x,y,r,h,f,s=2.6)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${f}" stroke-width="${s}"/>`;
+ const box=(x,y,b,h,f,r=5)=>`<rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${r}" fill="${f}"/>`;
+ const pair=fn=>[1,-1].map(k=>`<g transform="scale(${k} 1)">${fn(k)}</g>`).join('');
+ const star=(x,y,r)=>path(star5(x,y,r),gold,1.6);
+ const human=['cow','space','ice','fighter','speed','fly'].includes(kind);
+ const turtle=['dojo','shell'].includes(kind),dino=['rex','rap','tri','dragon'].includes(kind);
+ const square=['cube','pixel','bot'].includes(kind),royal=kind==='ice'||id==='roca';
+ const wings=pair(()=>`<g class="pkWing">${path('M20 -9Q41 -32 60 -30Q60 -15 51 -10L58 -10Q52 2 42 3L49 6Q39 17 20 11Z',plus?gold:a)}${path('M26 4L48 -16','none',2)}</g>`);
+ const eyes=pair(()=>oval(14,-10,5,7,ink,0)+oval(15,-13,2.2,2.2,w,0));
+ const smile=path('M-6 -3Q0 4 6 -3','none');
+ const medal=plus?star(0,24,10):oval(0,24,5,5,a);
+ const wheel=pair(()=>`<g class="pkWheel">${oval(31,29,13,13,ink)}${oval(31,29,8,8,w,0)}${path('M31 22V36M24 29H38',a,3)}</g>`);
+ const car=box(-48,1,96,29,c,11)+path('M-35 1L-24 -23Q0 -32 24 -23L35 1Z','#c1f4ff')+eyes+path('M-10 15Q0 25 10 15','none')+pair(()=>box(29,6,13,7,gold,3)+path('M15 5L22 5L15 26H8Z',a,0))+wheel+(plus?star(0,-29,11):'');
+ let back='',body='',head='',top='',face=eyes+smile;
+ if(['fly','speed','fighter','ice'].includes(kind))back+=path('M-11 5Q-52 11 -55 45L-29 38L-19 48L18 10Z',a);
+ if(kind==='mouse')back+=path('M17 31L43 25L34 12L55 -2L45 13L57 25L23 41Z',a);
+ if(kind==='fox')back+=path('M16 27Q40 28 52 -15Q68 35 20 41Z',c)+path('M42 7L52 -15L55 10L48 7L46 13Z',w,1);
+ if(turtle)back+=oval(0,15,35,30,a)+pair(()=>path('M15 -3L31 15L18 37','none'));
+ if(dino)back+=path('M6 22Q47 33 56 3Q59 46 11 43Z',c)+(kind==='dragon'?pair(()=>path('M6 -30L16 -52L23 -30Z',a)):'');
+ if(kind==='tri')back+=oval(0,-14,43,34,a);
+ if(kind==='spine')back+=path('M-22 30L-48 24L-34 6L-52 3L-38 -15L-47 -20L-20 -36L0 -52L20 -36L47 -20L38 -15L52 3L34 6L48 24L22 30Z',a);
+ if(kind==='space')back+=box(-37,-3,74,38,a)+oval(0,-13,38,36,'#bcf3ff');
+ if(kind==='bat')back+=pair(()=>path('M18 8L58 -19L50 18Q41 9 32 24Z',c));
+ if(id==='junco')back+=path('M-47 42L39 -49','none',7)+path('M-47 42L39 -49','none',3).replace('<path','<path stroke="#fab85a"');
+ if(id==='musgo'||id==='mazo')back+=box(32,-21,7,62,'#a55a36')+box(17,-26,40,19,a);
+ if(id==='cana')back+=pair(()=>path('M32 20L24 -4Q45 -15 54 3Z',a));
+ if(id==='loto')back+=oval(33,19,18,18,a)+star(33,19,11);
+ body=pair(()=>oval(15,41,13,8,a)+`<g class="pkArm">${oval(26,18,10,12,kind==='fighter'?a:c)}</g>`);
+ body+=oval(0,19,23,22,c)+oval(0,24,15,13,turtle?'#ffe196':w,0)+medal;
+ if(kind==='ice')body+=path('M-12 6L-31 40Q0 53 31 40L12 6Z',c)+path('M-24 35Q0 44 24 35','none',2)+medal;
+ if(square){
+  body=pair(()=>box(5,25,17,23,a,0)+box(25,4,13,29,c,0))+box(-24,2,48,32,c,0)+box(-14,12,28,15,a,0)+medal;
+  head=box(-31,-39,62,47,c,2)+box(-25,-27,50,23,ink,2);
+  face=pair(()=>box(7,-20,12,9,a,0))+path('M-7 1H7','none');
+  if(kind==='pixel')back+=pair(()=>path('M18 4H34V-14H46V-26H57V14H42V25H18Z',a)+box(19,-50,9,17,a,0));
+  if(kind==='cube')top+=box(-31,-40,12,11,a,0)+box(16,-38,8,6,a,0);
+  if(kind==='bot')top+=pair(()=>box(28,-32,8,18,a,2)+box(13,-48,7,10,a,1));
+ }else{
+  if(kind==='mouse')back+=pair(()=>oval(29,-32,17,17,c)+oval(29,-32,10,10,a,0));
+  if(['fox','bat'].includes(kind))back+=pair(()=>path('M10 -28L33 -51L32 -10Z',c));
+  if(kind==='dog')back+=pair(()=>oval(32,-10,12,23,'#87482e'));
+  head=oval(0,-14,31,25,human?skin:c);
+  if(kind==='puff')head=oval(0,0,38,37,c)+pair(()=>oval(21,-37,6,10,a));
+  if(kind==='dojo')head+=path('M-31 -19Q0 -25 31 -19V-4Q0 -8 -31 -4Z',a)+pair(()=>oval(14,-11,9,8,w,0));
+  if(kind==='dog'||kind==='fox'||kind==='spine')face=oval(0,-1,14,10,'#fff0ca',0)+eyes+oval(0,-5,5,3,ink,0)+path('M-5 1Q0 6 5 1','none',2);
+  if(dino)face=eyes+oval(0,1,22,11,'#fff1bc')+pair(()=>oval(6,-2,1.8,2,ink,0))+path('M-10 4Q0 9 10 4','none',2)+pair(()=>path('M7 6L10 10L13 4Z',w,1));
+  if(kind==='tri')top+=pair(()=>path('M14 -24L25 -47L26 -19Z',w))+path('M-4 0L0 -9L4 0Z',w);
+  if(kind==='rap')top+=path('M-17 -31L-39 -47L-8 -40L-22 -53L14 -35Z',a);
+  if(kind==='snow')face=eyes+smile+path('M-2 -9L16 -6L-2 -4Z','#ff821d');
+  if(kind==='puff')face=eyes+`<g class="pkMouth">${oval(0,7,11,10,'#6b174e')}${oval(0,12,6,3,'#ff7896',0)}</g>`;
+  if(human)top+=path('M-31 -10Q-36 -42 0 -41Q34 -42 30 -11L20 -26L14 -20L3 -28L-9 -18L-8 -25Z',kind==='ice'?a:'#472641');
+  if(kind==='fighter')top+=path('M-28 -26L-37 -44L-16 -38L-10 -53L5 -41L25 -48L22 -35L32 -36L27 -23L6 -29L-4 -22Z',a);
+  if(kind==='cow')top+=path('M-39 -30Q-37 -21 -25 -27L-19 -49L0 -44L19 -49L25 -27Q37 -21 39 -30Q42 -12 0 -19Q-42 -12 -39 -30Z',c)+star(0,-31,8);
+  if(kind==='dog'||kind==='snow')top+=path('M-29 -23Q-23 -53 0 -48Q25 -53 29 -23Z',a)+box(-33,-24,66,8,a)+star(0,-30,8);
+  if(royal||plus)top+=path('M-17 -32L-21 -48L-9 -41L0 -54L9 -41L21 -48L17 -32Z',gold)+oval(0,-41,3,3,'#ec3560',1);
+ }
+ if(kind==='bat')face=pair(()=>oval(14,-10,7,8,gold)+oval(14,-10,3,5,ink,0))+smile;
+ if(kind==='speed')top+=pair(()=>path('M23 -14L44 -23L36 -12L43 -13L25 -3Z',gold));
+ if(kind==='rex'&&id!=='brote')top+=path('M-22 -31L-13 -43L-6 -38L0 -49L6 -38L13 -43L22 -31Z',a);
+ if(id==='brote')top=path('M0 -33Q-27 -35 -20 -51Q0 -52 0 -33Q5 -56 21 -50Q21 -34 0 -33Z','#92e73d');
+ if(id==='pala')top+=path('M-6 -24L-4 -49H4L6 -24Z','#ffe47e');
+ if(id==='nube')top+=pair(()=>oval(11,-31,10,7,'#91f3ff')+path('M7 -31L11 -34',w,2));
+ if(id==='bomba')body+=path('M-6 31Q-12 23 0 14Q12 23 6 31Z','#46b6ff',1.5);
+ if(id==='volt')top+=pair(()=>path('M22 -29L34 -42L29 -34L36 -36L24 -24Z','#fff9a1',1));
+ if(id==='guante'||kind==='spine')body+=pair(()=>box(19,7,22,20,a,8)+path('M23 14H37','none',1.5));
+ if(kind==='shell')body+=path('M-15 21L-9 12H9L15 21L8 34H-8Z',a)+medal;
+ if(id==='gota')top+=path('M-14 -34Q-22 -47 -8 -42Q-10 -53 1 -51Q15 -48 13 -34Z',a);
+ if(plus)top+=pair(()=>path('M25 -16L40 -27L35 -12L42 -14L26 -3Z',gold,1.8));
+ const hero=back+body+head+face+top;
+ const art=kind==='car'?car:kind==='bot'?`<g class="pkBot">${hero}</g><g class="pkAuto">${car}</g>`:hero;
+ return `<g stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${plus||['dragon','fox','fly'].includes(kind)||id==='nube'?wings:''}${art}</g>`;
+}
+
+function packScene(p,hero,plus){
+ const [id,,,,,power]=hero,[,,zone,move]=p;
+ const [high,low,land]={
+  islas:['#3faef9','#fff2ad','#55b854'],cosmos:['#170e54','#7a4bcb','#372483'],
+  ciudad:['#3447aa','#ffb996','#383677'],pista:['#44bbef','#fff4bc','#565982'],
+  nieve:['#385ed5','#abefff','#eafaff'],selva:['#1a93ac','#c0f1a7','#24935b'],
+  noche:['#121745','#785ec7','#29245a']
+ }[zone];
+ const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const night=['cosmos','noche'].includes(zone);
+ const hills=zone==='ciudad'||zone==='noche'?many(9,i=>`<g transform="translate(${i*38} ${80+i*37%70})"><rect width="36" height="120" fill="${land}"/><path d="M8 10v8m12 -8v8M8 30v8m12 -8v8" stroke="#ffe492" stroke-width="6"/></g>`):
+ zone==='cosmos'?'<circle cx="265" cy="58" r="32" fill="#ff9884"/><ellipse cx="265" cy="58" rx="49" ry="9" transform="rotate(-22 265 58)" stroke="#ffe6a1" stroke-width="5" fill="none"/>':
+ many(5,i=>`<path d="M${i*90-120} 196l85 -${i%2?105:71} 100 105Z" fill="${land}" opacity=".65"/>`);
+ const terrain=zone==='pista'?'<path d="M0 184H320" stroke="#ffe16b" stroke-width="6" stroke-dasharray="30 18" class="pkRoad"/>':
+ zone==='selva'?many(8,i=>`<ellipse cx="${i*47}" cy="${168-i%3*14}" rx="29" ry="43" fill="#11734b"/>`):'';
+ const shape={
+  fuego:'M0 -12Q14 3 0 10Q-12 6 -7 -5L-3 0Z',rayo:'M2 -12L-8 2H-1L-4 12L9 -3H2Z',
+  agua:'M0 -12Q17 8 0 10Q-17 8 0 -12',viento:'M-11 -4H8L-2 1H12L-8 7Z',
+  nieve:'M-2 -10H2V-3L9 -6L11 -2L4 0L10 4L8 8L2 4V11H-2V4L-8 8L-10 4L-4 0L-11 -2L-9 -6L-2 -3Z',
+  flor:star5(0,0,11)
+ }[power];
+ const tint={fuego:'#ff782c',rayo:'#ffdf37',agua:'#21cdff',viento:'#aafffc',nieve:'#fff',flor:'#ff74b0'}[power];
+ const sparks=many(plus?12:8,i=>`<g transform="translate(160 119) rotate(${i*(plus?30:45)+20})"><path class="pkSpark" style="animation-delay:-${i%4*.46}s" d="${shape}" fill="${tint}" stroke="white" stroke-width="1.4"/></g>`);
+ const action=id==='zorro'?'vuelo':id==='cent'?'carrera':id==='rap'?'carrera':move;
+ return svg(`${sky('packSky',high,low)}${many(20,i=>`<circle cx="${i*83%319}" cy="${i*37%127}" r="${night?1+i%2:2+i%3}" fill="white" opacity=".64"/>`)}
+ ${hills}<rect y="160" width="320" height="80" fill="${land}"/>${terrain}
+ <ellipse cx="160" cy="200" rx="72" ry="9" fill="#151339" opacity=".24"/>
+  ${plus?'<g transform="translate(160 120)"><g class="pkOrbit" stroke="#fff2ae" fill="none"><circle r="95" stroke-width="3" stroke-dasharray="3 10"/><circle r="88" stroke-dasharray="35 25" stroke-width="2"/></g></g>':''}
+ <g class="${action==='absorbe'?'pkIn':''}">${sparks}</g>
+ <g transform="translate(160 120) scale(1.35)"><g class="pkHero ${action}">${packArt(hero,plus)}</g></g>`);
+}
+for(const pack of packs){
+ const [g,,,,heroes]=pack;
+ for(const h of heroes){
+  const [id,n]=h;
+  RW.push({g,id,n});
+  ICO[id]=(plus=false)=>sv('-64 -58 128 116',packArt(h,plus));
+  SC[id]=(plus=false)=>packScene(pack,h,plus);
+ }
+}
 const NM={};[...RW,...MG].forEach(r=>NM[r.id]=r.n);
 const PR=['¡Muy bien','¡Genial','¡Bien hecho','¡Excelente','¡Bravo','¡Lo leíste','¡Qué crack','¡Sos un genio'];
 const PRW=['¡Muy bien','¡Genial','¡Bien escrito','¡Excelente','¡Bravo','¡Lo escribiste','¡Qué crack','¡Sos un genio'];
@@ -1553,29 +1793,86 @@ function win(w){
  autoT=setTimeout(after,b&&r.end?2300:1500);
 }
 function miss(){S.sq=0;save();if(S.run){S.run.bad=(S.run.bad||0)+1;save();paintLive(1)}if(isB()){S.run.hp=Math.min(wOf(S.run.i).hp,S.run.hp+1);save();paintBoss('mad')}}
+const copiesNeeded=3;
+const evolved=id=>(S.alb[id]||0)>=copiesNeeded;
+const newHeroes=new Set(packs.flatMap(p=>p[4].map(h=>h[0])));
+// Las escenas clásicas comparten dibujos. Conservamos sus trazos y damos
+// un acabado dorado a los colores de detalle de cada colección.
+function formArt(source,id,plus){
+ if(newHeroes.has(id))return source[id](plus);
+ const art=source[id]();
+ if(!plus)return art;
+ const colors={
+  ara:['f43857','ffcf4a','da298c','2670eb','fa3749'],ti:['e99c34','ffec44','77bb28','ffd23c'],
+  to:['e99c34','ffec44','6fe3c1'],tu:['16c4ec','9ceeff','ffec30','ffed36'],tb:['6edbff','ffce39','b754ee'],
+  ru:['68b7db','417ad3','f34138','ff515b','8644ba'],esc:['ef3945','2977de'],gig:['7441b0','b5e84e'],
+  ama:['214ba8','439bfa'],gru:['ef384d','e7ffae'],noel:['d3262e','db2029'],bloq:['28e6de','e93437'],
+  ava:['00adc3','0ee1da'],pla:['93dc39','ffb818'],pa:['37c6b4','41475b','ffcf26','ff6361']
+ };
+ const key=RW.find(r=>r.id===id)?.g;
+ const accents=colors[key]||['ffcf33','ffce39','ffdf33','ffe14d','ffc83d','ffb020','ffe44a'];
+ return art.replace(/#([a-f0-9]{6})\b/gi,(hex,color)=>accents.includes(color)?'#ffc02b':hex);
+}
+const sticker=(id,plus=evolved(id))=>formArt(ICO,id,plus);
+let showPlus=false;
+function evolutionFrame(id){
+ const palettes=[['#ff8146','#fff278'],['#3653cd','#6cfcff'],['#a036cf','#ff9df1'],['#119873','#bbff83']];
+ const [dark,light]=palettes[[...id].reduce((v,k)=>v+k.charCodeAt(0),0)%4];
+ const sparks=Array.from({length:16},(_,i)=>{
+  const r=i*Math.PI/8;
+  return `<path d="${star5(160+134*Math.cos(r),120+102*Math.sin(r),i%2?7:11)}"/>`;
+ }).join('');
+ return `<svg class="ascFrame" viewBox="0 0 320 240" aria-hidden="true">
+ <g class="burst" fill="${light}" stroke="${dark}" stroke-width="1.5">${sparks}</g>
+ ${[0,1,2,3].map(i=>`<g transform="translate(${i%2?320:0} ${i>1?240:0}) scale(${i%2?-1:1} ${i>1?-1:1})">
+ <path d="M2 51V14Q2 2 14 2H51L23 11L11 23Z" fill="${dark}" stroke="#ffe47a" stroke-width="2"/>
+ <path class="gem" style="--wait:-${i*.43}s" d="${star5(13,13,10)}" fill="${light}" stroke="white"/></g>`).join('')}
+ <path d="M130 3L144 19H176L190 3" fill="${dark}" stroke="#ffd53a" stroke-width="2"/>
+ ${[-1,0,1].map(i=>`<path d="${star5(160+i*14,9,i?6:8)}" fill="#ffdb39" stroke="#fff"/>`).join('')}</svg>`;
+}
+function paintForm(){
+ const t=fxT;
+ $('stage').classList.toggle('ascended',showPlus);
+ const scene=formArt(SC,t,showPlus);
+ $('stage').innerHTML=scene+(showPlus?evolutionFrame(t):'');
+ $('forms').hidden=!evolved(t);
+ $('forms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(showPlus===(b.dataset.form==='plus'))));
+}
+$('forms').addEventListener('click',e=>{
+ e.stopPropagation();
+ const b=e.target.closest('button');
+ if(!b||!fxT||!evolved(fxT))return;
+ showPlus=b.dataset.form==='plus';paintForm();loopStage();
+});
+function copyLabel(t){
+ const n=S.alb[t];
+ return evolved(t)?'<i class="evoTag">★ Evolución desbloqueada</i>':`<span>${n}/${copiesNeeded} para evolucionar</span>`;
+}
 let goT,loopT,fxT=null,fxView=false;
 function loopStage(){
  clearTimeout(loopT);if($('fx').hidden||!fxT)return;let end=0;
  $('stage').getAnimations({subtree:true}).forEach(a=>{const e=a.effect&&a.effect.getComputedTiming().endTime;if(isFinite(e))end=Math.max(end,e)});
- if(end>0)loopT=setTimeout(()=>{if($('fx').hidden||!fxT)return;$('stage').innerHTML=SC[fxT]();loopStage()},Math.max(end,4000)+1600);
+ if(end>0)loopT=setTimeout(()=>{if($('fx').hidden||!fxT)return;paintForm();loopStage()},Math.max(end,4000)+1600);
 }
 function openView(t){
  const mega=t[0]==='M';fxView=true;fxT=t;
- $('stage').innerHTML=SC[t]();$('fxb').className='box'+(mega?' mega':'');
+ showPlus=evolved(t);paintForm();$('fxb').className='box'+(mega?' mega':'');
  $('cap').textContent=NM[t];
- $('sub').innerHTML=ICO[t]()+`<span>${mega?'Mega figurita':'Figurita'} · la tenés ${S.alb[t]} ${S.alb[t]===1?'vez':'veces'}</span>`;
+ $('sub').innerHTML=sticker(t)+`<span>${mega?'Mega figurita':'Figurita'} · la tenés ${S.alb[t]} ${S.alb[t]===1?'vez':'veces'}</span>`+copyLabel(t);
  const go=$('go');go.textContent='Volver al cofre';go.classList.add('on');clearTimeout(goT);
  $('fx').style.zIndex=30;$('fx').hidden=false;loopStage();
 }
 function closeView(){fxView=false;fxT=null;clearTimeout(loopT);$('fx').hidden=true;$('fx').style.zIndex='';$('go').textContent='¡Seguir! →';$('stage').innerHTML=''}
 function openFx(t,mega,isNew){
  fxView=false;fxT=t;$('fx').style.zIndex='';$('go').textContent='¡Seguir! →';
- $('stage').innerHTML=SC[t]();
+ showPlus=evolved(t);paintForm();
  $('fxb').className='box'+(mega?' mega':'');
  $('cap').textContent=mega?'¡MEGA PREMIO'+nameSfx():(wrMode()?PRW:PR)[Math.random()*PR.length|0]+nameSfx();
- $('sub').innerHTML=ICO[t]()+`<span>${mega?'Mega figurita':'Figurita'}: ${NM[t]}</span>`+(isNew?'<i>¡NUEVA!</i>':'');
+ $('sub').innerHTML=sticker(t)+`<span>${mega?'Mega figurita':'Figurita'}: ${NM[t]}</span>`+(isNew?'<i>¡NUEVA!</i>':'')+copyLabel(t);
+ if(S.alb[t]===copiesNeeded)$('cap').textContent='¡Evolucionó!';
  $('fx').hidden=false;$('nx').hidden=true;const go=$('go');go.classList.remove('on');clearTimeout(goT);goT=setTimeout(()=>go.classList.add('on'),mega?3200:1900);
- if(mega){tone(SFX.win);setTimeout(()=>say('¡Mega premio!'),300)}
+ if(S.alb[t]===copiesNeeded){tone(SFX.win);setTimeout(()=>say('¡Evolucionó!'),300)}
+ else if(mega){tone(SFX.win);setTimeout(()=>say('¡Mega premio!'),300)}
  loopStage();
 }
 function advance(){
@@ -1671,7 +1968,7 @@ function openLoot(){
  const g=S.pend==='g',{N,M}=lootPool();taps=0;lootOn=0;
  $('lt').textContent=g?'¡COFRE DORADO!':'¡GANASTE UN COFRE!';$('lp').textContent='Tocalo 3 veces para abrirlo';
  $('lc').className='';$('lc').hidden=false;$('lc').innerHTML=chestS(g);$('lw').hidden=true;
- const it=(r,mg)=>`<div class="lq${mg?' mg':''}${S.alb[r.id]?'':' nw'}" title="${r.n}">${ICO[r.id]()}</div>`;
+ const it=(r,mg)=>`<div class="lq${evolved(r.id)?' evolved':''}${mg?' mg':''}${S.alb[r.id]?'':' nw'}" title="${r.n}">${sticker(r.id)}</div>`;
  $('lh').textContent=g?'Mega premios que te pueden tocar:':'Te puede tocar cualquiera de estas. Las doradas son más difíciles:';
  $('lq').innerHTML=(g?'':N.map(r=>it(r)).join(''))+M.map(r=>it(r,1)).join('');$('lq').hidden=$('lh').hidden=false;
  $('loot').hidden=false;tone([[392,.1],[523,.1],[659,.2]]);say(g?'¡Cofre dorado!':'¡Ganaste un cofre!');
@@ -1749,12 +2046,36 @@ $('mAlb').addEventListener('click',()=>openChest());
 $('mOpt').addEventListener('click',()=>openOpts());
 
 /* ---------- chest + settings ---------- */
+let albumFilter='all';
+function renderAlbum(){
+ let ci=0;
+ const card=(r,mg)=>{
+  const n=S.alb[r.id]||0,plus=evolved(r.id);
+  if(albumFilter==='plus'&&!plus||albumFilter==='near'&&n!==copiesNeeded-1)return '';
+  if(!n)return `<div class="it no${mg?' mg':''}">${ICO[r.id]()}<small>???</small><em>—</em></div>`;
+  const meter=Array.from({length:copiesNeeded},(_,i)=>`<b class="${i<n?'lit':''}"></b>`).join('');
+  return `<button class="it${mg?' mg':''}${plus?' evolved':''}" data-v="${r.id}" data-team="${r.g||''}" style="--d:${(ci++%6)*.18}s" aria-label="Ver ${r.n}, ${n} copias${plus?', evolucionada':''}">${sticker(r.id)}<small>${r.n}</small><div class="copies">${meter}</div><em>×${n}</em></button>`;
+ };
+ const section=(title,items,mega=false)=>{
+  const cards=items.map(r=>card(r,mega)).join('');
+  return cards?`<h3>${title}</h3><div class="alb">${cards}</div>`:'';
+ };
+ const total=[...RW,...MG].filter(r=>evolved(r.id)).length;
+ $('evoHelp').textContent=`Juntá ${copiesNeeded} copias de la misma figurita para que evolucione. Ya evolucionaron ${total}.`;
+ $('albumTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===albumFilter)));
+ const groups=[...document.querySelectorAll('[data-s="gr"] button')];
+ $('inv').innerHTML=groups.map(b=>section(b.textContent,RW.filter(r=>r.g===b.dataset.v))).join('')+
+ section('Mega figuritas (cofres dorados)',MG,true)||(albumFilter==='near'?'Todavía no tenés figuritas con dos copias.':'Todavía no hay evoluciones. ¡Seguí juntando figuritas!');
+}
+$('albumTabs').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ albumFilter=b.dataset.filter;renderAlbum();$('chest').querySelector('.box').scrollTop=0;
+});
 function openChest(){
- let ci=0;const card=(r,mg)=>{const n=S.alb[r.id]||0;return n?`<button class="it${mg?' mg':''}" data-v="${r.id}" data-team="${r.g||""}" style="--d:${(ci++%6)*.18}s" aria-label="Ver ${r.n}">${ICO[r.id]()}<small>${r.n}</small><em>x${n}</em></button>`:`<div class="it no${mg?' mg':''}">${ICO[r.id]()}<small>???</small><em>—</em></div>`};
- $('inv').innerHTML=`<h3>Figuritas</h3><div class="alb">${RW.map(r=>card(r)).join('')}</div><h3>Mega figuritas (cofres dorados)</h3><div class="alb">${MG.map(r=>card(r,1)).join('')}</div>`;
+ albumFilter='all';renderAlbum();
  const tot=S.inv.ok+S.inv.bad,wt=(S.inv.wok||0)+(S.inv.wbad||0);
  $('stat').textContent=`Tenés ${have()} de ${RW.length+MG.length} figuritas.`+(tot?` Palabras leídas bien: ${S.inv.ok} de ${tot}.`:'')+(wt?` Palabras escritas bien: ${S.inv.wok||0} de ${wt}.`:'');
- $('rsty').hidden=true;$('chest').hidden=false;
+ $('rsty').hidden=true;$('chest').hidden=false;$('chest').querySelector('.box').scrollTop=0;
 }
 $('chestB').addEventListener('click',openChest);
 $('rst').addEventListener('click',()=>{$('rsty').hidden=false});
@@ -1787,6 +2108,7 @@ function start(d){
   if((src.v||0)<4){if(!S.set.gr.includes('to'))S.set.gr.push('to');S.v=4}
   if((src.v||0)<5){S.keys=Math.min(2,(src.slots||[]).length);S.slots=[];S.run=null;S.v=5}
   if((src.v||0)<6){S.st={};for(let i=0;i<(S.prog||0);i++)S.st[i]=1;if(!S.set.gr.includes('pa'))S.set.gr.push('pa');S.v=6}
+  if((src.v||0)<7){if(GRS.every(k=>packKeys.includes(k)||S.set.gr.includes(k)))S.set.gr=GRS.slice();S.v=7}
  }
  const cv=S.cur&&BY[S.cur.k]&&((S.run&&S.cur.av)||(!S.cur.av&&(S.cur.m||'r')===(S.set.mode||'r')))&&(S.cur.m==='w'?Array.isArray(S.cur.a)&&S.cur.a.length===(S.cur.u?BY[S.cur.k].p.split(' '):BY[S.cur.k].p).length:Array.isArray(S.cur.o)&&S.cur.o.every(k=>BY[k]));
  if(!cv)next();else render();
