@@ -10,13 +10,16 @@ const Game = (() => {
 
   const freshRun = () => ({
     money: 0, b: Array(N).fill(0), m: Array(N).fill(0), up: {}, recipes: ['muzza'], recipe: 'muzza',
-    run: { earned: 0, pizzas: 0, hand: 0, t: 0 }, prog: 0, heat: 0,
+    run: { earned: 0, pizzas: 0, hand: 0, t: 0 }, prog: 0, heat: 0, path: '',
   });
+  const freshRival = s => ({ s, p: Array(ZOOMS.length * RIVAL_SHOPS).fill(0), b: Array(ZOOMS.length).fill(0) }); // s: temporada, p: avance de cada local, b: jefes vencidos
   const fresh = () => ({
     v: 1, ...freshRun(),
-    tot: { earned: 0, pizzas: 0, hand: 0, clicks: 0, perfect: 0, golden: 0, spicyMax: 0, scratched: 0, jackpot: 0, critic: 0, raids: 0, asc: 0, bang: 0, news: 0, nono: 0, t: 0, bestRun: 0, form: 0, cat: 0, sent: 0 },
+    tot: { earned: 0, pizzas: 0, hand: 0, clicks: 0, perfect: 0, golden: 0, spicyMax: 0, scratched: 0, jackpot: 0, critic: 0, raids: 0, asc: 0, bang: 0, news: 0, nono: 0, t: 0, bestRun: 0, form: 0, cat: 0, sent: 0, shops: 0, boss: 0 },
     mm: 0, mmSpent: 0, tree: {}, aji: 0, ajiSpent: 0, cos: {}, stars: 0, tickets: 0, ticketProg: 0,
-    hist: { iv: 1, p: [] }, ach: {}, flags: {}, auto: Array(N).fill(false), seen: {},
+    hist: { iv: 1, p: [] }, forms: { 0: 1 }, maes: { mus: 0, rob: 0, esp: 0 }, riv: freshRival(0), gear: {}, eq: { gorro: '', delantal: '', pala: '' },
+    dec: { own: {}, cartel: '', luz: '', pared: '', mesa: '', piso: '', name: '' },
+    ach: {}, flags: {}, auto: Array(N).fill(false), seen: {},
     set: { sfx: .7, music: .45, sci: false, autoUp: true, shake: true, parts: true, buy: 1, look: -1, cine: true }, last: Date.now(),
   });
   let S = fresh();
@@ -27,26 +30,29 @@ const Game = (() => {
 
   // ---------- Valores derivados ----------
   function compute() {
-    const d = { cp: 1, hand: 1, pct: 0, glob: 1, spicyDur: 18, spicyMax: 1, gold: 1, goldDur: 1, perfect: 0, spicy: 0 };
+    const d = { cp: 1, hand: 1, pct: 0, glob: 1, spicyDur: 18, spicyMax: 1, gold: 1, goldDur: 1, perfect: 0, spicy: 0, riv: 1, heat: 1, mm: 1 }; let gCost = 1, rob = 0;
     for (const id in S.up) {
       const f = UP[id] && UP[id].fx; if (!f) continue;
       if (f.cp) d.cp += f.cp; if (f.hand) d.hand *= f.hand; if (f.pct) d.pct += f.pct; if (f.glob) d.glob *= f.glob;
       if (f.spicy) d.spicy = 1; if (f.spicyDur) d.spicyDur += f.spicyDur; if (f.spicyMax) d.spicyMax += f.spicyMax;
       if (f.gold) d.gold *= f.gold; if (f.goldDur) d.goldDur *= f.goldDur; if (f.perfect) d.perfect = 1;
     }
+    for (const [k] of SLOTS) { const g = GEARS[S.eq[k]], f = g && S.gear[g.id] && g.fx(S.gear[g.id]); if (!f) continue; for (const q of ['hand', 'glob', 'heat', 'gold', 'riv', 'mm']) if (f[q]) d[q] *= f[q]; d.pct += f.pct || 0; d.spicyDur += f.spicyDur || 0; gCost *= f.bCost || 1; }
+    if (S.path === 'mus') { d.hand *= 3; d.cp += 2; d.pct += 1; d.riv *= 2; } if (S.path === 'rob') { d.glob *= 1.5; rob = 4; } if (S.path === 'esp') { d.gold *= 2; d.goldDur *= 1.5; d.mm *= 1.25; }
     if (tr('b1')) d.cp += 2; if (tr('b2')) d.pct += .5; if (tr('b4')) d.pct += 1; if (co('k4')) d.pct += 3;
     if (tr('c2')) d.spicyDur += 10; if (tr('c3')) d.spicyMax++; if (co('k3')) d.spicyMax += 2;
     d.spicyMax = Math.min(d.spicyMax, SPICY.length - 1);
     if (tr('d1')) d.gold *= 1.5; if (co('k5')) { d.gold *= 2; d.goldDur *= 2; }
-    d.auto = tr('b4') ? 8 : tr('b3') ? 3 : 0;
+    d.auto = rob + (tr('b4') ? 8 : tr('b3') ? 3 : 0);
     d.achN = Object.keys(S.ach).length;
     d.mAch = 1 + d.achN * .02; d.mStar = 1 + S.stars * .03;
+    d.mRiv = 1 + S.tot.shops * .005 + S.tot.boss * .05; d.mDec = 1 + Object.keys(S.dec.own).length * .01; d.mPath = 1 + (S.maes.mus + S.maes.rob + S.maes.esp) * .03; d.mFlat = d.mAch * d.mStar * d.mRiv * d.mDec * d.mPath;
     d.mMM = mmBonus(S.mm); d.mAji = Math.pow(1 + S.aji, 1.5);
     d.mTree = (tr('raiz') ? 2 : 1) * (tr('r2') ? 2 : 1) * (tr('r3') ? 3 : 1) * (tr('r4') ? 5 : 1) * (tr('r5') ? 10 : 1) * (co('k7') ? 1000 : 1);
-    d.glob *= d.mAch * d.mStar * d.mMM * d.mAji * d.mTree;
+    d.glob *= d.mFlat * d.mMM * d.mAji * d.mTree;
     d.price = 10; for (const r of RECIPES) if (S.recipes.includes(r.id)) d.price *= r.mult;
     d.growth = tr('e3') ? 1.14 : 1.15;
-    d.bCost = tr('e2') ? .85 : 1; d.uCost = tr('e1') ? .8 : 1; d.mCost = tr('e4') ? .1 : 1;
+    d.bCost = (tr('e2') ? .85 : 1) * gCost; d.uCost = tr('e1') ? .8 : 1; d.mCost = (tr('e4') ? .1 : 1) * (rob ? .5 : 1);
     const mil = co('k6') ? 2.5 : 2;
     d.bm = []; d.bp = []; let sum = 0;
     for (let i = 0; i < N; i++) {
@@ -68,7 +74,7 @@ const Game = (() => {
   const pps = () => D.pps * buffMult();
   const income = () => pps() * D.price;
   const baseIncome = () => D.pps * D.price;
-  const handPizzas = () => (D.hand * D.mAch * D.mStar * (1 + Math.log10(1 + D.mMM * D.mAji * D.mTree)) * (T.spicy ? SPICY[T.spicy.lv].mult : 1) + pps() * D.pct) * buffHand();
+  const handPizzas = () => (D.hand * D.mFlat * (1 + Math.log10(1 + D.mMM * D.mAji * D.mTree)) * (T.spicy ? SPICY[T.spicy.lv].mult : 1) + pps() * D.pct) * buffHand();
 
   function earn(m, pizzas = 0) {
     if (!(m >= 0)) return;
@@ -105,7 +111,7 @@ const Game = (() => {
   const perfectMult = () => 2 + Math.min(T.streak, 20) * .1;
   function sell(p, silent) {
     const n = handPizzas() * (p.perfect ? perfectMult() : 1), m = n * D.price;
-    earn(m, n); S.run.hand++; S.tot.hand++;
+    earn(m, n); S.run.hand++; S.tot.hand++; rivPush(D.riv);
     // una raspadita cada tanto, pero solo si estás cocinando
     if (S.ticketProg >= (tr('d2') ? 110 : 220) && S.run.hand > 5) { S.ticketProg = 0; giveTicket(); }
     if (T.event && T.event.type === 'critic') { T.event.made++; if (T.event.made >= T.event.need) endEvent(true); }
@@ -114,7 +120,7 @@ const Game = (() => {
 
   // ---------- Modo picante ----------
   function addHeat(h) {
-    if (!D.spicy) return;
+    if (!D.spicy) return; h *= D.heat;
     if (T.spicy) {
       if (T.spicy.lv >= D.spicyMax) return;
       T.spicy.charge += h / (1 + T.spicy.lv * .35);
@@ -152,10 +158,38 @@ const Game = (() => {
     return S.run.earned >= u.cost * .25;
   };
   const upgradesAvail = () => UPGRADES.filter(upAvail);
-  function buyUp(id, quiet) { const u = UP[id], c = upCost(u); if (!upAvail(u) || S.money < c) return false; const was = form(); S.money -= c; S.up[id] = 1; dirty(); emit('upgrade', { u, quiet }); if (u.kind === 'mano') { const to = realForm(); const first = to > S.tot.form; S.tot.form = Math.max(S.tot.form, to); if (form() !== was) emit('evolve', { from: was, to: form(), first }); } return true; }
+  function buyUp(id, quiet) { const u = UP[id], c = upCost(u); if (!upAvail(u) || S.money < c) return false; const was = form(); S.money -= c; S.up[id] = 1; dirty(); emit('upgrade', { u, quiet }); if (u.kind === 'mano') evolve(was, quiet); return true; }
   // forma del nono: la mejora de mano más avanzada, o la que elijas en el vestuario
-  const realForm = () => { let f = 0; FORMS.forEach((q, i) => { if (q.up && S.up[q.up]) f = i; }); return f; };
-  const form = () => S.set.look >= 0 ? Math.min(S.set.look, S.tot.form) : realForm();
+  const realForm = () => { let f = 0; FORMS.forEach((q, i) => { if (q.up && S.up[q.up]) f = i; }); return f; }; // escalón 0..11
+  const autoForm = () => { const f = realForm(); return f >= PATH_AT && S.path ? PATHS[S.path].forms[f] : f; }; // cómo se ve, según el camino
+  const form = () => S.set.look >= 0 && S.forms[S.set.look] ? S.set.look : autoForm();
+  function evolve(was, quiet) { const to = autoForm(), first = !S.forms[to]; S.tot.form = Math.max(S.tot.form, realForm()); S.forms[to] = 1; if (form() !== was) emit('evolve', { from: was, to: form(), first, quiet }); }
+  const PATH_AT = 5, canPath = () => !S.path && realForm() >= PATH_AT;
+  function setPath(p) { if (!PATHS[p] || !canPath()) return false; const was = form(); S.path = p; dirty(); emit('path', p); evolve(was); return true; }
+
+  // ---------- La pizzería rival ----------
+  // Cada nivel de zoom tiene cinco locales y un jefe. Los locales caen solos de a poco, y mucho más rápido si cocinás o les mandás pizzas.
+  const zoomTop = () => { let m = 0; ZOOMS.forEach((q, k) => { if (q.b.some(i => S.b[i] > 0)) m = k; }); return m; };
+  const rivNeed = k => (40 + k * 12) * (1 + .5 * S.riv.s), rivAt = (k, i) => S.riv.p[k * RIVAL_SHOPS + i];
+  const rivNext = k => { for (let i = 0; i < RIVAL_SHOPS; i++) if (rivAt(k, i) < 1) return i; return -1; };
+  const rivFront = () => { if (D.types < 1) return -1; const t = zoomTop(); for (let k = 0; k <= t; k++) if (!S.riv.b[k]) return k; return -1; };
+  const bossReady = k => k >= 0 && k <= zoomTop() && !S.riv.b[k] && rivNext(k) < 0;
+  function rivPush(pts, k = rivFront(), i) {
+    if (k < 0 || k > zoomTop() || S.riv.b[k]) return 0; if (i === undefined) i = rivNext(k); if (i < 0 || rivAt(k, i) >= 1) return 0; const j = k * RIVAL_SHOPS + i; S.riv.p[j] += pts / rivNeed(k);
+    if (S.riv.p[j] >= 1) { S.riv.p[j] = 1; S.tot.shops++; const m = lump(10); earn(m); dirty(); emit('shop', { k, i, m, boss: bossReady(k) }); } return 1;
+  }
+  const rivClick = (k, i) => rivPush(1.5 * D.riv * (T.spicy ? Math.sqrt(SPICY[T.spicy.lv].mult) : 1), k, i);
+  function rivMoto(hit) { const k = rivFront(), i = k < 0 ? -1 : rivNext(k); if (i < 0) return 0; if (hit) { rivPush(6 * D.riv, k, i); const m = lump(10); earn(m); return m; } S.riv.p[k * RIVAL_SHOPS + i] = Math.max(0, rivAt(k, i) - .15); return 0; }
+  function bossWin(k, clean) {
+    if (!bossReady(k)) return null; const g = GEAR[k], first = !S.gear[g.id]; S.riv.b[k] = 1; S.tot.boss++; S.gear[g.id] = Math.min(GEAR_MAX, (S.gear[g.id] || 0) + 1); if (!S.eq[g.slot]) S.eq[g.slot] = g.id; if (clean) S.flags.invicto = 1;
+    const season = S.riv.b.every(x => x); if (season) S.riv = freshRival(S.riv.s + 1); dirty(); save(); const r = { k, g, first, season }; emit('bossWin', r); return r;
+  }
+  function equip(id) { const g = GEARS[id]; if (!g || !S.gear[id]) return false; S.eq[g.slot] = S.eq[g.slot] === id ? '' : id; dirty(); return true; }
+
+  // ---------- Decoración ----------
+  const decAvail = d => !d.req || d.req(S);
+  function decor(id) { const d = DEC[id]; if (!d) return false; if (!S.dec.own[id]) { if (!decAvail(d) || S.money < d.cost) return false; S.money -= d.cost; S.dec.own[id] = 1; S.dec[d.cat] = id; dirty(); emit('decor', d); return true; } S.dec[d.cat] = S.dec[d.cat] === id ? '' : id; emit('dirty'); return true; }
+  const cleanName = s => String(s || '').toUpperCase().replace(/[^A-Z0-9ÁÉÍÓÚÑÜ '&.!-]/g, '').slice(0, 11).trim();
   function petCat() { S.tot.cat++; const m = lump(20); earn(m); return m; }
   const recCost = r => r.cost * (r.cosmic ? 1 : D.uCost);
   const recNext = () => RECIPES.find(r => !S.recipes.includes(r.id) && (!r.cosmic || S.tot.bang > 0));
@@ -175,15 +209,15 @@ const Game = (() => {
     if (e) { e.t += t; e.dur = Math.max(e.dur, e.t); } else T.buffs.push({ id: g.id, name: g.name, desc: g.desc, mult: g.mult, hand: g.hand, t, dur: t });
   }
   // los premios se calculan sin buffs: si no, uno chico durante una fiebre pagaba días de producción
-  const plainHand = () => D.hand * D.mAch * D.mStar * (1 + Math.log10(1 + D.mMM * D.mAji * D.mTree));
+  const plainHand = () => D.hand * D.mFlat * (1 + Math.log10(1 + D.mMM * D.mAji * D.mTree));
   const lump = sec => Math.max(baseIncome() * sec, plainHand() * D.price * 8);
   function goldenEffect(g) {
     let txt = g.desc || '';
     if (g.t) addBuff(g);
     if (g.id === 'propina') { const m = Math.min(lump(300), S.money * .15 + lump(60)); earn(m); txt = '+' + money(m); }
-    if (g.id === 'lluvia') { T.rain = 9 * D.goldDur; txt = '¡Atrapá las porciones!'; emit('rain'); }
-    if (g.id === 'ticket') { giveTicket(); txt = 'Para el bolsillo'; }
-    if (g.id === 'aji') { if (D.spicy) { spicyOn(2, true); txt = '¡Se prendió!'; } else { const m = lump(300); earn(m); txt = '+' + money(m); } }
+    if (g.id === 'lluvia') { T.rain = 9 * D.goldDur; txt = L('¡Atrapá las porciones!'); emit('rain'); }
+    if (g.id === 'ticket') { giveTicket(); txt = L('Para el bolsillo'); }
+    if (g.id === 'aji') { if (D.spicy) { spicyOn(2, true); txt = L('¡Se prendió!'); } else { const m = lump(300); earn(m); txt = '+' + money(m); } }
     emit('goldenFx', { g, txt });
   }
   function clickGolden(dog) {
@@ -205,9 +239,9 @@ const Game = (() => {
   function endEvent(win) {
     const e = T.event; if (!e) return; T.event = null; T.eventT = rnd(260, 420); let txt;
     if (win) {
-      if (e.type === 'critic') { S.stars++; S.tot.critic++; dirty(); addBuff({ id: 'critica', name: 'Crítica soñada', desc: 'Producción x3', mult: 3, t: 60 }); txt = '+1 estrella: +3% para siempre. Producción x3 por un rato.'; }
-      else { S.tot.raids++; if (S.recipe === 'anana') S.flags.hipo = 1; const m = lump(120); earn(m); giveTicket(); txt = '+' + money(m) + ' y una raspadita.'; }
-    } else txt = e.type === 'critic' ? '"Le falta alma", escribió. Otro día será.' : 'Se escaparon algunos ananás. Volverán.';
+      if (e.type === 'critic') { S.stars++; S.tot.critic++; dirty(); addBuff({ id: 'critica', name: L('Crítica soñada'), desc: L('Producción x3'), mult: 3, t: 60 }); txt = L('+1 estrella: +3% para siempre. Producción x3 por un rato.'); }
+      else { S.tot.raids++; if (S.recipe === 'anana') S.flags.hipo = 1; const m = lump(120); earn(m); giveTicket(); txt = '+' + money(m) + L(' y una raspadita.'); }
+    } else txt = e.type === 'critic' ? L('"Le falta alma", escribió. Otro día será.') : L('Se escaparon algunos ananás. Volverán.');
     emit('eventEnd', { e, win, txt });
   }
 
@@ -228,16 +262,16 @@ const Game = (() => {
     let m;
     if (p.id === 'moneda') m = lump(180); if (p.id === 'pizza') m = lump(720); if (p.id === 'jackpot') { m = lump(3600); S.tot.jackpot++; }
     if (m) { earn(m); return '+' + money(m); }
-    if (p.id === 'dorada') { addBuff({ id: 'fiebre', name: 'Fiebre de pizza', desc: 'Producción x7', mult: 7, t: 60 }); return 'Producción x7'; }
-    if (p.id === 'aji') { if (D.spicy) { spicyOn(3, true); return '¡Modo picante!'; } m = lump(600); earn(m); return '+' + money(m); }
-    if (p.id === 'estrella') { S.stars++; dirty(); return '+1 estrella'; }
+    if (p.id === 'dorada') { addBuff({ id: 'fiebre', name: L('Fiebre de pizza'), desc: L('Producción x7'), mult: 7, t: 60 }); return L('Producción x7'); }
+    if (p.id === 'aji') { if (D.spicy) { spicyOn(3, true); return L('¡Modo picante!'); } m = lump(600); earn(m); return '+' + money(m); }
+    if (p.id === 'estrella') { S.stars++; dirty(); return L('+1 estrella'); }
     return '';
   }
 
   // ---------- Ascensión y Big Bang ----------
-  const mmGain = () => Math.floor(Math.pow(S.run.earned / MM_DIV, MM_EXP) * (co('k2') ? 3 : 1));
+  const mmMul = () => (co('k2') ? 3 : 1) * D.mm, mmGain = () => Math.floor(Math.pow(S.run.earned / MM_DIV, MM_EXP) * mmMul());
   // cuánta plata falta para la próxima masa madre
-  const mmNext = () => Math.pow((mmGain() + 1) / (co('k2') ? 3 : 1), 1 / MM_EXP) * MM_DIV;
+  const mmNext = () => Math.pow((mmGain() + 1) / mmMul(), 1 / MM_EXP) * MM_DIV;
   const mmBonus = mm => 1 + Math.pow(mm, .75) * .04;
   const mmFree = () => S.mm - S.mmSpent;
   const treeAvail = t => !S.tree[t.id] && (!t.req || t.req.every(r => S.tree[r]));
@@ -251,7 +285,7 @@ const Game = (() => {
   function resetRun() { Object.assign(S, freshRun()); S.hist = { iv: 1, p: [] }; T.buffs = []; T.spicy = null; T.event = null; T.oven = []; T.golden = null; T.rain = 0; T.goldT = 45; T.eventT = 200; T.streak = 0; }
   function ascend() {
     const g = mmGain(); if (g < 1) return false;
-    S.mm += g; S.tot.asc++; S.tot.bestRun = Math.max(S.tot.bestRun, S.run.earned);
+    S.mm += g; S.tot.asc++; if (S.path) S.maes[S.path] = Math.min(PATH_MAX, S.maes[S.path] + 1); S.tot.bestRun = Math.max(S.tot.bestRun, S.run.earned);
     resetRun(); startBonus(); dirty(); save(); emit('ascend', g); return true;
   }
   const ajiGain = () => tr('r5') ? 1 + Math.floor(Math.max(0, Math.log10((S.mm + mmGain()) / 1e5)) * 2) : 0;
@@ -291,7 +325,7 @@ const Game = (() => {
       if (T.event) { if (!T.hold) T.event.t -= dt; if (T.event.t <= 0) endEvent(false); }
       else if (live && D.types >= 3) { T.eventT -= dt; if (T.eventT <= 0 && T.idle < 15) startEvent(D.types >= 4 && Math.random() < .5 ? 'raid' : 'critic'); }
     }
-    T.slow += dt; history(dt);
+    rivPush(.25 * dt); T.slow += dt; history(dt);
     if (T.slow >= .5) { T.slow = 0; slowTick(); }
   }
   // Historial de producción para el gráfico: guarda siempre la partida entera, cada vez con menos detalle
@@ -335,7 +369,13 @@ const Game = (() => {
     for (const k of ['up', 'tree', 'cos', 'ach', 'flags', 'seen']) s[k] = o[k] && typeof o[k] === 'object' ? { ...o[k] } : {};
     for (const id in s.up) if (!UP[id]) delete s.up[id]; for (const id in s.tree) if (!TR[id]) delete s.tree[id]; for (const id in s.ach) if (!ACH.some(a => a.id === id)) delete s.ach[id]; for (const id in s.cos) if (!COSMIC.some(k => k.id === id)) delete s.cos[id];
     s.recipes = RECIPES.map(r => r.id).filter(id => id === 'muzza' || (o.recipes || []).includes(id)); if (!s.recipes.includes(s.recipe)) s.recipe = 'muzza';
-    s.set.look = clamp(Math.floor(s.set.look), -1, FORMS.length - 1); s.tot.form = Math.min(FORMS.length - 1, Math.floor(s.tot.form)); FORMS.forEach((q, i) => { if (q.up && s.up[q.up]) s.tot.form = Math.max(s.tot.form, i); });
+    s.set.look = clamp(Math.floor(s.set.look), -1, FORMS.length - 1); s.tot.form = Math.min(11, Math.floor(s.tot.form)); FORMS.forEach((q, i) => { if (q.up && s.up[q.up]) s.tot.form = Math.max(s.tot.form, i); });
+    const ob = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, has = (t, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k);
+    s.path = has(PATHS, o.path) ? o.path : ''; s.maes = {}; for (const k in f.maes) s.maes[k] = Math.floor(num(ob(o.maes)[k], 0, PATH_MAX));
+    s.forms = { 0: 1 }; FORMS.forEach((_, i) => { if (ob(o.forms)[i] || !o.forms && i <= s.tot.form) s.forms[i] = 1; });
+    const ri = ob(o.riv); s.riv = freshRival(Math.floor(num(ri.s, 0, 1e4))); for (const k of ['p', 'b']) if (Array.isArray(ri[k])) s.riv[k] = s.riv[k].map((_, i) => k === 'b' ? +!!ri.b[i] : num(ri.p[i], 0, 1));
+    s.gear = {}; for (const g of GEAR) { const n = Math.floor(num(ob(o.gear)[g.id], 0, GEAR_MAX)); if (n) s.gear[g.id] = n; } s.eq = { ...f.eq }; for (const k in f.eq) { const id = ob(o.eq)[k]; if (has(s.gear, id) && GEARS[id].slot === k) s.eq[k] = id; }
+    const de = ob(o.dec); s.dec = { ...f.dec, own: {} }; for (const d of DECOR) if (ob(de.own)[d.id]) s.dec.own[d.id] = 1; for (const [k] of DECOR_CATS) if (has(s.dec.own, de[k]) && DEC[de[k]].cat === k) s.dec[k] = de[k]; s.dec.name = cleanName(de.name);
     s.hist = o.hist && Array.isArray(o.hist.p) && okN(o.hist.iv) && o.hist.iv >= 1 ? { iv: o.hist.iv, p: o.hist.p.slice(-96).map(v => num(v, 0)) } : { iv: 1, p: [] };
     s.last = num(o.last, Date.now()); s.pend = null;
     const old = S; S = s; api.S = S; compute();
@@ -363,7 +403,7 @@ const Game = (() => {
   const api = {
     S, T, N, STEPS, BAKE, SLIDE, HEAT_MAX, get D() { return D; }, on, emit, compute, dirty, has, tr, co, pps, income, baseIncome, buffMult, buffHand, handPizzas, earn, click, zone, ovenClick, perfectMult,
     spicyOn, bCostN, maxN, buyN, buy, upCost, upAvail, upgradesAvail, buyUp, recCost, recNext, buyRecipe, mgrCost, mgrReq, hire, clickGolden, catchSlice, giveTicket, startEvent, smash, endEvent, newTicket, claim, lump, goldenEffect,
-    mmGain, mmBonus, mmNext, mmFree, treeAvail, buyTree, ascend, ajiGain, ajiFree, bigbang, buyCosmic, tick, save, load, enc, dec, offline, wipe, slowTick, claimTab, ownsTab, form, realForm, petCat, test, hasTest, get testing() { return testing; },
+    mmGain, mmBonus, mmNext, mmFree, treeAvail, buyTree, ascend, ajiGain, ajiFree, bigbang, buyCosmic, tick, save, load, enc, dec, offline, wipe, slowTick, claimTab, ownsTab, form, realForm, autoForm, canPath, setPath, zoomTop, rivAt, rivNext, rivFront, rivNeed, rivPush, rivClick, rivMoto, bossReady, bossWin, equip, decor, decAvail, cleanName, petCat, test, hasTest, get testing() { return testing; },
   };
   return api;
 })();

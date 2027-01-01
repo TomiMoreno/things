@@ -120,6 +120,7 @@ const UPGRADES = [
   { id: 'm10', kind: 'mkt', name: 'Publicidad en el Big Bang', cost: 5e19, fx: { glob: 2 }, desc: 'Duplica toda la producción.', fl: 'Eslogan: "Todo empezó con hambre".' },
   { id: 'm11', kind: 'mkt', name: 'Religión napolitana', cost: 1e23, fx: { glob: 2 }, desc: 'Duplica toda la producción.', fl: 'Un solo mandamiento: no uses cubiertos.' },
 ];
+LT(BUILDINGS, TIER_NAMES, UPGRADES); // los nombres se traducen antes de armar las descripciones
 // Sinergias: cada "de" potencia a "a"
 const SYNERGIES = [
   { id: 'y0', a: 1, de: 0, pct: 1, cost: 30000, name: 'El primo del empleado', fl: 'También tiene moto. También es primo tuyo.' },
@@ -132,9 +133,10 @@ const SYNERGIES = [
   { id: 'y7', a: 12, de: 11, pct: 5, cost: 1.5e18, name: 'Alineación planetaria', fl: 'En fila, como en la cinta.' },
   { id: 'y8', a: 15, de: 2, pct: 5, cost: 2e23, name: 'El primer horno', fl: 'En cada universo, alguien prende el fuego.' },
 ];
-for (const y of SYNERGIES) UPGRADES.push({ id: y.id, kind: 'sin', name: y.name, cost: y.cost, syn: y, fx: {}, fl: y.fl, desc: `${BUILDINGS[y.a].plural}: +${y.pct}% por cada ${BUILDINGS[y.de].name.toLowerCase()} que tengas.` });
+LT(SYNERGIES);
+for (const y of SYNERGIES) UPGRADES.push({ id: y.id, kind: 'sin', name: y.name, cost: y.cost, syn: y, fx: {}, fl: y.fl, desc: L`${BUILDINGS[y.a].plural}: +${y.pct}% por cada ${BUILDINGS[y.de].name.toLowerCase()} que tengas.` });
 BUILDINGS.forEach((b, i) => TIER_NAMES[i].forEach(([name, fl], t) => UPGRADES.push({
-  id: 'b' + i + '_' + t, kind: 'edif', b: i, tier: t, name, fl, fx: {}, cost: b.cost * TIER_COST[t], desc: `${b.plural}: producen el doble.`,
+  id: 'b' + i + '_' + t, kind: 'edif', b: i, tier: t, name, fl, fx: {}, cost: b.cost * TIER_COST[t], desc: L`${b.plural}: producen el doble.`,
 })));
 UPGRADES.sort((a, b) => a.cost - b.cost);
 const UP = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
@@ -215,13 +217,13 @@ const ACH = [];
 {
   const A = (id, name, desc, ic, test) => ACH.push({ id, name, desc, ic, test });
   const hand = [[1, 'La primera', 'Vendé tu primera pizza.'], [25, 'Ya le agarré la mano'], [100, 'Cien al hilo'], [500, 'Codo de pizzero'], [2000, 'Tendinitis artesanal'], [10000, 'Leyenda de la mesada']];
-  hand.forEach(([n, t, d]) => A('hand' + n, t, d || `Hacé ${n.toLocaleString('es-AR')} pizzas a mano.`, 'mano', s => s.tot.hand >= n));
+  hand.forEach(([n, t, d]) => A('hand' + n, t, d || L`Hacé ${n.toLocaleString(LANG === 'en' ? 'en-US' : 'es-AR')} pizzas a mano.`, 'mano', s => s.tot.hand >= n));
   const earn = [[1e3, 'Para el alquiler'], [1e6, 'Millonario de barrio'], [1e9, 'Cotizo en bolsa'], [1e12, 'El FMI me pide a mí'], [1e15, 'Compré el banco'], [1e18, 'Compré los bancos'], [1e21, 'La plata ya no entra'], [1e27, 'Números inventados'], [1e33, 'Se rompió la calculadora'], [1e42, 'Economía post-queso'], [1e54, 'Más plata que átomos']];
-  earn.forEach(([n, t]) => A('earn' + n, t, `Ganá ${n >= 1e33 ? '1e' + Math.round(Math.log10(n)) : '$1' + SUFFIX[Math.round(Math.log10(n) / 3)]} en total.`, 'moneda', s => s.tot.earned >= n));
+  earn.forEach(([n, t]) => A('earn' + n, t, L`Ganá ${n >= 1e33 ? '1e' + Math.round(Math.log10(n)) : '$1' + SUFFIX[Math.round(Math.log10(n) / 3)]} en total.`, 'moneda', s => s.tot.earned >= n));
   const own1 = ['Tengo gente', 'Rueda la rueda', 'Se prendió', 'Con persiana y todo', 'Me copio a mí mismo', 'Olor a progreso', 'El humo es blanco', 'Intendente de facto', 'Pago mis peajes', 'Presidente de la masa', 'Dale la vuelta al mapa', 'Un pequeño paso para la pizza', 'Alrededor del horno', 'Espiral de sabor', 'Todo es pizza', 'Todas las pizzas, todas'];
   BUILDINGS.forEach((b, i) => {
-    A('own' + i, own1[i], i ? `Abrí tu primer negocio de este tipo: ${b.name}.` : 'Contratá tu primer empleado.', 'b' + i, s => s.b[i] >= 1);
-    A('cien' + i, `${b.plural} x100`, `Llegá a 100 ${b.plural.toLowerCase()}.`, 'b' + i, s => s.b[i] >= 100);
+    A('own' + i, own1[i], i ? L`Abrí tu primer negocio de este tipo: ${b.name}.` : 'Contratá tu primer empleado.', 'b' + i, s => s.b[i] >= 1);
+    A('cien' + i, L`${b.plural} x100`, L`Llegá a 100 ${b.plural.toLowerCase()}.`, 'b' + i, s => s.b[i] >= 100);
   });
   A('perf1', 'A punto', 'Sacá una pizza en el punto justo.', 'horno', s => s.tot.perfect >= 1);
   A('perf50', 'Reloj biológico', 'Sacá 50 pizzas a punto.', 'horno', s => s.tot.perfect >= 50);
@@ -256,9 +258,9 @@ const ACH = [];
   A('nono', 'No me toques el bigote', 'Hacele cosquillas al nono 20 veces.', 'nono', s => s.tot.nono >= 20);
   A('noche', 'Trasnochado', 'Hacé una pizza entre las 3 y las 5 de la mañana.', 'luna', s => s.flags.noche);
   A('for4', 'No entra en el delantal', 'Llegá a Nono mamadísimo.', 'nono', s => s.tot.form >= 4);
-  A('for6', 'Garantía por dos años', 'Convertí al nono en robot.', 'nono', s => s.tot.form >= 6);
-  A('for8', 'Alta en ocho manos', 'Llegá a Nonopulpo.', 'nono', s => s.tot.form >= 8);
-  A('for10', 'Levitar no paga alquiler', 'Hacé flotar al nono.', 'nono', s => s.tot.form >= 10);
+  A('for6', 'Garantía por dos años', 'Convertí al nono en robot.', 'nono', s => s.forms[6]);
+  A('for8', 'Alta en ocho manos', 'Llegá a Nonopulpo.', 'nono', s => s.forms[8]);
+  A('for10', 'Levitar no paga alquiler', 'Hacé flotar al nono.', 'nono', s => s.forms[10]);
   A('gato1', 'Se llama Provoleta', 'Acariciá al gato.', 'gato', s => s.tot.cat >= 1);
   A('gato15', 'Ahora el local es suyo', 'Acariciá al gato 15 veces.', 'gato', s => s.tot.cat >= 15);
   A('envio', 'Delivery personal', 'Mandá 50 pizzas a mano desde la vista Mundo.', 'mundo', s => s.tot.sent >= 50);
@@ -337,6 +339,7 @@ const SPACE_ORDERS = ['Blip blop. Muzza.', 'Soy de Marte. Sin gravedad.', 'Vengo
 const STAGES = ['Puesto callejero', 'Pizzería de barrio', 'Cocina industrial', 'Torre Pizza', 'Palacio de Gobierno', 'Estación orbital', 'Crucero galáctico', 'Más allá de todo'];
 // cantidad de tipos de negocio -> decorado
 const STAGE_AT = [0, 3, 6, 8, 10, 12, 14, 16];
+LT(MANAGERS, RECIPES, SPICY, TREE, COSMIC, GOLDEN, PRIZES, NEWS, ORDERS, THANKS, SPACE_ORDERS, STAGES);
 // Aplica la tabla de costos generada por tools/calibrar.mjs (balance.js)
 function applyBalance(B) {
   B.b.forEach((c, i) => { BUILDINGS[i].cost = c; BUILDINGS[i].pps = B.p[i]; });

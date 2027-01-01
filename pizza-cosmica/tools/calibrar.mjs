@@ -34,6 +34,6 @@ for (let i = 10; i < 16; i++) { BUILDINGS[i].cost = nice(BUILDINGS[i - 1].cost *
 const at = m => { let i = 0; while (i < 14 && tB[i + 1] < m) i++; const f = (m - tB[i]) / (tB[i + 1] - tB[i]); return BUILDINGS[i].cost * Math.pow(BUILDINGS[i + 1].cost / BUILDINGS[i].cost, f); };
 tR.forEach((t, i) => { if (t > 53) RECIPES[i].cost = nice(at(t) * 1.6); });
 const u = {}; for (const id in tU) u[id] = tU[id] > 53 ? nice(at(tU[id]) * 1.3) : UPGRADES.find(q => q.id === id).cost;
-const B = { b: BUILDINGS.map(b => b.cost), p: BUILDINGS.map(b => b.pps), r: [...RECIPES.slice(0, 18).map(r => r.cost), +(process.argv[5] || 1e60)], u };
+const B = { b: BUILDINGS.map(b => b.cost), p: BUILDINGS.map(b => b.pps), r: [...RECIPES.slice(0, 18).map(r => r.cost), +(process.argv[5] || 1e66)], u };
 console.log(JSON.stringify(B.b)); if (JSON.stringify(B).includes('null')) throw new Error('faltan costos');
 fs.writeFileSync(process.env.OUT || new URL('../src/js/balance.js', import.meta.url), '// GENERADO por tools/calibrar.mjs. No editar a mano.\napplyBalance(' + JSON.stringify(B) + ');\n');

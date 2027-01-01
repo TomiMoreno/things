@@ -1,0 +1,9 @@
+{
+  "name": "Pizza Cósmica", "short_name": "Pizza Cósmica", "description": "Incremental de una pizzería en pixel art.",
+  "lang": "es-AR", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#2a1626", "theme_color": "#2a1626", "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

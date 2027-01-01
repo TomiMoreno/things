@@ -1,7 +1,7 @@
 // Un jugador razonable: hace clic, agarra doradas y compra lo que se paga más rápido.
 // Lo usan el modo testing y las simulaciones de tools/.
 function Bot(cps = 4) {
-  let acc = 0, sec = 0;
+  let acc = 0, sec = 0, duel = 0;
   const api = { cps, t: 0, buys: 0, last: 0, step };
   function shop() {
     let g = 0;
@@ -20,7 +20,7 @@ function Bot(cps = 4) {
       }
       const r = Game.recNext(); if (r) { const k = Game.recCost(r); c.push([k / (inc * (r.mult - 1) + .1), k, () => Game.buyRecipe(true)]); }
       const ok = c.filter(q => isFinite(q[1])).sort((a, b) => a[0] - b[0]).slice(0, 4).find(q => q[1] <= S.money);
-      if (!ok || !ok[2]()) return; api.buys++; api.last = api.t;
+      if (!ok || !ok[2]()) { const d = DECOR.find(d => !S.dec.own[d.id] && Game.decAvail(d) && d.cost < S.money * .05); if (d) Game.decor(d.id); return; } api.buys++; api.last = api.t;
     }
   }
   // Avanza el juego dt segundos jugando
@@ -29,6 +29,8 @@ function Bot(cps = 4) {
     if (Game.T.golden && Game.T.golden.t > 2) Game.clickGolden(); if (Game.S.heat >= 100 && !Game.T.spicy) Game.spicyOn();
     if (Game.T.event && Game.T.event.type === 'raid' && Math.random() < .2) Game.smash();
     if (Game.S.tickets) Game.claim(Game.newTicket());
+    if (Game.canPath()) Game.setPath(['rob', 'mus', 'esp'][Game.S.tot.asc % 3]);
+    const k = Game.rivFront(); if (Game.bossReady(k)) { if ((duel += dt) > 40) { duel = 0; Game.bossWin(k); } } // un duelo lleva unos 40 segundos
     Game.tick(dt); sec += dt; if (sec >= (Game.S.run.t > 3600 ? 3 : 1)) { sec = 0; shop(); }
   }
   return api;
