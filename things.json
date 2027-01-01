@@ -1,5 +1,18 @@
 [
   {
+    "id": "leo-y-gano",
+    "title": "Leo y gano",
+    "type": "game",
+    "date": "2026-12",
+    "path": "leo-y-gano/index.html",
+    "cover": "covers/leo-y-gano.webp",
+    "code": "https://github.com/TomiMoreno/things/tree/main/leo-y-gano",
+    "description": {
+      "es": "Un juego para aprender a leer y escribir: un mapa con cuatro mundos, jefes que se vencen con palabras y cofres con figuritas animadas.",
+      "en": "A game for learning to read and write: a map with four worlds, bosses you beat with words and chests full of animated stickers. In Spanish."
+    }
+  },
+  {
     "id": "el-ratoncito",
     "title": "El Ratoncito",
     "type": "game",
