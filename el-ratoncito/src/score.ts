@@ -3,6 +3,7 @@
 //   a: arpegio   0-9 = notas del acorde desde `lo`, '-' liga         c: acordes con ritmo (x fuerte, o suave)
 //   b: bajo      r raíz, 3 tercera, 5 quinta, 8 octava, 7 sensible     d: percusión (letras en music.ts)
 // `s`/`S`: fase mínima/máxima en la que suena la parte. Así el tema crece con la pelea.
+import { HISTORIA } from './score-historia';
 export interface Ev { ins: string; m: number; n: number; v: number; lo: number; hi: number; pan?: number; d?: string; k?: string; ch?: number[] }
 export interface Piece { evs: Ev[]; at: Ev[][]; len: number; loop: number; bar: number; spm: number; once: boolean }
 interface Opt { s?: number; S?: number; lo?: number; n?: number; leg?: number; pan?: number; o?: number }
@@ -286,3 +287,4 @@ export const SCORES: Record<string, Score> = {
   lose: { bpm: 66, beat: 2, bar: 8, form: 'A', once: true, sec: { A: { ch: 'Am F E Am', p: [
     ['sol', 0.76, 'm: e5/2 c5/2 b4/2 a4/2 | c5/4 a4/4 | b4/3 a4/1 g#4/4 | a4/8'], ['vc', 0.5, 'p:', { lo: 45, n: 2 }], ['cb', 0.55, 'b: r-------', { lo: 31 }], ['pno', 0.42, 'a: 0-2-4-2-|0-2-4-2-|0-2-4-2-|0-------', { lo: 45 }], ['per', 0.5, 'd: o.......|........|........|o.......']] } } },
 };
+Object.assign(SCORES, HISTORIA);

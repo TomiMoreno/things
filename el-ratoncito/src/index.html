@@ -18,7 +18,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
 #safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #touch{position:absolute;inset:0;pointer-events:none;opacity:.85;transition:opacity .15s}
 #touch.under{opacity:.4}
-#touch[hidden]{display:none}
+#touch[hidden],#touch b[hidden]{display:none}
 #touch>*{position:absolute;left:0;top:0;box-sizing:border-box;border-radius:50%;display:grid;place-items:center}
 #touch b{background:#1d142e80;border:2px solid #7a6694}
 #touch b canvas{width:58%;height:58%;image-rendering:pixelated}
