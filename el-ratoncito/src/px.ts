@@ -39,13 +39,17 @@ export class Buf {
   ell(cx: number, cy: number, rx: number, ry: number, f: Fill, rot = 0) {
     const x0 = this.tx(cx, cy), y0 = this.ty(cx, cy); rx *= Math.abs(this.sx); ry *= Math.abs(this.sy);
     const a = rot + this.a, c = Math.cos(a), s = Math.sin(a), R = Math.max(rx, ry) + 1;
-    for (let y = Math.max(0, Math.floor(y0 - R)); y <= Math.min(this.h - 1, y0 + R); y++)
-      for (let x = Math.max(0, Math.floor(x0 - R)); x <= Math.min(this.w - 1, x0 + R); x++) {
-        const dx = x - x0, dy = y - y0, u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry, q = u * u + v * v;
+    // cada fila de la elipse es un tramo: se resuelve la cuadrática y se recorre solo eso
+    const A = (c * c) / (rx * rx) + (s * s) / (ry * ry), B = c * s * (1 / (rx * rx) - 1 / (ry * ry)), C = (s * s) / (rx * rx) + (c * c) / (ry * ry);
+    for (let y = Math.max(0, Math.floor(y0 - R)); y <= Math.min(this.h - 1, y0 + R); y++) {
+      const dy = y - y0, D = (B * dy) ** 2 - A * (C * dy * dy - 1); if (D < -1e-6) continue; const m = x0 - (B * dy) / A, e = Math.sqrt(Math.max(0, D)) / A + 0.01;
+      for (let x = Math.max(0, Math.ceil(m - e)), X = Math.min(this.w - 1, m + e); x <= X; x++) {
+        const dx = x - x0, u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry, q = u * u + v * v;
         if (q > 1) continue;
         const nx = u * c - v * s, ny = u * s + v * c;
         this.d[y * this.w + x] = this.shade(f, 0.42 - nx * 0.22 - ny * 0.42 + Math.sqrt(1 - q) * 0.22, x, y);
       }
+    }
   }
   /** Pixel art escrito a mano; (x,y) = esquina superior izquierda. Admite giro y escala. */
   art(rows: readonly string[], pal: Record<string, number>, x: number, y: number) {
@@ -61,13 +65,17 @@ export class Buf {
     const x1 = this.tx(ax, ay), y1 = this.ty(ax, ay), x2 = this.tx(bx, by), y2 = this.ty(bx, by);
     const k = (Math.abs(this.sx) + Math.abs(this.sy)) / 2; r1 *= k; r2 *= k;
     const vx = x2 - x1, vy = y2 - y1, L = vx * vx + vy * vy || 1e-6, R = Math.max(r1, r2) + 1;
-    for (let y = Math.max(0, Math.floor(Math.min(y1, y2) - R)); y <= Math.min(this.h - 1, Math.max(y1, y2) + R); y++)
-      for (let x = Math.max(0, Math.floor(Math.min(x1, x2) - R)); x <= Math.min(this.w - 1, Math.max(x1, x2) + R); x++) {
+    for (let y = Math.max(0, Math.floor(Math.min(y1, y2) - R)); y <= Math.min(this.h - 1, Math.max(y1, y2) + R); y++) {
+      // solo el pedazo del eje que está a menos de R de esta fila puede pintarla
+      let t0 = 0, t1 = 1; if (Math.abs(vy) > 1e-6) { const a = (y - R - y1) / vy, b = (y + R - y1) / vy; t0 = Math.max(0, Math.min(a, b)); t1 = Math.min(1, Math.max(a, b)); if (t0 > t1) continue; }
+      const xa = x1 + vx * t0, xb = x1 + vx * t1;
+      for (let x = Math.max(0, Math.floor(Math.min(xa, xb) - R)), X = Math.min(this.w - 1, Math.max(xa, xb) + R); x <= X; x++) {
         const t = clamp(((x - x1) * vx + (y - y1) * vy) / L, 0, 1), dx = x - x1 - vx * t, dy = y - y1 - vy * t;
         const r = r1 + (r2 - r1) * t, q = (dx * dx + dy * dy) / (r * r);
         if (q > 1) continue;
         this.d[y * this.w + x] = this.shade(f, 0.45 - (dx / r) * 0.22 - (dy / r) * 0.42 + Math.sqrt(1 - q) * 0.18, x, y);
       }
+    }
   }
   /** Curva: lista de puntos unidos por cápsulas. */
   curve(p: number[][], r1: number, r2: number, f: Fill) {
@@ -116,12 +124,13 @@ export class Buf {
       }
   }
   outline(col: number) {
-    const { w, h, d } = this, o = abgr(col), src = d.slice();
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x; if (src[i]) continue;
-      if ((x > 0 && src[i - 1]) || (x < w - 1 && src[i + 1]) || (y > 0 && src[i - w]) || (y < h - 1 && src[i + w])) d[i] = o;
+    const { w, h, d } = this, o = abgr(col), n = d.length, edge: number[] = [];
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      if (d[i]) { // pintado: sus vecinos vacíos son borde
+        if (x > 0 && !d[i - 1]) edge.push(i - 1); if (x < w - 1 && !d[i + 1]) edge.push(i + 1); if (i >= w && !d[i - w]) edge.push(i - w); if (i + w < n && !d[i + w]) edge.push(i + w);
+      }
     }
-    return this;
+    for (const i of edge) d[i] = o; return this;
   }
   tint(col: number) { const c = abgr(col), d = this.d; for (let i = 0; i < d.length; i++) if (d[i]) d[i] = c; return this; }
   bake() { this.cx.putImageData(this.img, 0, 0); return this; }

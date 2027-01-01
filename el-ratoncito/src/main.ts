@@ -1,7 +1,8 @@
 import { drawWorld, scene, vignette } from './arenas';
 import { applyVol, boost, music, snd, startAudio, vol } from './audio';
 import { BOSSES, PRACTICE, type BossDef } from './bosses';
-import { flush, gameInput, hit, initInput, noInput, onFirstInput, pollPad, tookBlur, usingPad } from './input';
+import { device, dropTap, flush, gameInput, hit, initInput, noInput, onFirstInput, pollPad, press, tapped, tookBlur, usePads } from './input';
+import * as pads from './touch';
 import { COST, MAXHP, MAXSOUL, Player, drawMouse } from './player';
 import { Buf, clamp, text, textW, type Ctx } from './px';
 import { VH, VW, World, glint } from './world';
@@ -20,10 +21,15 @@ vol.sfx = save.sfx; vol.mus = save.mus;
 const cv = document.getElementById('game') as HTMLCanvasElement, out = cv.getContext('2d')!;
 const low = document.createElement('canvas'); low.width = VW; low.height = VH; const g: Ctx = low.getContext('2d')!;
 function resize() { // escala entera hacia arriba y ajuste final suave: píxeles parejos a cualquier tamaño
-  const w = innerWidth, h = innerHeight, k = Math.min(w / VW, h / VH), n = Math.max(1, Math.ceil(k * devicePixelRatio - 0.01));
-  cv.width = VW * n; cv.height = VH * n; cv.style.width = Math.floor(VW * k) + 'px'; cv.style.height = Math.floor(VH * k) + 'px'; out.imageSmoothingEnabled = false;
+  const w = innerWidth, h = innerHeight, k = Math.min(w / VW, h / VH), n = Math.max(1, Math.ceil(k * devicePixelRatio - 0.01)), cw = Math.floor(VW * k), ch = Math.floor(VH * k);
+  const c = getComputedStyle(document.getElementById('safe')!), px = (s: string) => parseFloat(s) || 0, safe = { t: px(c.paddingTop), r: px(c.paddingRight), b: px(c.paddingBottom), l: px(c.paddingLeft) };
+  tall = device === 'touch' && h - ch > 210; const top = tall ? safe.t + Math.round(Math.min(40, (h - ch - safe.t) * 0.06)) : (h - ch) >> 1;
+  cv.width = VW * n; cv.height = VH * n; Object.assign(cv.style, { width: cw + 'px', height: ch + 'px', left: ((w - cw) >> 1) + 'px', top: top + 'px' }); out.imageSmoothingEnabled = false; pads.place(w, h, tall ? top + ch : 0, safe); laid = device; box = { x: (w - cw) >> 1, y: top, w: cw, h: ch };
 }
-addEventListener('resize', resize); resize(); initInput(cv); onFirstInput(startAudio); cv.focus();
+let tall = false, laid = '', box = { x: 0, y: 0, w: 1, h: 1 }; const isTouch = () => device === 'touch', say = (key: string, pad: string, touch: string) => isTouch() ? touch : device === 'pad' ? pad : key;
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); document.getElementById('load')?.remove(); resize(); initInput(cv); usePads(pads); onFirstInput(startAudio); cv.focus();
+const canFull = () => isTouch() && document.fullscreenEnabled, isFull = () => !!document.fullscreenElement;
+function full() { if (isFull()) { void document.exitFullscreen(); return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => { /* algunos navegadores no dejan girar la pantalla */ }); }
 
 type Mode = 'title' | 'help' | 'map' | 'fight' | 'end';
 let mode: Mode = 'title', from: Mode = 'title', t = 0, sel = 0, room = 0, paused = false, psel = 0, fade = 0, going: (() => void) | null = null;
@@ -42,7 +48,8 @@ const cheese = (x: number, y: number, on: boolean) => { const b = icon('ch' + on
 const hero = new Player(), hb = new Buf(96, 80, 48, 56);
 function mouse(x: number, y: number, k = 1, flip = false) { hb.clear(); drawMouse(hb, hero); hb.outline(OUT).bake(); g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.scale(flip ? -k : k, k); g.drawImage(hb.cv, -48, -56); g.restore(); }
 function idleHero() { hero.age++; hero.tail = [-3 + Math.sin(t * 0.05), Math.sin(t * 0.07) * 1.2, -7 + Math.sin(t * 0.05 - 1) * 2, 1 + Math.sin(t * 0.07 - 1) * 2]; }
-function list(items: string[], x: number, y: number, i: number, gap = 14, al: 'l' | 'c' = 'c') { items.forEach((s, k) => { const on = k === i; text(g, s, x, y + k * gap, { al, col: on ? GOLD : INK, out: OUT }); if (on) { const X = al === 'c' ? x - textW(s) / 2 - 24 : x - 24, d = Math.round(Math.sin(t * 0.12) * 1.5); g.fillStyle = '#e8f0ff'; g.fillRect(X + d, y + k * gap + 3, 15, 1); g.fillStyle = '#8fa3c8'; g.fillRect(X + d, y + k * gap + 4, 10, 1); g.fillStyle = '#e24a58'; g.fillRect(X + d - 3, y + k * gap + 2, 3, 3); } }); }
+/** Dibuja un menú. Tocar un renglón lo elige y lo acepta. */
+function list(items: string[], x: number, y: number, i: number, gap = 14, al: 'l' | 'c' = 'c') { items.forEach((_, k) => { if (tapped(al === 'c' ? x - 95 : x - 34, y + k * gap + 4 - gap / 2, 190, gap)) { i = k; press('ok'); } }); items.forEach((s, k) => { const on = k === i; text(g, s, x, y + k * gap, { al, col: on ? GOLD : INK, out: OUT }); if (on) { const X = al === 'c' ? x - textW(s) / 2 - 24 : x - 24, d = Math.round(Math.sin(t * 0.12) * 1.5); g.fillStyle = '#e8f0ff'; g.fillRect(X + d, y + k * gap + 3, 15, 1); g.fillStyle = '#8fa3c8'; g.fillRect(X + d, y + k * gap + 4, 10, 1); g.fillStyle = '#e24a58'; g.fillRect(X + d - 3, y + k * gap + 2, 3, 3); } }); return i; }
 const nav = (i: number, n: number) => { let q = i; if (hit('u')) q = (i + n - 1) % n; if (hit('d')) q = (i + 1) % n; if (q !== i) snd('move'); return q; };
 
 // ---------- Título ----------
@@ -64,22 +71,22 @@ function title() {
   for (let i = 0; i < 7; i++) { const u = ((t * 0.3 + i * 17) % 120) / 120; g.globalAlpha = 0.4 * (1 - u); g.fillStyle = '#c8bce0'; const s = 3 + u * 8; g.fillRect(Math.round(350 + Math.sin(u * 5 + i) * 6 + u * 16 - s / 2), Math.round(118 - u * 70), Math.round(s), Math.round(s * 0.7)); } g.globalAlpha = 1;
   mouse(270, 175, 3); const wv = Math.round(Math.sin(t * 0.03));
   text(g, 'El', 26, 22 + wv, { k: 2, col: 0xfff4d8, col2: 0xffc870, out: OUT }); text(g, 'Ratoncito', 22, 42 + wv, { k: 4, col: 0xfff4d8, col2: 0xffb860, out: OUT });
-  const it = ['Jugar', 'Práctica', 'Controles', `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`]; sel = nav(sel, 5); list(it, 52, 98, sel, 15, 'l');
-  text(g, usingPad ? 'A para elegir' : 'Flechas y Enter para elegir', 28, 196, { col: 0xb8b0d8, out: OUT });
+  const it = ['Jugar', 'Práctica', 'Controles', `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`, ...(canFull() ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : [])]; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, 52, isTouch() ? 92 : 98, sel, isTouch() ? 17 : 15, 'l');
+  text(g, say('Flechas y Enter para elegir', 'A para elegir', tall ? 'Girá el celu para verlo más grande' : 'Tocá para elegir'), 28, 199, { col: 0xb8b0d8, out: OUT });
   if (hit('ok')) { snd('ok');
     if (sel === 0) go(() => { if (save.seen) { room = nextRoom(); enter('map'); } else { save.seen = true; store(); from = 'map'; enter('help'); } });
     if (sel === 1) go(() => fight(PRACTICE)); if (sel === 2) go(() => { from = 'title'; enter('help'); });
-    if (sel === 3) { vol.mus = save.mus = !vol.mus; applyVol(); store(); } if (sel === 4) { vol.sfx = save.sfx = !vol.sfx; applyVol(); store(); } }
+    if (sel === 3) { vol.mus = save.mus = !vol.mus; applyVol(); store(); } if (sel === 4) { vol.sfx = save.sfx = !vol.sfx; applyVol(); store(); } if (sel === 5) full(); }
 }
 
 // ---------- Controles ----------
 function help() {
   g.fillStyle = '#120d1f'; g.fillRect(0, 0, VW, VH); vignette(g); idleHero();
   text(g, 'Controles', VW / 2, 16, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 });
-  const pad = usingPad, rows: [string, string, string][] = [['Moverse', 'Flechas o WASD', 'Stick o cruceta'], ['Saltar (dos veces: doble salto)', 'Z, Espacio o K', 'A'], ['Aguja (con arriba o abajo apuntás)', 'X o J', 'X'], ['Dash', 'C, Shift o L', 'RB o RT'], ['Lanzar la aguja (gasta hilo)', 'V o I', 'Y o LB'], ['Curarte: mantené, en el piso', 'F o U', 'B'], ['Pausa', 'Esc o P', 'Start']];
-  rows.forEach((r, i) => { const y = 38 + i * 14; text(g, r[0], 40, y, { col: INK }); text(g, pad ? r[2] : r[1], 344, y, { al: 'r', col: GOLD }); g.fillStyle = '#2a1f3c'; g.fillRect(40, y + 10, 304, 1); });
+  const pad = device === 'pad', BT: (pads.Btn | '')[] = ['', 'jump', 'atk', 'dash', 'sp', 'heal', 'pause'], rows: [string, string, string][] = [['Moverse', 'Flechas o WASD', 'Stick o cruceta'], ['Saltar (dos veces: doble salto)', 'Z, Espacio o K', 'A'], ['Aguja (con arriba o abajo apuntás)', 'X o J', 'X'], ['Dash', 'C, Shift o L', 'RB o RT'], ['Lanzar la aguja (gasta hilo)', 'V o I', 'Y o LB'], ['Curarte: mantené, en el piso', 'F o U', 'B'], ['Pausa', 'Esc o P', 'Start']];
+  rows.forEach((r, i) => { const y = 38 + i * 14; text(g, r[0], 40, y, { col: INK }); if (isTouch() && BT[i]) g.drawImage(pads.icon(BT[i] as pads.Btn).cv, 328, y - 5); else text(g, isTouch() ? 'Arrastrá el pulgar izquierdo' : pad ? r[2] : r[1], 344, y, { al: 'r', col: GOLD }); g.fillStyle = '#2a1f3c'; g.fillRect(40, y + 10, 304, 1); });
   text(g, 'Pogo: en el aire, abajo y aguja sobre un enemigo.', VW / 2, 141, { al: 'c', col: 0xffc8b0 }); text(g, 'Rebotás y recuperás el doble salto y el dash.', VW / 2, 152, { al: 'c', col: 0xffc8b0 }); glint(g, 34, 174, t); text(g, 'Parry: pegale justo a lo que brilla celeste.', VW / 2, 167, { al: 'c', col: 0x9cf4ff }); text(g, 'Desvía el ataque o devuelve el proyectil.', VW / 2, 178, { al: 'c', col: 0x9cf4ff });
-  if ((t >> 5) & 1) text(g, pad ? 'A para seguir' : 'Enter para seguir', VW / 2, 198, { al: 'c', col: INK }); if (hit('ok') || hit('back')) { snd('ok'); go(() => { room = nextRoom(); enter(from); }); }
+  if ((t >> 5) & 1) text(g, say('Enter para seguir', 'A para seguir', 'Tocá para seguir'), VW / 2, 198, { al: 'c', col: INK }); if (tapped(0, 0, VW, VH)) press('ok'); if (hit('ok') || hit('back')) { snd('ok'); go(() => { room = nextRoom(); enter(from); }); }
 }
 
 // ---------- Mapa: la casa cortada al medio ----------
@@ -110,18 +117,21 @@ function roomImg(i: number, on: boolean) { const A = on ? lit : dark; if (!A[i])
 function map() {
   mb ??= mapArt(); g.drawImage(mb.cv, 0, 0); idleHero(); const n = allDone() ? N + 1 : N, o = room;
   if (hit('l') || hit('u')) room = (room + n - 1) % n; if (hit('r') || hit('d')) room = (room + 1) % n; if (o !== room) snd('move');
+  ROOMS.forEach((q, i) => { if (tapped(q.x - 1, q.y - 2, q.w + 2, q.h + 4)) { if (i === room) press('ok'); else { room = i; snd('move'); } } });
+  if (n > N && tapped(56, 200, 158, 16)) { if (room === N) press('ok'); else { room = N; snd('move'); } } if (tapped(218, 12, 162, 176)) press('ok'); if (tapped(218, 189, 166, 27)) press('back');
   for (let i = 0; i < N; i++) { const open = isOpen(i); g.drawImage(roomImg(i, open), 0, 0); const q = ROOMS[i];
     if (!open) { const x = q.x + q.w / 2, y = q.y + q.h / 2; g.fillStyle = '#8a7c9c'; g.fillRect(x - 4, y - 1, 9, 7); g.fillRect(x - 3, y - 5, 1, 4); g.fillRect(x + 3, y - 5, 1, 4); g.fillRect(x - 2, y - 6, 5, 1); g.fillStyle = '#1a1424'; g.fillRect(x, y + 1, 1, 3); }
     if (isDone(i)) { text(g, '*', q.x + q.w - 8, q.y + 4, { col: GOLD, out: OUT }); }
     if (i === room || room === N) { g.fillStyle = (t >> 4) & 1 ? '#ffd070' : '#fff4d8'; for (const [cx, dx] of [[q.x - 2, 1], [q.x + q.w + 1, -1]]) for (const [cy, dy] of [[q.y - 2, 1], [q.y + q.h + 1, -1]]) { g.fillRect(Math.min(cx, cx + dx * 6), cy, 7, 1); g.fillRect(cx, Math.min(cy, cy + dy * 6), 1, 7); } } }
   if (room < N) { const q = ROOMS[room]; mouse(q.x + q.w / 2, q.y + q.h - 1, 1); }
+  if (n > N) text(g, 'Maratón', 135, 205, { al: 'c', col: room === N ? GOLD : INK, out: OUT });
   panel(218, 12, 162, 176); const X = 299;
   if (room === N) { text(g, 'Toda la casa', X, 26, { al: 'c', col: DIM }); text(g, 'Maratón', X, 42, { al: 'c', k: 2, col: 0xfff4d8, col2: 0xffb860 }); ['Los diez jefes seguidos.', 'Entre pelea y pelea', 'recuperás dos quesos.', 'Si caés, se termina.'].forEach((s, i) => text(g, s, X, 74 + i * 12, { al: 'c' })); text(g, save.rush ? `Mejor tiempo ${mm(save.rush)}` : 'Todavía sin completar', X, 140, { al: 'c', col: GOLD }); }
   else { const d = BOSSES[room], open = isOpen(room); text(g, d.room, X, 22, { al: 'c', col: DIM }); text(g, open ? d.name : '???', X, 36, { al: 'c', k: textW(d.name, 2) > 148 ? 1 : 2, col: 0xfff4d8, col2: 0xffb860 }); if (open) text(g, d.title, X, 57, { al: 'c', col: INK });
     text(g, 'Dificultad', X, 76, { al: 'c', col: DIM }); for (let i = 0; i < N; i++) cheese(X - 61 + i * 13.5, 94, i <= room); g.fillStyle = '#3a2c50'; g.fillRect(236, 108, 126, 1);
     if (open) { wrap(d.tip, X, 116, 132); text(g, save.best[d.id] ? `Mejor tiempo ${mm(save.best[d.id])}` : isDone(room) ? 'Vencido' : 'Sin vencer', X, 158, { al: 'c', col: GOLD }); } else { text(g, 'Vencé al jefe anterior', X, 118, { al: 'c' }); text(g, 'para abrir este cuarto.', X, 130, { al: 'c' }); } }
-  if (room < N && !isOpen(room)) text(g, 'Cerrado', X, 174, { al: 'c', col: DIM }); else if ((t >> 4) % 3) text(g, usingPad ? 'A para pelear' : 'Enter para pelear', X, 174, { al: 'c', col: INK });
-  text(g, usingPad ? 'B para volver' : 'Esc para volver', X, 197, { al: 'c', col: 0xb8b0d8, out: OUT });
+  if (room < N && !isOpen(room)) text(g, 'Cerrado', X, 174, { al: 'c', col: DIM }); else if ((t >> 4) % 3) text(g, say('Enter para pelear', 'A para pelear', 'Tocá acá para pelear'), X, 174, { al: 'c', col: INK });
+  text(g, say('Esc para volver', 'B para volver', 'Volver al título'), X, 197, { al: 'c', col: 0xb8b0d8, out: OUT });
   if (hit('ok')) { if (room === N || isOpen(room)) { snd('ok'); rush = room === N ? 0 : -1; rushTime = 0; attempt = 0; const d = BOSSES[room % N]; go(() => fight(d)); } else snd('no'); }
   if (hit('back')) go(() => enter('title'));
 }
@@ -135,25 +145,29 @@ function hud() {
   g.fillStyle = '#d8b088'; g.fillRect(12, 6, 13, 3); g.fillRect(12, 28, 13, 3); g.fillStyle = '#8a6048'; g.fillRect(12, 8, 13, 1); g.fillRect(12, 30, 13, 1);
   for (let i = 1; i < 3; i++) { g.fillStyle = p.soul >= COST * i ? '#ffc0a8' : '#5a4870'; g.fillRect(5, Math.round(28 - i * 6.67), 2, 1); }
   for (let i = 0; i < MAXHP; i++) { const j = p.hp === 1 && i === 0 ? Math.round(Math.sin(t * 0.3)) : 0; cheese(42 + i * 15, 15 + j, i < p.hp); if (i >= p.hp && i < ghost) { if ((t >> 2) & 1) cheese(42 + i * 15, 15, true); } }
-  if (def.id === 'practica') { const c = (w.boss as unknown as { combo: number }).combo; text(g, usingPad ? 'Start para salir' : 'Esc para salir', 376, 8, { al: 'r', out: OUT }); const tips = ['Saltá sobre el alfiletero con abajo y aguja', 'Pegale al ovillo celeste para devolverlo', 'Pegá para llenar el carretel de hilo', 'Doble salto, dash y pogo se encadenan']; text(g, c > 1 ? `Combo: ${c}` : tips[(t >> 8) % 4], VW / 2, 198, { al: 'c', col: c > 1 ? GOLD : INK, out: OUT }); if (p.soul < COST && t % 240 === 0) p.gain(COST); if (p.hp === MAXHP) p.hp = MAXHP - 1; return; }
+  if (def.id === 'practica') { const c = (w.boss as unknown as { combo: number }).combo; text(g, say('Esc para salir', 'Start para salir', ''), 376, 8, { al: 'r', out: OUT }); const tips = ['Saltá sobre el alfiletero con abajo y aguja', 'Pegale al ovillo celeste para devolverlo', 'Pegá para llenar el carretel de hilo', 'Doble salto, dash y pogo se encadenan']; text(g, c > 1 ? `Combo: ${c}` : tips[(t >> 8) % 4], VW / 2, 198, { al: 'c', col: c > 1 ? GOLD : INK, out: OUT }); if (p.soul < COST && t % 240 === 0) p.gain(COST); if (p.hp === MAXHP) p.hp = MAXHP - 1; return; }
   if (w.phase === 'fight' || w.phase === 'win') { const W = 220, x = (VW - W) / 2, b = w.boss; barv += (b.ratio - barv) * 0.06; g.fillStyle = '#0d0818'; g.fillRect(x - 2, 202, W + 4, 7); g.fillStyle = '#2a1c38'; g.fillRect(x, 204, W, 3); g.fillStyle = '#ffe0b0'; g.fillRect(x, 204, Math.round(W * barv), 3); g.fillStyle = '#d23b4a'; g.fillRect(x, 204, Math.ceil(W * b.ratio), 3); g.fillStyle = '#ff8a7a'; g.fillRect(x, 204, Math.ceil(W * b.ratio), 1); text(g, def.name, VW / 2, 192, { al: 'c', out: OUT }); b.phases.forEach((q, i) => { const X = Math.round(x + W * q); g.fillStyle = '#0d0818'; g.fillRect(X - 1, 201, 3, 9); g.fillStyle = i < b.stage - 1 ? '#5a4870' : '#ffd070'; g.fillRect(X, 202, 1, 7); }); boost.stage = b.stage; }
-  if (rush >= 0) text(g, `Maratón ${rush + 1}/${N}  ${mm(rushTime + w.time)}`, 376, 8, { al: 'r', col: GOLD, out: OUT });
+  if (rush >= 0) text(g, `Maratón ${rush + 1}/${N}  ${mm(rushTime + w.time)}`, isTouch() && !tall ? 346 : 376, 8, { al: 'r', col: GOLD, out: OUT });
 }
 let barv = 1;
 function play() {
   if (tookBlur() && !paused && (w.phase === 'fight' || w.phase === 'intro')) { paused = true; psel = 0; }
+  const hp0 = w.p.hp;
   if (hit('pause') && w.phase !== 'win' && w.phase !== 'lose') { paused = !paused; psel = 0; snd('ok'); flush(); }
   const sc = scene(def.id, w.W);
   if (!paused) { const before = w.phase; if (t < 2) barv = 1; w.update(w.phase === 'win' ? noInput() : gameInput());
+    if (w.p.hp < hp0 && isTouch()) navigator.vibrate?.(30);
     if (before === 'fight' && w.phase === 'win') { music('', 1.2); if (rush < 0) { const b = save.best[def.id]; record = !b || w.time < b; if (record) save.best[def.id] = w.time; if (!save.done.includes(def.id)) save.done.push(def.id); store(); } }
     if (before === 'fight' && w.phase === 'lose') { music('lose', 0.5); save.deaths++; store(); }
     if (w.phase === 'win' && w.pt === 125) { if (vol.mus) music('win'); else snd('win'); } }
+  if (behind) return; // este paso solo recupera tiempo: se simula y no se dibuja
   drawWorld(g, w, sc, def.id); hud();
   if (w.phase === 'intro' && def.id !== 'practica') { const q = w.pt, a = clamp(Math.min((q - 40) / 20, (w.boss.introT - q) / 20), 0, 1), s = Math.round((1 - a) * 14); if (a > 0) { g.globalAlpha = a * 0.6; g.fillStyle = '#0d0818'; g.fillRect(0, 40, VW, 48); g.globalAlpha = 1; text(g, def.name, 24 - s, 47, { k: 4, col: 0xfff4d8, col2: 0xffb860, out: OUT, alpha: a }); text(g, def.title, 360 + s, 75, { al: 'r', col: INK, out: OUT, alpha: a }); } }
-  if (paused) { g.fillStyle = 'rgba(10,6,20,.72)'; g.fillRect(0, 0, VW, VH); text(g, 'Pausa', VW / 2, 56, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', ...(def.id === 'practica' || rush >= 0 ? [] : ['Reintentar']), `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`, 'Salir']; psel = nav(psel, it.length); list(it, VW / 2, 90, psel, 16);
+  if (paused) { g.fillStyle = 'rgba(10,6,20,.72)'; g.fillRect(0, 0, VW, VH); text(g, 'Pausa', VW / 2, 56, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', ...(def.id === 'practica' || rush >= 0 ? [] : ['Reintentar']), `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`, 'Salir']; psel = nav(psel, it.length); psel = list(it, VW / 2, 86, psel, 18);
     if (hit('ok')) { const s = it[psel]; snd('ok'); flush(); if (s === 'Seguir') paused = false; else if (s === 'Reintentar') go(() => fight(def)); else if (s === 'Salir') go(() => { rush = -1; enter(def.id === 'practica' ? 'title' : 'map'); }); else { if (s[0] === 'M') vol.mus = save.mus = !vol.mus; else vol.sfx = save.sfx = !vol.sfx; applyVol(); store(); } } }
-  if (w.phase === 'lose' && w.pt > 55) { const a = clamp((w.pt - 55) / 25, 0, 1); g.globalAlpha = a * 0.78; g.fillStyle = '#0a0614'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; text(g, rush >= 0 ? 'Fin del maratón' : 'Te aplastaron', VW / 2, 60, { k: 2, al: 'c', col: 0xffb0a0, col2: RED, alpha: a }); text(g, `A ${def.name} le quedaba ${Math.max(1, Math.ceil(w.boss.ratio * 100))}% de vida`, VW / 2, 86, { al: 'c', alpha: a }); const it = [rush >= 0 ? 'Empezar de nuevo' : 'Reintentar', 'Volver a la casa']; psel = nav(Math.min(psel, 1), 2); list(it, VW / 2, 118, psel, 16); if (w.pt === 56) { psel = 0; flush(); } if (hit('ok') || hit('atk')) { snd('ok'); if (psel === 0) go(() => { if (rush >= 0) { rush = 0; rushTime = 0; fight(BOSSES[0]); } else fight(def); }); else go(() => { rush = -1; enter('map'); }); } }
-  if (w.phase === 'win' && w.pt > 170) { const a = clamp((w.pt - 170) / 25, 0, 1), y = Math.round((1 - a) * 12); if (w.pt === 171) flush(); g.globalAlpha = a * 0.6; g.fillStyle = '#0a0614'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; panel(102, 48 + y, 180, 104); text(g, '¡Victoria!', VW / 2, 60 + y, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); text(g, `Tiempo ${mm(w.time)}`, VW / 2, 86 + y, { al: 'c' }); text(g, w.taken ? `Golpes recibidos ${w.taken}` : 'Sin recibir un solo golpe', VW / 2, 100 + y, { al: 'c', col: w.taken ? INK : GOLD }); if (record && rush < 0) text(g, 'Mejor tiempo', VW / 2, 114 + y, { al: 'c', col: GOLD }); if ((t >> 4) % 3) text(g, usingPad ? 'A para seguir' : 'Enter para seguir', VW / 2, 134 + y, { al: 'c', col: DIM });
+  if (w.phase === 'lose' && w.pt > 55) { const a = clamp((w.pt - 55) / 25, 0, 1); g.globalAlpha = a * 0.78; g.fillStyle = '#0a0614'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; text(g, rush >= 0 ? 'Fin del maratón' : 'Te aplastaron', VW / 2, 60, { k: 2, al: 'c', col: 0xffb0a0, col2: RED, alpha: a }); text(g, `A ${def.name} le quedaba ${Math.max(1, Math.ceil(w.boss.ratio * 100))}% de vida`, VW / 2, 86, { al: 'c', alpha: a }); const it = [rush >= 0 ? 'Empezar de nuevo' : 'Reintentar', 'Volver a la casa']; psel = nav(Math.min(psel, 1), 2); psel = list(it, VW / 2, 118, psel, 20); if (w.pt === 56) { psel = 0; flush(); } if (hit('ok') || hit('atk')) { snd('ok'); if (psel === 0) go(() => { if (rush >= 0) { rush = 0; rushTime = 0; fight(BOSSES[0]); } else fight(def); }); else go(() => { rush = -1; enter('map'); }); } }
+  if (w.phase === 'win' && w.pt > 170) { const a = clamp((w.pt - 170) / 25, 0, 1), y = Math.round((1 - a) * 12); if (w.pt === 171) flush(); g.globalAlpha = a * 0.6; g.fillStyle = '#0a0614'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; panel(102, 48 + y, 180, 104); text(g, '¡Victoria!', VW / 2, 60 + y, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); text(g, `Tiempo ${mm(w.time)}`, VW / 2, 86 + y, { al: 'c' }); text(g, w.taken ? `Golpes recibidos ${w.taken}` : 'Sin recibir un solo golpe', VW / 2, 100 + y, { al: 'c', col: w.taken ? INK : GOLD }); if (record && rush < 0) text(g, 'Mejor tiempo', VW / 2, 114 + y, { al: 'c', col: GOLD }); if ((t >> 4) % 3) text(g, say('Enter para seguir', 'A para seguir', 'Tocá para seguir'), VW / 2, 134 + y, { al: 'c', col: DIM });
+    if (w.pt > 190 && tapped(0, 0, VW, VH)) press('ok');
     if (w.pt > 190 && (hit('ok') || hit('atk'))) { snd('ok'); const i = BOSSES.indexOf(def); if (rush >= 0) { rushTime += w.time; if (i < N - 1) { rush++; const hp = Math.min(MAXHP, w.p.hp + 2), s = w.p.soul; go(() => fight(BOSSES[i + 1], hp, s)); } else { if (!save.rush || rushTime < save.rush) save.rush = rushTime; store(); go(() => enter('end')); } } else if (i === N - 1) go(() => enter('end')); else go(() => { room = Math.min(i + 1, N - 1); enter('map'); }); } }
 }
 
@@ -162,20 +176,22 @@ function ending() {
   const s = scene('gato', 384); g.drawImage(s.back[0].b.cv, 0, 0); idleHero(); hero.win = 1; const f = (s as unknown as { floor: Buf }).floor; g.drawImage(f.cv, 0, 0);
   const b = icon('bigch', 90, q => { q.poly([[-34, 8], [26, -26], [36, 4]], [0xffd850, 0xfff0a0]); q.poly([[-34, 8], [36, 4], [36, 32], [-34, 32]], [0xc87818, 0xf0a828, 0xffd050]); for (const [x, y, r] of [[-18, 20, 6], [6, 14, 5], [22, 24, 6], [-2, 27, 3]]) { q.ell(x, y, r, r * 0.9, 0xb06410); q.ell(x + 0.6, y + 1, r * 0.7, r * 0.6, 0xd08420); } }); g.drawImage(b.cv, 216, 107); mouse(176, 184, 2); vignette(g);
   g.globalAlpha = 0.55; g.fillStyle = '#0a0614'; g.fillRect(0, 14, VW, 74); g.globalAlpha = 1; text(g, 'La casa es tuya', VW / 2, 24, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860, out: OUT }); text(g, rush >= 0 ? `Maratón completo en ${mm(rushTime)}` : 'El gato duerme afuera. El queso, por fin, es del Ratoncito.', VW / 2, 50, { al: 'c', out: OUT }); text(g, rush >= 0 ? 'Leyenda de la casa' : save.rush ? `Caídas en total: ${save.deaths}` : allDone() ? 'Se abrió el Maratón: los diez jefes seguidos.' : 'Pero todavía quedan cuartos sin conquistar.', VW / 2, 66, { al: 'c', col: GOLD, out: OUT });
+  if (t > 90 && tapped(0, 0, VW, VH)) press('ok');
   if (t > 90 && (hit('ok') || hit('back'))) { hero.win = 0; snd('ok'); go(() => { rush = -1; room = allDone() ? N : nextRoom(); enter('map'); }); }
 }
 
 // ---------- Bucle a 60 pasos fijos ----------
-let last = performance.now(), acc = 0; music('title');
+let last = performance.now(), acc = 0, behind = false; music('title');
 const SC: Record<Mode, () => void> = { title, help, map, fight: play, end: ending };
 function tick() {
-  pollPad(); t++; if (hit('mute')) { const on = !(vol.mus || vol.sfx); vol.mus = vol.sfx = save.mus = save.sfx = on; applyVol(); store(); }
+  pollPad(); if (laid !== device) resize(); t++; if (hit('mute')) { const on = !(vol.mus || vol.sfx); vol.mus = vol.sfx = save.mus = save.sfx = on; applyVol(); store(); }
   if (mode !== 'fight') hit('pause');
   if (going) { flush(); fade += 1; if (fade > 14) { const f = going; going = null; f(); fade = -14; } } else if (fade < 0) fade++;
-  SC[mode](); if (!going && t > 1 && !paused) { /* las pulsaciones no usadas de este paso se descartan en menús */ if (mode !== 'fight' || w.phase === 'win') flush(); }
+  if (going) dropTap(); SC[mode](); dropTap(); const f = mode === 'fight' && !paused && !going && (w.phase === 'intro' || w.phase === 'fight'); pads.show(f, isTouch(), f && w.p.soul >= COST, f && w.p.soul >= COST && w.p.hp < MAXHP, f ? box.x + ((w.p.x - w.cam) / VW) * box.w : 0, f ? box.y + ((w.p.y - 8) / VH) * box.h : 0);
+  if (!going && t > 1 && !paused) { /* las pulsaciones no usadas de este paso se descartan en menús */ if (mode !== 'fight' || w.phase === 'win') flush(); }
   const k = Math.abs(fade) / 14; if (fade) { g.fillStyle = '#0b0813'; const n = 12, cw = VW / 24; for (let y = 0; y < n; y++) for (let x = 0; x < 24; x++) { const q = clamp(k * 2 - (fade > 0 ? x : 23 - x) / 24, 0, 1), s = q * 1.02; if (s > 0) g.fillRect(x * cw + (cw * (1 - s)) / 2, y * 18 + (18 * (1 - s)) / 2, cw * s, 18 * s); } }
 }
-function frame(now: number) { requestAnimationFrame(frame); acc += Math.min(100, now - last); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { tick(); acc -= 1000 / 60; } if (n) out.drawImage(low, 0, 0, cv.width, cv.height); }
+function frame(now: number) { requestAnimationFrame(frame); acc += Math.min(100, now - last); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; behind = acc >= 1000 / 60 && n < 5 && mode === 'fight' && !paused && !fade && w.phase === 'fight'; tick(); } if (acc > 50) acc = 0; if (n) out.drawImage(low, 0, 0, cv.width, cv.height); }
 requestAnimationFrame(frame);
 
 // Gancho de depuración para las capturas y pruebas automáticas.

@@ -69,6 +69,7 @@ function room(ac: BaseAudioContext) {
 
 export class Orchestra {
   stage = 1; k = 1;
+  lite = false; // en celulares se guardan solo los instrumentos de la pieza actual: toda la orquesta ocupa unos 100 MB
   private bus: GainNode | null = null; private ch: Record<string, AudioNode> = {}; private wet: ConvolverNode; private cur: Piece | null = null; private step = 0; private next = 0; private lastStage = 1; private flip = 0; private token = 0; private pend = false;
   constructor(private ac: BaseAudioContext, private out: AudioNode) {
     this.wet = ac.createConvolver(); this.wet.normalize = true; this.wet.buffer = room(ac); const g = ac.createGain(); g.gain.value = 1.15; this.wet.connect(g).connect(out);
@@ -78,7 +79,8 @@ export class Orchestra {
     const my = ++this.token, old = this.bus, t = this.ac.currentTime; this.cur = null; this.bus = null; this.ch = {};
     if (old) { old.gain.setValueAtTime(1, t); old.gain.setTargetAtTime(0, t, fade / 3); if ('close' in this.ac) setTimeout(() => old.disconnect(), fade * 2000 + 400); }
     if (!SCORES[n]) return;
-    const p = piece(n); await Promise.all(needs(p).map(k => load(this.ac, k))); if (my !== this.token) return;
+    const p = piece(n); if (this.lite) { const keep = new Set([...needs(p), ...needs(piece('map')), ...needs(piece('lose')), ...needs(piece('win'))]); for (const k of [...bank.keys()]) if (!keep.has(k)) { bank.delete(k); loading.delete(k); } }
+    await Promise.all(needs(p).map(k => load(this.ac, k))); if (my !== this.token) return;
     this.bus = this.ac.createGain(); this.bus.connect(this.out); this.wetBus = this.ac.createGain(); this.wetBus.connect(this.wet);
     this.cur = p; this.step = 0; this.stage = this.lastStage = 1; this.k = 1; this.pend = false; this.next = this.ac.currentTime + 0.06;
   }

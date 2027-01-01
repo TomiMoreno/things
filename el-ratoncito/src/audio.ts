@@ -5,13 +5,14 @@ export const vol = { sfx: true, mus: true };
 let orq: Orchestra | null = null, wanted = '';
 
 export function startAudio() {
-  if (ac) { if (ac.state === 'suspended') void ac.resume(); return; }
+  if (ac) { if (ac.state !== 'running') void ac.resume(); return; }
   try { ac = new AudioContext(); } catch { return; }
   const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
   sfxG = ac.createGain(); musG = ac.createGain(); sfxG.connect(comp); musG.connect(comp);
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  applyVol(); orq = new Orchestra(ac, musG); setInterval(pump, 30); void orq.play(wanted).then(() => orq!.preload());
+  applyVol(); orq = new Orchestra(ac, musG); setInterval(pump, 30); orq.lite = matchMedia('(pointer: coarse)').matches; void orq.play(wanted).then(() => { if (!orq!.lite) return orq!.preload(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void ac!.suspend(); else void ac!.resume(); });
 }
 const MUS = 0.8;
 export function applyVol() { if (ac) { sfxG.gain.value = vol.sfx ? 0.5 : 0; musG.gain.value = vol.mus ? MUS : 0; } }
