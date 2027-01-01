@@ -6,6 +6,7 @@ Boss rush 2D en pixel art: un ratón con una aguja contra diez jefes en una casa
 - `npm run build`: genera `index.html`, un solo archivo que se abre con doble clic
 - `npm test`: un bot juega las diez peleas y falla si alguna no se puede vencer
 - `node scripts/bot.mjs 30 4 22`: bot torpe, para medir la dificultad
+- `node scripts/touch.mjs`: lo mismo con toques de varios dedos, en un celular simulado
 - `node scripts/e2e.mjs`: recorre el juego con teclado real (usa Chrome y el último build)
 
 ## Dónde tocar
@@ -13,6 +14,7 @@ Boss rush 2D en pixel art: un ratón con una aguja contra diez jefes en una casa
 - `src/player.ts`: físicas y combate del ratón (salto, dash, pogo, curación) y su dibujo
 - `src/bosses/`: un archivo por jefe, con su vida (`setHp`), fases (`phases`), ataques y dibujo
 - `src/world.ts`: colisiones, parry (`par` en golpes, `ref` en proyectiles) y ataques de línea (`beam`)
+- `src/touch.ts`: palanca y botones del modo celular (`SPOT` tiene posiciones y tamaños)
 - `src/arenas.ts`: escenarios. `src/audio.ts`: efectos y música
 - `src/main.ts`: menús, mapa, HUD y guardado
 
