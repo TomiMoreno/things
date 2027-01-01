@@ -1,5 +1,18 @@
 [
   {
+    "id": "el-ratoncito",
+    "title": "El Ratoncito",
+    "type": "game",
+    "date": "2026-12",
+    "path": "el-ratoncito/index.html",
+    "cover": "covers/el-ratoncito.webp",
+    "code": "https://github.com/TomiMoreno/things/tree/main/el-ratoncito",
+    "description": {
+      "es": "Un ratón con una aguja de coser contra diez jefes en una casa de noche. Parry, pogo, doble salto y música orquestal que crece con cada fase.",
+      "en": "A mouse with a sewing needle against ten bosses in a house at night. Parries, pogo jumps, double jumps and orchestral music that grows with each phase. In Spanish."
+    }
+  },
+  {
     "id": "pizza-cosmica",
     "title": "Pizza Cósmica",
     "type": "game",
