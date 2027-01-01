@@ -1,4 +1,5 @@
 import { snd } from './audio';
+import type { Grid } from './grid';
 import type { Inp } from './input';
 import { Player } from './player';
 import { Buf, clamp, hex, type Ctx } from './px';
@@ -17,14 +18,17 @@ export interface Proj {
   dmg: number; brk: boolean; pogo: boolean; delay: number; floor: 'die' | 'bounce' | 'pass'; hit: boolean; a: number; ref: boolean; own: boolean; pw: number; // ref: devolvible; own: ya es del ratoncito
 }
 interface Part { x: number; y: number; vx: number; vy: number; g: number; t: number; life: number; col: number; s: number; k: 'dot' | 'ring' | 'line' }
-export interface Plat { x: number; y: number; w: number }
+export interface Plat { x: number; y: number; w: number; vx?: number; vy?: number } // vx, vy: lo que se movió en este paso
 export interface Arena { W: number; plats: Plat[] }
 
 export class World {
   p = new Player(); projs: Proj[] = []; beams: Beam[] = []; parts: Part[] = [];
   t = 0; hitstop = 0; shake = 0; cam = 0; phase: 'intro' | 'fight' | 'win' | 'lose' = 'intro'; pt = 0;
   time = 0; taken = 0; wind = 0; slow = 0; dark = 0; darkTo = 0; frozen = 0; parries = 0;
-  W: number; plats: Plat[];
+  W: number; plats: Plat[]; grid: Grid | null = null; camY = 0;
+  /** Argolla a la que se puede enganchar el hilo desde acá (solo en los cuartos del modo Historia). */
+  hookAt(_p: Player): { x: number; y: number } | null { return null; }
+  onSlam(_p: Player) {}
   constructor(public boss: Boss, arena: Arena, public seed = 1, public quiet = false) {
     this.W = arena.W; this.plats = arena.plats; this.p.x = 60;
     boss.init(this); this.cam = this.camGoal();
@@ -79,7 +83,7 @@ export class World {
     this.cam += (this.camGoal() - this.cam) * 0.09;
   }
 
-  private collide() {
+  protected collide() {
     const p = this.p, body = p.body(), a = p.attackBox();
     if (a && !p.atkHit) for (const h of this.boss.hits()) if (h.par && over(a, h)) { p.atkHit = true; this.parried(clamp(p.x + (p.atkDir === 's' ? p.face * 22 : 0), h.x, h.x + h.w), h.y + h.h / 2); if (p.atkDir === 'd') p.pogo(this); this.boss.onParry(this); break; }
     if (p.inv <= 0 && p.guard <= 0) for (const h of this.boss.hits()) if (over(body, h)) { this.hurt(h.dmg ?? 1, h.x + h.w / 2); break; }
@@ -88,7 +92,7 @@ export class World {
       let landed = false;
       for (const h of this.boss.hurt()) if (!p.atkHit && over(a, h)) {
         const hx = clamp(p.x + (p.atkDir === 's' ? p.face * 24 : 0), h.x, h.x + h.w), hy = clamp(a.y + a.h / 2, h.y, h.y + h.h);
-        p.atkHit = landed = true; this.boss.damage(this, 1, hx, hy); p.gain(11); break;
+        p.atkHit = landed = true; this.boss.damage(this, p.power, hx, hy); p.gain(11); break;
       }
       for (const q of this.projs) if (q.k !== 'needle' && !q.own && !q.hit && q.delay <= 0 && (q.brk || q.ref || (q.pogo && p.atkDir === 'd')) && over(a, box(q.x, q.y, q.hw + 1, q.hh + 1))) {
         if (q.ref) { this.reflect(q); this.boss.onReflect(this, q); }
@@ -105,13 +109,13 @@ export class World {
       if (q.life <= 0 || q.delay > 0) continue;
       const b = box(q.x, q.y, q.hw, q.hh);
       if (q.k === 'needle') {
-        if (!q.hit) for (const h of this.boss.hurt()) if (over(b, h)) { q.hit = true; this.boss.damage(this, 3, clamp(q.x, h.x, h.x + h.w), clamp(q.y, h.y, h.y + h.h)); this.hitstop = 5; break; }
+        if (!q.hit) for (const h of this.boss.hurt()) if (over(b, h)) { q.hit = true; this.boss.damage(this, 3 * p.power, clamp(q.x, h.x, h.x + h.w), clamp(q.y, h.y, h.y + h.h)); this.hitstop = 5; break; }
         for (const o of this.projs) if (o !== q && o.brk && o.life > 0 && o.delay <= 0 && over(b, box(o.x, o.y, o.hw, o.hh))) { o.life = 0; this.popFx(o); }
-      } else if (q.own) { if (q.k !== 'ball') for (const h of this.boss.hurt()) if (over(b, h)) { q.life = 0; this.popFx(q); this.boss.damage(this, q.pw, clamp(q.x, h.x, h.x + h.w), clamp(q.y, h.y, h.y + h.h)); break; }
+      } else if (q.own) { if (q.k !== 'ball') for (const h of this.boss.hurt()) if (over(b, h)) { q.life = 0; this.popFx(q); this.boss.damage(this, q.pw * p.power, clamp(q.x, h.x, h.x + h.w), clamp(q.y, h.y, h.y + h.h)); break; }
       } else if (p.inv <= 0 && p.guard <= 0 && over(body, b)) { this.hurt(q.dmg, q.x); if (q.brk) { q.life = 0; this.popFx(q); } }
     }
   }
-  private updBeams() {
+  protected updBeams() {
     const p = this.p;
     for (const b of this.beams) {
       b.t++; if (b.t === b.warn) { this.snd(b.k === 'pilar' ? 'flame' : b.k === 'cola' || b.k === 'pua' ? 'boom' : 'slash'); if (b.k === 'cola') this.quake(4); }
@@ -134,7 +138,7 @@ export class World {
     this.phase = 'win'; this.pt = 0; this.projs = []; this.beams = []; this.darkTo = 0; this.frozen = 0; this.slow = 50; this.hitstop = 14; this.quake(9); this.snd('roar'); this.snd('boom');
   }
 
-  private updProjs() {
+  protected updProjs() {
     const p = this.p;
     if (this.frozen > 0) this.frozen--;
     for (const q of this.projs) {
@@ -162,7 +166,7 @@ export class World {
     }
     this.projs = this.projs.filter(q => q.life > 0);
   }
-  private updParts() { for (const q of this.parts) { q.t++; if (q.k === 'dot') { q.vy += q.g; q.x += q.vx; q.y += q.vy; q.vx *= 0.97; if (q.y > FY - 1 && q.g > 0) { q.y = FY - 1; q.vy *= -0.4; } } } this.parts = this.parts.filter(q => q.t < q.life); }
+  protected updParts() { for (const q of this.parts) { q.t++; if (q.k === 'dot') { q.vy += q.g; q.x += q.vx; q.y += q.vy; q.vx *= 0.97; if (q.g > 0 && (this.grid ? this.grid.hit(q.x, q.y + 1) : q.y > FY - 1)) { if (this.grid) { q.y -= q.vy; q.vx *= 0.6; } else q.y = FY - 1; q.vy *= -0.4; } } } this.parts = this.parts.filter(q => q.t < q.life); }
 
   drawBeams(g: Ctx) { for (const b of this.beams) drawBeam(g, b); }
   drawProjs(g: Ctx) { for (const q of this.projs) drawProj(g, q, this); }

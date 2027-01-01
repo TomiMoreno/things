@@ -12,7 +12,7 @@ const until = async (f, a, m) => { await pg.waitForFunction(f, a, { timeout: 120
 const at = m => until(m => ratoncito.mode() === m, m, m), phase = p => until(p => ratoncito.world().phase === p, p, p);
 const W = f => pg.evaluate(f);
 await pg.waitForTimeout(400); assert.equal(await mode(), 'title');
-await key('Enter'); await at('help'); await key('Enter'); await at('map'); await key('ArrowRight'); await key('Enter'); await pg.waitForTimeout(500); assert.equal(await mode(), 'map', 'el cuarto 2 está cerrado');
+await key('ArrowDown'); await key('Enter'); await at('help'); await key('Enter'); await at('map'); await key('ArrowRight'); await key('Enter'); await pg.waitForTimeout(500); assert.equal(await mode(), 'map', 'el cuarto 2 está cerrado');
 await key('ArrowLeft'); await key('Enter'); await at('fight'); await phase('fight');
 // movimiento, salto, doble salto, dash
 await W(() => { const w = ratoncito.world(); w.p.inv = 9999; w.boss.ai = () => {}; w.boss.x = 400; w.p.x = 60; });

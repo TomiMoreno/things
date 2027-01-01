@@ -39,7 +39,7 @@ const at = (e: HTMLElement, x: number, y: number, r: number) => { e.style.transf
 const rest = () => { at(base, home.x, home.y, R); at(knob, home.x, home.y, R * 0.45); base.classList.remove('on'); knob.classList.remove('on'); };
 
 let stick: { id: number; x: number; y: number } | null = null; const down = new Map<number, Btn>();
-function near(x: number, y: number, slack: number) { let b: Btn | null = null, m = slack; for (const k in pos) { const p = pos[k as Btn], d = Math.hypot(x - p.x, y - p.y) / p.r; if (d < m) { m = d; b = k as Btn; } } return b; }
+function near(x: number, y: number, slack: number) { let b: Btn | null = null, m = slack; for (const k in pos) { if (el[k as Btn].hidden) continue; const p = pos[k as Btn], d = Math.hypot(x - p.x, y - p.y) / p.r; if (d < m) { m = d; b = k as Btn; } } return b; }
 const set = (k: Btn, on: boolean) => { el[k].classList.toggle('on', on); button(k, on ? ACTS[k] : null); };
 /** Devuelve true si el dedo cayó sobre un control (y entonces no es un toque de menú). */
 export function start(id: number, x: number, y: number) {
@@ -65,8 +65,9 @@ export function end(id: number) {
 export function release() { for (const id of [...down.keys()]) end(id); if (stick) end(stick.id); }
 let shown = false, ready = '', hid = false;
 /** En vertical los controles quedan siempre a mano (también manejan los menús); en horizontal, solo al pelear. */
-export function show(fighting: boolean, touch: boolean, canSpend: boolean, canHeal: boolean, hx: number, hy: number) {
+export function show(fighting: boolean, touch: boolean, canSpend: boolean, canHeal: boolean, hx: number, hy: number, ab?: Record<string, boolean>) {
   const on = touch && (fighting || portrait); if (on !== shown) { shown = on; release(); root.hidden = !on; }
   const u = on && fighting && Object.values(pos).some(p => Math.hypot(hx - p.x, hy - p.y) < p.r + 16); if (u !== hid) { hid = u; root.classList.toggle('under', u); } // se aclaran si tapan al ratón
+  for (const [k, q] of [['atk', 'atk'], ['dash', 'dash'], ['sp', 'hook']] as const) { const h = !!ab && !ab[q]; if (el[k].hidden !== h) { el[k].hidden = h; if (h) { down.forEach((v, id) => { if (v === k) end(id); }); } } }
   const r = `${fighting}${canSpend}${canHeal}`; if (r !== ready) { ready = r; root.classList.toggle('menu', !fighting); el.sp.classList.toggle('off', !canSpend); el.heal.classList.toggle('off', !canHeal); }
 }

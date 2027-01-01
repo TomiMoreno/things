@@ -1,14 +1,14 @@
 export interface Inp { l: boolean; r: boolean; u: boolean; d: boolean; jump: boolean; jumpH: boolean; atk: boolean; dash: boolean; sp: boolean; heal: boolean }
 export const noInput = (): Inp => ({ l: false, r: false, u: false, d: false, jump: false, jumpH: false, atk: false, dash: false, sp: false, heal: false });
 
-export type Act = 'l' | 'r' | 'u' | 'd' | 'jump' | 'atk' | 'dash' | 'sp' | 'heal' | 'ok' | 'back' | 'pause' | 'mute';
+export type Act = 'l' | 'r' | 'u' | 'd' | 'jump' | 'atk' | 'dash' | 'sp' | 'heal' | 'ok' | 'back' | 'pause' | 'mute' | 'map';
 const KEYS: Record<string, Act[]> = {
   ArrowLeft: ['l'], KeyA: ['l'], ArrowRight: ['r'], KeyD: ['r'], ArrowUp: ['u'], KeyW: ['u'], ArrowDown: ['d'], KeyS: ['d'],
   KeyZ: ['jump', 'ok'], Space: ['jump', 'ok'], KeyK: ['jump', 'ok'], KeyX: ['atk', 'back'], KeyJ: ['atk'],
   KeyC: ['dash'], ShiftLeft: ['dash'], ShiftRight: ['dash'], KeyL: ['dash'], KeyV: ['sp'], KeyI: ['sp'], KeyF: ['heal'], KeyU: ['heal'],
-  Enter: ['ok'], Escape: ['pause', 'back'], KeyP: ['pause'], KeyM: ['mute'],
+  Enter: ['ok'], Escape: ['pause', 'back'], KeyP: ['pause'], KeyM: ['mute'], Delete: ['r'], Tab: ['map'], KeyQ: ['map'],
 };
-const PAD: Record<number, Act[]> = { 0: ['jump', 'ok'], 1: ['heal', 'back'], 2: ['atk'], 3: ['sp'], 4: ['sp'], 5: ['dash'], 7: ['dash'], 9: ['pause'], 12: ['u'], 13: ['d'], 14: ['l'], 15: ['r'] };
+const PAD: Record<number, Act[]> = { 0: ['jump', 'ok'], 1: ['heal', 'back'], 2: ['atk'], 3: ['sp'], 4: ['sp'], 5: ['dash'], 7: ['dash'], 8: ['map'], 9: ['pause'], 12: ['u'], 13: ['d'], 14: ['l'], 15: ['r'] };
 
 const key = new Set<string>();
 let pad = new Set<Act>();

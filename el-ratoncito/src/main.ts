@@ -1,10 +1,14 @@
+import * as adv from './adv/adv';
+import { NOCHE } from './adv/noche';
+import { PANEL } from './adv/panels';
 import { drawWorld, scene, vignette } from './arenas';
 import { applyVol, boost, music, snd, startAudio, vol } from './audio';
 import { BOSSES, PRACTICE, type BossDef } from './bosses';
 import { device, dropTap, flush, gameInput, hit, initInput, noInput, onFirstInput, pollPad, press, tapped, tookBlur, usePads } from './input';
 import * as pads from './touch';
-import { COST, MAXHP, MAXSOUL, Player, drawMouse } from './player';
-import { Buf, clamp, text, textW, type Ctx } from './px';
+import { COST, MAXHP } from './player';
+import { Buf, clamp, text, textW } from './px';
+import { DIM, GOLD, INK, OUT, RED, U, cheese, g, hero, icon, idleHero, isTouch, list, low, mm, mouse, nav, panel, say, spool, wrap } from './ui';
 import { VH, VW, World, glint } from './world';
 
 // ---------- Guardado ----------
@@ -19,38 +23,23 @@ vol.sfx = save.sfx; vol.mus = save.mus;
 
 // ---------- Pantalla ----------
 const cv = document.getElementById('game') as HTMLCanvasElement, out = cv.getContext('2d')!;
-const low = document.createElement('canvas'); low.width = VW; low.height = VH; const g: Ctx = low.getContext('2d')!;
 function resize() { // escala entera hacia arriba y ajuste final suave: píxeles parejos a cualquier tamaño
   const w = innerWidth, h = innerHeight, k = Math.min(w / VW, h / VH), n = Math.max(1, Math.ceil(k * devicePixelRatio - 0.01)), cw = Math.floor(VW * k), ch = Math.floor(VH * k);
   const c = getComputedStyle(document.getElementById('safe')!), px = (s: string) => parseFloat(s) || 0, safe = { t: px(c.paddingTop), r: px(c.paddingRight), b: px(c.paddingBottom), l: px(c.paddingLeft) };
   tall = device === 'touch' && h - ch > 210; const top = tall ? safe.t + Math.round(Math.min(40, (h - ch - safe.t) * 0.06)) : (h - ch) >> 1;
   cv.width = VW * n; cv.height = VH * n; Object.assign(cv.style, { width: cw + 'px', height: ch + 'px', left: ((w - cw) >> 1) + 'px', top: top + 'px' }); out.imageSmoothingEnabled = false; pads.place(w, h, tall ? top + ch : 0, safe); laid = device; box = { x: (w - cw) >> 1, y: top, w: cw, h: ch };
 }
-let tall = false, laid = '', box = { x: 0, y: 0, w: 1, h: 1 }; const isTouch = () => device === 'touch', say = (key: string, pad: string, touch: string) => isTouch() ? touch : device === 'pad' ? pad : key;
+let tall = false, laid = '', box = { x: 0, y: 0, w: 1, h: 1 };
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); document.getElementById('load')?.remove(); resize(); initInput(cv); usePads(pads); onFirstInput(startAudio); cv.focus();
 const canFull = () => isTouch() && document.fullscreenEnabled, isFull = () => !!document.fullscreenElement;
 function full() { if (isFull()) { void document.exitFullscreen(); return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => { /* algunos navegadores no dejan girar la pantalla */ }); }
 
-type Mode = 'title' | 'help' | 'map' | 'fight' | 'end';
+type Mode = 'title' | 'slots' | 'adv' | 'help' | 'map' | 'fight' | 'end';
 let mode: Mode = 'title', from: Mode = 'title', t = 0, sel = 0, room = 0, paused = false, psel = 0, fade = 0, going: (() => void) | null = null;
-let w: World, def: BossDef = BOSSES[0], rush = -1, rushTime = 0, attempt = 0, record = false, ghost = 0;
-const mm = (f: number) => { const s = f / 60; return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor((s * 10) % 10)}`; };
+let w: World, def: BossDef = BOSSES[0], rush = -1, rushTime = 0, attempt = 0, record = false;
 const go = (f: () => void) => { if (!going) { going = f; fade = 1; } };
-function enter(m: Mode) { mode = m; t = 0; paused = false; flush(); music(m === 'fight' ? (def.id === 'practica' ? 'map' : def.id) : m === 'help' ? (from === 'title' ? 'title' : 'map') : m); }
-function fight(d: BossDef, hp = MAXHP, soul = 0) { def = d; w = new World(d.make(), d.arena, (Math.random() * 1e9) | 0); w.p.hp = hp; w.p.soul = soul; ghost = hp; record = false; attempt++; enter('fight'); }
-
-// ---------- Elementos de dibujo ----------
-const INK = 0xf4ead8, DIM = 0x9a8fb0, GOLD = 0xffd070, RED = 0xe24a58, OUT = 0x150d1e;
-function panel(x: number, y: number, ww: number, h: number) { g.fillStyle = '#0d0818'; g.fillRect(x, y, ww, h); g.fillStyle = '#5a4870'; g.fillRect(x + 2, y, ww - 4, 1); g.fillRect(x + 2, y + h - 1, ww - 4, 1); g.fillRect(x, y + 2, 1, h - 4); g.fillRect(x + ww - 1, y + 2, 1, h - 4); g.fillStyle = '#2a1f3c'; g.fillRect(x + 2, y + 2, ww - 4, 1); }
-const mini = new Map<string, Buf>();
-function icon(k: string, sz: number, f: (b: Buf) => void) { let b = mini.get(k); if (!b) { b = new Buf(sz, sz, sz >> 1, sz >> 1); f(b); b.outline(OUT).bake(); mini.set(k, b); } return b; }
-const cheese = (x: number, y: number, on: boolean) => { const b = icon('ch' + on, 14, q => { q.poly([[-5, 1], [4, -5], [5, 0]], on ? [0xffd850, 0xfff0a0] : [0x2a2038, 0x382a4a]); q.poly([[-5, 1], [5, 0], [5, 5], [-5, 5]], on ? [0xe08a1c, 0xffc83a] : [0x201830, 0x2c2240]); if (on) { q.ell(-1.5, 3, 1.3, 1.2, 0xb06410); q.ell(2.6, 2, 1.1, 1, 0xb06410); } }); g.drawImage(b.cv, x - 7, y - 7); };
-const hero = new Player(), hb = new Buf(96, 80, 48, 56);
-function mouse(x: number, y: number, k = 1, flip = false) { hb.clear(); drawMouse(hb, hero); hb.outline(OUT).bake(); g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.scale(flip ? -k : k, k); g.drawImage(hb.cv, -48, -56); g.restore(); }
-function idleHero() { hero.age++; hero.tail = [-3 + Math.sin(t * 0.05), Math.sin(t * 0.07) * 1.2, -7 + Math.sin(t * 0.05 - 1) * 2, 1 + Math.sin(t * 0.07 - 1) * 2]; }
-/** Dibuja un menú. Tocar un renglón lo elige y lo acepta. */
-function list(items: string[], x: number, y: number, i: number, gap = 14, al: 'l' | 'c' = 'c') { items.forEach((_, k) => { if (tapped(al === 'c' ? x - 95 : x - 34, y + k * gap + 4 - gap / 2, 190, gap)) { i = k; press('ok'); } }); items.forEach((s, k) => { const on = k === i; text(g, s, x, y + k * gap, { al, col: on ? GOLD : INK, out: OUT }); if (on) { const X = al === 'c' ? x - textW(s) / 2 - 24 : x - 24, d = Math.round(Math.sin(t * 0.12) * 1.5); g.fillStyle = '#e8f0ff'; g.fillRect(X + d, y + k * gap + 3, 15, 1); g.fillStyle = '#8fa3c8'; g.fillRect(X + d, y + k * gap + 4, 10, 1); g.fillStyle = '#e24a58'; g.fillRect(X + d - 3, y + k * gap + 2, 3, 3); } }); return i; }
-const nav = (i: number, n: number) => { let q = i; if (hit('u')) q = (i + n - 1) % n; if (hit('d')) q = (i + 1) % n; if (q !== i) snd('move'); return q; };
+function enter(m: Mode) { mode = m; t = 0; paused = false; flush(); if (m === 'adv') return; music(m === 'slots' ? 'title' : m === 'fight' ? (def.id === 'practica' ? 'map' : def.id) : m === 'help' ? (from === 'title' ? 'title' : 'map') : m); }
+function fight(d: BossDef, hp = MAXHP, soul = 0) { def = d; w = new World(d.make(), d.arena, (Math.random() * 1e9) | 0); w.p.hp = hp; w.p.soul = soul; U.ghost = hp; record = false; attempt++; enter('fight'); }
 
 // ---------- Título ----------
 let tb: Buf | undefined;
@@ -71,12 +60,23 @@ function title() {
   for (let i = 0; i < 7; i++) { const u = ((t * 0.3 + i * 17) % 120) / 120; g.globalAlpha = 0.4 * (1 - u); g.fillStyle = '#c8bce0'; const s = 3 + u * 8; g.fillRect(Math.round(350 + Math.sin(u * 5 + i) * 6 + u * 16 - s / 2), Math.round(118 - u * 70), Math.round(s), Math.round(s * 0.7)); } g.globalAlpha = 1;
   mouse(270, 175, 3); const wv = Math.round(Math.sin(t * 0.03));
   text(g, 'El', 26, 22 + wv, { k: 2, col: 0xfff4d8, col2: 0xffc870, out: OUT }); text(g, 'Ratoncito', 22, 42 + wv, { k: 4, col: 0xfff4d8, col2: 0xffb860, out: OUT });
-  const it = ['Jugar', 'Práctica', 'Controles', `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`, ...(canFull() ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : [])]; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, 52, isTouch() ? 92 : 98, sel, isTouch() ? 17 : 15, 'l');
+  const it = ['Historia', 'Solo jefes', 'Práctica', 'Controles', `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`, ...(canFull() ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : [])]; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, 52, isTouch() ? 92 : 98, sel, isTouch() ? 15 : 14, 'l');
   text(g, say('Flechas y Enter para elegir', 'A para elegir', tall ? 'Girá el celu para verlo más grande' : 'Tocá para elegir'), 28, 199, { col: 0xb8b0d8, out: OUT });
   if (hit('ok')) { snd('ok');
-    if (sel === 0) go(() => { if (save.seen) { room = nextRoom(); enter('map'); } else { save.seen = true; store(); from = 'map'; enter('help'); } });
-    if (sel === 1) go(() => fight(PRACTICE)); if (sel === 2) go(() => { from = 'title'; enter('help'); });
-    if (sel === 3) { vol.mus = save.mus = !vol.mus; applyVol(); store(); } if (sel === 4) { vol.sfx = save.sfx = !vol.sfx; applyVol(); store(); } if (sel === 5) full(); }
+    if (sel === 0) go(() => { slot = 0; enter('slots'); });
+    if (sel === 1) go(() => { if (save.seen) { room = nextRoom(); enter('map'); } else { save.seen = true; store(); from = 'map'; enter('help'); } });
+    if (sel === 2) go(() => fight(PRACTICE)); if (sel === 3) go(() => { from = 'title'; enter('help'); });
+    if (sel === 4) { vol.mus = save.mus = !vol.mus; applyVol(); store(); } if (sel === 5) { vol.sfx = save.sfx = !vol.sfx; applyVol(); store(); } if (sel === 6) full(); }
+}
+
+// ---------- Partidas del modo Historia ----------
+let slot = 0, sure = -1;
+function slotsTick() {
+  tb ??= titleArt(); g.drawImage(tb.cv, 0, 0); g.fillStyle = 'rgba(10,6,20,.66)'; g.fillRect(0, 0, VW, VH); text(g, 'Historia', VW / 2, 18, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860, out: OUT }); const L = adv.slots(), o = slot; if (hit('u')) slot = (slot + 2) % 3; if (hit('d')) slot = (slot + 1) % 3; if (o !== slot) { sure = -1; snd('move'); }
+  L.forEach((s, i) => { const y = 46 + i * 46; panel(72, y, 240, 38); if (i === slot) { g.fillStyle = '#ffd070'; g.fillRect(70, y, 2, 38); g.fillRect(312, y, 2, 38); } text(g, `Partida ${i + 1}`, 84, y + 8, { col: i === slot ? GOLD : INK }); if (sure === i) text(g, say('¿Borrarla? Enter: sí   Esc: no', '¿Borrarla? A: sí   B: no', '¿Borrarla? Tocá acá para borrar'), 84, y + 22, { col: RED }); else if (s) { text(g, `${adv.percent(s)}%   ${adv.clock(s.time)}`, 84, y + 22, { col: DIM }); for (let k = 0; k < 5 + s.hpUp; k++) cheese(198 + k * 12, y + 24, true); text(g, s.fl['boss.noche'] ? 'Ya amaneció' : 'Las tres en punto', 300, y + 8, { al: 'r', col: DIM }); } else text(g, 'Nueva historia', 84, y + 22, { col: DIM });
+    if (s && sure !== i && isTouch()) { text(g, 'Borrar', 358, y + 15, { al: 'r', col: DIM, out: OUT }); if (tapped(316, y, 68, 38)) { slot = sure = i; return; } } if (tapped(72, y, 240, 38)) { slot = i; press('ok'); } });
+  text(g, say('Enter: jugar    Supr o D: borrar    Esc: volver', 'A: jugar    Derecha: borrar    B: volver', 'Volver'), VW / 2, 194, { al: 'c', col: 0xb8b0d8, out: OUT }); if (tapped(100, 186, 184, 30)) press('back');
+  if (hit('r') && L[slot]) { sure = slot; snd('no'); } if (hit('back') || hit('pause')) { if (sure >= 0) sure = -1; else go(() => enter('title')); } if (hit('ok')) { snd('ok'); if (sure === slot) { adv.erase(slot); sure = -1; } else go(() => { const k = slot; enter('adv'); adv.begin(k, () => { save.mus = vol.mus; save.sfx = vol.sfx; store(); enter('title'); }, canFull() ? full : null, isFull); }); }
 }
 
 // ---------- Controles ----------
@@ -135,16 +135,10 @@ function map() {
   if (hit('ok')) { if (room === N || isOpen(room)) { snd('ok'); rush = room === N ? 0 : -1; rushTime = 0; attempt = 0; const d = BOSSES[room % N]; go(() => fight(d)); } else snd('no'); }
   if (hit('back')) go(() => enter('title'));
 }
-function wrap(s: string, x: number, y: number, W: number) { let l = ''; for (const p of s.split(' ')) { if (textW(l + ' ' + p) > W) { text(g, l, x, y, { al: 'c' }); y += 12; l = p; } else l = l ? l + ' ' + p : p; } text(g, l, x, y, { al: 'c' }); }
 
 // ---------- Pelea ----------
 function hud() {
-  const p = w.p; if (ghost > p.hp) ghost -= 0.04; g.fillStyle = '#0d0818';
-  for (let y = -12; y <= 12; y++) { const q = Math.floor(Math.sqrt(156 - y * y)); g.fillRect(18 - q, 18 + y, q * 2 + 1, 1); } // carretel de hilo
-  const lv = 10 - (p.soul / MAXSOUL) * 20; for (let y = -10; y <= 10; y++) { const q = Math.floor(Math.sqrt(106 - y * y)); g.fillStyle = y >= lv && p.soul > 0 ? ((y + 20) % 3 === 0 ? '#8a1f38' : p.soul >= COST ? '#e24a58' : '#a83a50') : '#241a34'; g.fillRect(18 - q, 18 + y, q * 2 + 1, 1); }
-  g.fillStyle = '#d8b088'; g.fillRect(12, 6, 13, 3); g.fillRect(12, 28, 13, 3); g.fillStyle = '#8a6048'; g.fillRect(12, 8, 13, 1); g.fillRect(12, 30, 13, 1);
-  for (let i = 1; i < 3; i++) { g.fillStyle = p.soul >= COST * i ? '#ffc0a8' : '#5a4870'; g.fillRect(5, Math.round(28 - i * 6.67), 2, 1); }
-  for (let i = 0; i < MAXHP; i++) { const j = p.hp === 1 && i === 0 ? Math.round(Math.sin(t * 0.3)) : 0; cheese(42 + i * 15, 15 + j, i < p.hp); if (i >= p.hp && i < ghost) { if ((t >> 2) & 1) cheese(42 + i * 15, 15, true); } }
+  const p = w.p; spool(p);
   if (def.id === 'practica') { const c = (w.boss as unknown as { combo: number }).combo; text(g, say('Esc para salir', 'Start para salir', ''), 376, 8, { al: 'r', out: OUT }); const tips = ['Saltá sobre el alfiletero con abajo y aguja', 'Pegale al ovillo celeste para devolverlo', 'Pegá para llenar el carretel de hilo', 'Doble salto, dash y pogo se encadenan']; text(g, c > 1 ? `Combo: ${c}` : tips[(t >> 8) % 4], VW / 2, 198, { al: 'c', col: c > 1 ? GOLD : INK, out: OUT }); if (p.soul < COST && t % 240 === 0) p.gain(COST); if (p.hp === MAXHP) p.hp = MAXHP - 1; return; }
   if (w.phase === 'fight' || w.phase === 'win') { const W = 220, x = (VW - W) / 2, b = w.boss; barv += (b.ratio - barv) * 0.06; g.fillStyle = '#0d0818'; g.fillRect(x - 2, 202, W + 4, 7); g.fillStyle = '#2a1c38'; g.fillRect(x, 204, W, 3); g.fillStyle = '#ffe0b0'; g.fillRect(x, 204, Math.round(W * barv), 3); g.fillStyle = '#d23b4a'; g.fillRect(x, 204, Math.ceil(W * b.ratio), 3); g.fillStyle = '#ff8a7a'; g.fillRect(x, 204, Math.ceil(W * b.ratio), 1); text(g, def.name, VW / 2, 192, { al: 'c', out: OUT }); b.phases.forEach((q, i) => { const X = Math.round(x + W * q); g.fillStyle = '#0d0818'; g.fillRect(X - 1, 201, 3, 9); g.fillStyle = i < b.stage - 1 ? '#5a4870' : '#ffd070'; g.fillRect(X, 202, 1, 7); }); boost.stage = b.stage; }
   if (rush >= 0) text(g, `Maratón ${rush + 1}/${N}  ${mm(rushTime + w.time)}`, isTouch() && !tall ? 346 : 376, 8, { al: 'r', col: GOLD, out: OUT });
@@ -182,17 +176,20 @@ function ending() {
 
 // ---------- Bucle a 60 pasos fijos ----------
 let last = performance.now(), acc = 0, behind = false; music('title');
-const SC: Record<Mode, () => void> = { title, help, map, fight: play, end: ending };
+const SC: Record<Mode, () => void> = { title, help, map, fight: play, end: ending, slots: slotsTick, adv: () => adv.tick(behind) };
 function tick() {
-  pollPad(); if (laid !== device) resize(); t++; if (hit('mute')) { const on = !(vol.mus || vol.sfx); vol.mus = vol.sfx = save.mus = save.sfx = on; applyVol(); store(); }
-  if (mode !== 'fight') hit('pause');
+  pollPad(); if (laid !== device) resize(); t++; U.t = t; U.tall = tall; if (hit('mute')) { const on = !(vol.mus || vol.sfx); vol.mus = vol.sfx = save.mus = save.sfx = on; applyVol(); store(); }
+  if (mode !== 'fight' && mode !== 'adv' && mode !== 'slots') hit('pause');
   if (going) { flush(); fade += 1; if (fade > 14) { const f = going; going = null; f(); fade = -14; } } else if (fade < 0) fade++;
-  if (going) dropTap(); SC[mode](); dropTap(); const f = mode === 'fight' && !paused && !going && (w.phase === 'intro' || w.phase === 'fight'); pads.show(f, isTouch(), f && w.p.soul >= COST, f && w.p.soul >= COST && w.p.hp < MAXHP, f ? box.x + ((w.p.x - w.cam) / VW) * box.w : 0, f ? box.y + ((w.p.y - 8) / VH) * box.h : 0);
-  if (!going && t > 1 && !paused) { /* las pulsaciones no usadas de este paso se descartan en menús */ if (mode !== 'fight' || w.phase === 'win') flush(); }
+  if (going) dropTap(); SC[mode](); dropTap(); const f = mode === 'fight' && !paused && !going && (w.phase === 'intro' || w.phase === 'fight'); if (mode === 'adv') { const v = adv.view(), on = v.on && !going; pads.show(on, isTouch(), !!v.sp, v.heal, on ? box.x + ((v.p.x - v.cam) / VW) * box.w : 0, on ? box.y + ((v.p.y - 8 - v.camY) / VH) * box.h : 0, v.ab); } else pads.show(f, isTouch(), f && w.p.soul >= COST, f && w.p.soul >= COST && w.p.hp < MAXHP, f ? box.x + ((w.p.x - w.cam) / VW) * box.w : 0, f ? box.y + ((w.p.y - 8) / VH) * box.h : 0);
+  if (!going && t > 1 && !paused) { /* las pulsaciones no usadas de este paso se descartan en menús */ if (mode !== 'adv' && (mode !== 'fight' || w.phase === 'win')) flush(); }
   const k = Math.abs(fade) / 14; if (fade) { g.fillStyle = '#0b0813'; const n = 12, cw = VW / 24; for (let y = 0; y < n; y++) for (let x = 0; x < 24; x++) { const q = clamp(k * 2 - (fade > 0 ? x : 23 - x) / 24, 0, 1), s = q * 1.02; if (s > 0) g.fillRect(x * cw + (cw * (1 - s)) / 2, y * 18 + (18 * (1 - s)) / 2, cw * s, 18 * s); } }
 }
-function frame(now: number) { requestAnimationFrame(frame); acc += Math.min(100, now - last); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; behind = acc >= 1000 / 60 && n < 5 && mode === 'fight' && !paused && !fade && w.phase === 'fight'; tick(); } if (acc > 50) acc = 0; if (n) out.drawImage(low, 0, 0, cv.width, cv.height); }
+let manual = false;
+function frame(now: number) { requestAnimationFrame(frame); if (manual) { last = now; return; } acc += Math.min(100, now - last); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; behind = acc >= 1000 / 60 && n < 5 && (mode === 'adv' || (mode === 'fight' && !paused && w.phase === 'fight')) && !fade; tick(); } if (acc > 50) acc = 0; if (n) out.drawImage(low, 0, 0, cv.width, cv.height); }
 requestAnimationFrame(frame);
 
 // Gancho de depuración para las capturas y pruebas automáticas.
-(window as unknown as Record<string, unknown>).ratoncito = { go: (i: number, f = (_: World) => {}) => { rush = -1; fight(i < 0 ? PRACTICE : BOSSES[i]); f(w); }, world: () => w, save, mode: () => mode, enter, room: (i: number) => { room = i; } };
+(window as unknown as Record<string, unknown>).ratoncito = { manual: (v: boolean) => { manual = v; }, step: () => { behind = false; tick(); }, paint: () => out.drawImage(low, 0, 0, cv.width, cv.height), panel: (k: string, n: number) => { PANEL[k](g, n); out.drawImage(low, 0, 0, cv.width, cv.height); },
+  noche: (s: string, st: number) => { enter('adv'); adv.debug.test({ id: 'b_noche', biome: 'reloj', x: 91, y: 91, map: [], boss: 'noche', exits: 'l' }); const f = adv.debug.field(); adv.debug.save().fl['antes.noche'] = 1; f.startBoss(NOCHE.make()); f.phase = 'fight'; f.boss.start(f); f.boss.stage = st; f.boss.set(s); f.p.x = 110; f.p.inv = 9999; },
+  adv: adv.debug, begin: (i: number) => { enter('adv'); adv.begin(i, () => enter('title'), null, () => false); }, test: (d: never, ab?: string[]) => { enter('adv'); return adv.debug.test(d, ab); }, go: (i: number, f = (_: World) => {}) => { rush = -1; fight(i < 0 ? PRACTICE : BOSSES[i]); f(w); }, world: () => w, save, mode: () => mode, enter, room: (i: number) => { room = i; } };
