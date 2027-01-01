@@ -5,6 +5,10 @@
 <title>Pizza Cósmica</title>
 <meta name="claude:search" content="Juego incremental de una pizzería en pixel art de 16 bits, en español rioplatense. Amasás y vendés pizzas a mano con un nono pizzero, contratás empleados y managers, y crecés de un puesto callejero a fábricas, planetas y multiversos. Idle, clicker o tycoon del estilo de Cookie Clicker, con modo picante, raspaditas y ascensión.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pizza Cósmica">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#2a1626">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,6 +19,7 @@
     <header id="hud">
       <div id="money">$0</div>
       <div id="rate"></div>
+      <div id="rival" hidden></div>
       <div id="buffs"></div>
       <div id="toasts" aria-live="polite"></div>
     </header>
@@ -41,16 +46,20 @@
 <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx" hidden></canvas>
 <script src="js/util.js"></script>
+<script src="js/en.js"></script>
 <script src="js/data.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/balance.js"></script>
 <script src="js/game.js"></script>
 <script src="js/bot.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/art.js"></script>
 <script src="js/nono.js"></script>
+<script src="js/decor.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/empire.js"></script>
 <script src="js/world.js"></script>
+<script src="js/duel.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/main.js"></script>

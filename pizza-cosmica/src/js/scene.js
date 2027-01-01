@@ -6,10 +6,10 @@ const Scene = (() => {
   const PX = 42, PY = 19;
   const oven = () => ({ x: cx + 70, y: cy - 78, w: 78, h: 84, mx: cx + 109, my: cy - 14 });
   const CHAT = [
-    ['¿Quién dejó la heladera abierta?', 'Esta masa tiene tu edad.', 'Yo aprendí mirando.', 'Queso nunca sobra.'],
-    ['¿Viste este bíceps? Es masa madre.', 'Tres series de doce grandes.', 'Me quedó chica la puerta.', 'Hoy tocan piernas. Y calabresa.'],
-    ['ACTUALIZANDO ORÉGANO: 98%', 'Tengo wifi. Clave: muzza123', 'Sentir, no siento. Pero huele bien.', 'No me mojen con salsa.'],
-    ['El borde es una ilusión.', 'Inhalá harina. Exhalá pizza.', 'Todos somos porciones.', 'Vi el futuro. Era con fainá.'],
+    [L('¿Quién dejó la heladera abierta?'), L('Esta masa tiene tu edad.'), L('Yo aprendí mirando.'), L('Queso nunca sobra.')],
+    [L('¿Viste este bíceps? Es masa madre.'), L('Tres series de doce grandes.'), L('Me quedó chica la puerta.'), L('Hoy tocan piernas. Y calabresa.')],
+    [L('ACTUALIZANDO ORÉGANO: 98%'), L('Tengo wifi. Clave: muzza123'), L('Sentir, no siento. Pero huele bien.'), L('No me mojen con salsa.')],
+    [L('El borde es una ilusión.'), L('Inhalá harina. Exhalá pizza.'), L('Todos somos porciones.'), L('Vi el futuro. Era con fainá.')],
   ];
   const pz = () => ({ x: cx, y: cy + 24 });
 
@@ -30,6 +30,7 @@ const Scene = (() => {
   }
   const pick2 = (r, a) => a[Math.floor(r() * a.length)];
   function checker(g, y0, c1, c2, c3) { // piso en perspectiva
+    if (Decor.floor()) [c1, c2, c3] = Decor.floor();
     const h = H - y0; g.px(() => { for (let j = 0; j < h; j++) { const z = 40 / (j + 14), row = Math.floor(z * 5.2); for (let i = 0; i < W; i++) { const u = Math.floor((i - cx) * z * .062 + 100); g.p(i, y0 + j, (u + row) & 1 ? c1 : c2); } } }); g.dith(0, y0, W, 5, c3, .5);
   }
   function windowFrame(g, x, y, w, h, inner, fr = R.wood) { g.r(x - 4, y - 4, w + 8, h + 8, INK).r(x - 3, y - 3, w + 6, h + 6, fr[2]).r(x - 3, y - 3, w + 6, 1, fr[4]).r(x - 3, y + h + 2, w + 6, 1, fr[1]); g.img(mk(w, h, inner), x, y); }
@@ -42,6 +43,7 @@ const Scene = (() => {
       for (let x = -20, i = 0; x < W + 20; i++) { const w = 30 + ((i * 13) % 17); g.r(x, y0 - 62 - ((i * 29) % 26), w, 90, i & 1 ? '#9fc6e6' : '#8ab6dc'); x += w; }
       for (let x = -12, i = 0; x < W; i++) { const w = 32 + ((i * 17) % 20), h = 46 + ((i * 23) % 24); house(g, x, y0, w, h, cs[i % 8], i + 3); x += w + 1; }
       g.r(0, y0, W, 8, '#c9b8b0').r(0, y0, W, 1, '#f0e4d8').r(0, y0 + 7, W, 1, '#7a6470'); g.r(0, y0 + 8, W, H, '#75687c'); const r = seeded(4); for (let j = 0, yy = y0 + 9; yy < H; j++) { const hh = 4 + (j >> 1); for (let x = -((j & 1) * 7); x < W; x += 13 + j) { const c = pick2(r, ['#85778a', '#7d6f83', '#91829a']); g.r(x, yy, 11 + j, hh - 1, c).r(x, yy, 11 + j, 1, mix(c, '#ffffff', .2)); } yy += hh; }
+      if (Decor.floor()) { const [a, b, d] = Decor.floor(); g.r(0, H - 30, cx - 50, 26, INK).r(0, H - 29, cx - 51, 24, d); for (let j = 0; j < 2; j++) for (let x = 0, i = 0; x < cx - 53; x += 11, i++) g.r(x, H - 27 + j * 10, Math.min(11, cx - 53 - x), 10, i + j & 1 ? a : b); } // en la vereda, una alfombra
       g.r(18, y0 - 60, 3, 64, '#2b2438').r(12, y0 - 62, 15, 2, '#2b2438').r(15, y0 - 72, 9, 10, '#2b2438').r(16, y0 - 71, 7, 8, '#ffe9a0').r(14, y0 + 2, 11, 3, '#2b2438');
     },
     g => { // 1 pizzería
@@ -114,13 +116,14 @@ const Scene = (() => {
   function behind(g) { // detalles animados del fondo
     const c = g.c, y0 = H - 64;
     if (stage === 0) for (let i = 0; i < 4; i++) c.drawImage(cloud, Math.round((i * 117 + t * (3 + i)) % (W + 60)) - 50, 8 + (i * 23) % 40);
-    if (stage === 0) { const a = cx - 70, w = W - a, y = cy - 92; g.r(a + 4, y + 16, 3, 92, '#7a3f28'); for (let x = 0, i = 0; x < w; x += 13, i++) { g.r(a + x, y, 13, 14, i & 1 ? '#fff0cc' : '#d6342f').e(a + x + 6, y + 14, 6, 3, i & 1 ? '#fff0cc' : '#d6342f').r(a + x, y + 10, 13, 2, i & 1 ? '#d9ae78' : '#9c1c30'); } g.r(a, y - 1, w, 2, INK); g.r(cx - 30, y - 9, 60, 17, INK).r(cx - 29, y - 8, 58, 15, '#27683c').r(cx - 29, y - 8, 58, 1, '#8cc84b'); Font.text(c, 'PIZZA', cx, y - 5, '#fff0cc', { align: .5 }); }
+    if (stage === 0) { const a = cx - 70, w = W - a, y = cy - 92; g.r(a + 4, y + 16, 3, 92, '#7a3f28'); for (let x = 0, i = 0; x < w; x += 13, i++) { g.r(a + x, y, 13, 14, i & 1 ? '#fff0cc' : '#d6342f').e(a + x + 6, y + 14, 6, 3, i & 1 ? '#fff0cc' : '#d6342f').r(a + x, y + 10, 13, 2, i & 1 ? '#d9ae78' : '#9c1c30'); } g.r(a, y - 1, w, 2, INK); }
     if (stage === 1) { for (let i = 0; i < 4; i++) { const x = cx - 150 + i * 88, s = Math.sin(t * 1.2 + i) * 1.5; g.r(x, 0, 1, 16, INK).poly([[x - 9 + s, 25], [x - 3 + s, 15], [x + 4 + s, 15], [x + 10 + s, 25]], '#d6342f').r(x - 8 + s, 24, 18, 2, '#ffe070'); } }
     if (stage === 2) for (let i = 0; i < W / 40 + 1; i++) c.drawImage(smallPz(RECIPES[i % Math.min(8, Game.S.recipes.length)].id, 11), Math.round((i * 40 + t * 22) % (Math.ceil(W / 40 + 1) * 40)) - 30, y0 - 62);
-    if (stage === 3) { const on = Math.sin(t * 9) > -.95; Font.text(c, 'PIZZA', cx + 20, 16, on ? '#ff5ad0' : '#6a2c82', { align: .5, out: on ? '#5a1060' : '#1c1540' }); Font.text(c, '24 HS', cx + 20, 28, on ? '#4fd8ff' : '#33246a', { align: .5 }); for (let i = 0; i < 3; i++) { const x = (t * (18 + i * 9) + i * 140) % (W + 40) - 20; g.r(x, 44 + i * 13, 7, 3, INK).p(x, 45 + i * 13, '#ff5a44').p(x + 6, 45 + i * 13, '#ffffff'); } }
+    if (stage === 3) { const on = Math.sin(t * 9) > -.95; if (!S().dec.cartel && !S().dec.name) Font.text(c, L('PIZZA'), cx + 20, 16, on ? '#ff5ad0' : '#6a2c82', { align: .5, out: on ? '#5a1060' : '#1c1540' }); Font.text(c, L('24 HS'), cx + 20, 28, on ? '#4fd8ff' : '#33246a', { align: .5 }); for (let i = 0; i < 3; i++) { const x = (t * (18 + i * 9) + i * 140) % (W + 40) - 20; g.r(x, 44 + i * 13, 7, 3, INK).p(x, 45 + i * 13, '#ff5a44').p(x + 6, 45 + i * 13, '#ffffff'); } }
     if (stage === 5 || stage === 6) { const r = seeded(77); for (let i = 0; i < 26; i++) { const z = .3 + r(), x = W - ((t * 26 * z * (stage === 6 ? 3 : .5) + r() * W * 2) % (W + 20)), y = 16 + r() * (y0 - 60); g.r(x, y, stage === 6 ? 3 + z * 5 : 1, 1, '#ffffff'); } if (stage === 5) { const x = (t * 9) % (W + 60) - 30; c.drawImage(smallPz('muzza', 9), Math.round(x), 24 + Math.sin(t) * 3); } }
     if (stage === 6) for (let i = 0; i < 3; i++) { const x = W - ((t * (14 + i * 7) + i * 170) % (W + 80)) + 30; c.drawImage(smallPz(['meteoro', 'negro', 'oro'][i], 12 + i * 3), Math.round(x), 18 + i * 21); }
     if (stage === 7) { plasma(c); for (let i = 0; i < 7; i++) { const a = t * .2 + i * .9, x = cx + Math.cos(a) * (W * .44) - 14, y = 48 + Math.sin(a * 1.7 + i) * 34; c.drawImage(smallPz(RECIPES[(i * 5 + 2) % 18].id, 10 + (i % 3) * 5), Math.round(x), Math.round(y)); } g.r(0, y0, W, H - y0, '#12063a'); for (let j = 0; j < 9; j++) { const y = y0 + ((j * j * 1.1 + (t * 8 % 9)) | 0); if (y < H) g.r(0, y, W, 1, j & 1 ? '#f04ac0' : '#3aa0ff'); } for (let i = -9; i < 10; i++) g.l(cx + i * 16, y0, cx + i * 62, H, '#a02ad0'); }
+    Decor.behind(g, { W, cx, cy, t, stage });
     // mesada trasera y empleados
     const n = Math.min(3, Game.S.b[0]), th = TH[stage]; if (n) { const by = cy - 10; [[-86, 0], [-54, 1], [46, 2]].slice(0, n).forEach(([dx, i]) => { const f = Math.floor(t * (T.spicy ? 9 : 3.2) + i * .7) & 1; c.drawImage(worker(i, f), cx + dx - 6, by - 26); g.r(cx + dx - 10, by, 36, 33, INK).r(cx + dx - 9, by + 1, 34, 31, th.top[1]).r(cx + dx - 9, by + 1, 34, 6, th.top[2]).r(cx + dx - 9, by + 1, 34, 2, th.top[4]); g.e(cx + dx + 7, by, 6 + f, 3 - f, '#f0dcae').e(cx + dx + 6, by - 1, 3, 1, '#fffaec'); }); }
   }
@@ -139,13 +142,13 @@ const Scene = (() => {
   let form = 0, evo = null; // evo: la evolución en curso, parpadeando entre la forma vieja y la nueva
   function pose() {
     const h = hands(), lv = T.spicy ? T.spicy.lv : 0, k = lv >= 2 ? 'hot' : happy > 0 || act.k === 'cheer' || tickle > 0 ? 'happy' : blink < .12 ? 'blink' : 'n';
-    return [{ f: form, cx, cy, y: cy + h.lean, t, k, st: stage, lv, act: act.k, wob: tickle > 0 ? Math.sin(t * 40) * 1.5 : 0, halo: S().tot.asc > 0 || stage === 7 }, h];
+    return [{ f: form, cx, cy, y: cy + h.lean, t, k, st: stage, lv, act: act.k, wob: tickle > 0 ? Math.sin(t * 40) * 1.5 : 0, halo: S().tot.asc > 0 || stage === 7, gear: S().eq }, h];
   }
   function nono(g) {
     const [o] = pose(); Nono.figure(g, o); const y = o.y - Nono.lift(form, t);
     if (T.spicy) for (let i = 0; i < 2; i++) if (Math.random() < .3) parts.push({ k: 'puff', x: cx + (i ? 17 : -17), y: y - 48, vx: (i ? 1 : -1) * rnd(20, 45), vy: -12, l: .5, c: '#ffffff', s: 2 });
-    if (form >= 5 && form < 10 && Math.random() < .04) burst(5, () => ({ x: cx + 30, y: y - 24, vx: rnd(-40, 60), vy: rnd(-70, 0), g: 260, l: rnd(.2, .4), c: pick(['#ffe070', '#ffffff', '#4fd8ff']), s: 1 }));
-    if (form >= 10 && Math.random() < .3) burst(1, () => ({ k: 'star', x: cx + rnd(-50, 50), y: y + rnd(-50, 6), vx: 0, vy: -18, l: .9, c: form === 11 ? pick(['#8ae8ff', '#ff7ae8']) : '#ffe070' }));
+    const b = Nono.base(form); if (b >= 5 && b < 10 && Math.random() < .04) burst(5, () => ({ x: cx + 30, y: y - 24, vx: rnd(-40, 60), vy: rnd(-70, 0), g: 260, l: rnd(.2, .4), c: pick(['#ffe070', '#ffffff', '#4fd8ff']), s: 1 }));
+    if ((b >= 10 || Nono.hover(form) || form >= 19 && form <= 20) && Math.random() < .3) burst(1, () => ({ k: 'star', x: cx + rnd(-50, 50), y: y + rnd(-50, 6), vx: 0, vy: -18, l: .9, c: form === 11 || form === 20 ? pick(['#8ae8ff', '#ff7ae8']) : '#ffe070' }));
   }
   function arms(g) { const [o, h] = pose(); Nono.front(g, o, h); }
   let evC = null;
@@ -155,7 +158,7 @@ const Scene = (() => {
     g.c.globalAlpha = .35 * Math.min(1, q * 3); g.r(0, 0, W, H, '#1c0a3a'); g.c.globalAlpha = 1;
     for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + t * .8, r = 30 + q * 60; g.l(cx + Math.cos(a) * r, cy - 44 + Math.sin(a) * r, cx + Math.cos(a) * (r + 16 + q * 30), cy - 44 + Math.sin(a) * (r + 16 + q * 30), i & 1 ? '#ffe070' : '#ffffff', 2); }
     g.c.drawImage(evC, 0, 0);
-    if (evo.dur > 1.5) { Font.text(g.c, '¿Qué?', W / 2, 40, '#ffffff', { align: .5, out: INK }); Font.text(g.c, '¡El nono está', W / 2, 53, '#ffffff', { align: .5, out: INK }); Font.text(g.c, 'evolucionando!', W / 2, 65, '#ffe070', { align: .5, out: INK }); }
+    if (evo.dur > 1.5) { Font.text(g.c, L('¿Qué?'), W / 2, 40, '#ffffff', { align: .5, out: INK }); Font.text(g.c, L('¡El nono está'), W / 2, 53, '#ffffff', { align: .5, out: INK }); Font.text(g.c, L('evolucionando!'), W / 2, 65, '#ffe070', { align: .5, out: INK }); }
     if (q >= 1) { form = evo.to; const f = FORMS[form], first = evo.dur > 1.5; evo = null; shake = 6; happy = 1.4; act = { k: 'cheer', t: 0 }; burst(70, i => ({ k: i & 1 ? 'star' : 0, x: cx, y: cy - 40, vx: Math.cos(i) * rnd(40, 190), vy: Math.sin(i) * rnd(40, 170), g: 60, l: rnd(.5, 1.3), c: pick(['#ffe070', '#ffffff', '#ff8a1f', '#4fd8ff']), s: 2 })); if (first) say(f.line, 4); Game.emit('evolved', { form, first }); }
   }
   // Globo de diálogo del nono
@@ -177,7 +180,7 @@ const Scene = (() => {
     for (const p of T.oven) if (p.t < Game.BAKE) { const i = T.oven.indexOf(p) % 3, sprt = pizzaSprite(p.recipe, { rx: 19, ry: 7, th: 2, baked: p.t > .5 ? 1 : 0 }), k = Math.min(1, p.t / .25), sx = lerp(pz().x, o.mx, k) - 21 + (k >= 1 ? (i - 1) * 3 : 0), sy = lerp(pz().y, by - 4, k) - 9 - Math.sin(k * Math.PI) * 26 - (k >= 1 ? i * 2 : 0); if (k < 1) flyers.push([pizzaSprite(p.recipe, { rx: 30, ry: 13, th: 3, baked: 0 }), sx - 10, sy - 4]); else c.drawImage(sprt, Math.round(sx), Math.round(sy)); }
     if (Math.random() < .12) parts.push({ k: 'puff', x: o.x + 52, y: o.y - 8, vx: rnd(-3, 6), vy: -14, l: 1.4, c: '#d8d4e0', s: 3 });
     // medidor de punto justo
-    const p = T.oven.find(q => q.t < Game.BAKE && !q.perfect && !q.early); if (p && T.oven.length < 7) { const w = 52, x = o.mx - 26, y = o.y + 12, [a, b] = Game.zone(), hit = p.t >= a && p.t <= b; g.r(x - 2, y - 2, w + 4, 9, INK).r(x, y, w, 5, '#5a4a6a').r(x + a / Game.BAKE * w, y, (b - a) / Game.BAKE * w, 5, hit ? '#fff3b0' : '#ffc43a').r(x + p.t / Game.BAKE * w - 1, y - 3, 3, 11, INK).r(x + p.t / Game.BAKE * w, y - 2, 1, 9, '#ffffff'); if (S().tot.perfect < 3 && p.t <= b) { const tx = Math.min(o.mx, W - 62); Font.text(c, hit ? '¡AHORA!' : 'Esperá...', tx, y - 26, hit ? '#ffe070' : '#ffffff', { align: .5, out: INK }); Font.text(c, matchMedia('(pointer: coarse)').matches ? 'Tocá el horno' : 'Clic al horno o E', matchMedia('(pointer: coarse)').matches ? tx : W - 72, y - 14, hit ? '#ffe070' : '#ffffff', { align: .5, out: INK }); } }
+    const p = T.oven.find(q => q.t < Game.BAKE && !q.perfect && !q.early); if (p && T.oven.length < 7) { const w = 52, x = o.mx - 26, y = o.y + 12, [a, b] = Game.zone(), hit = p.t >= a && p.t <= b; g.r(x - 2, y - 2, w + 4, 9, INK).r(x, y, w, 5, '#5a4a6a').r(x + a / Game.BAKE * w, y, (b - a) / Game.BAKE * w, 5, hit ? '#fff3b0' : '#ffc43a').r(x + p.t / Game.BAKE * w - 1, y - 3, 3, 11, INK).r(x + p.t / Game.BAKE * w, y - 2, 1, 9, '#ffffff'); if (S().tot.perfect < 3 && p.t <= b) { const tx = Math.min(o.mx, W - 62); Font.text(c, hit ? L('¡AHORA!') : L('Esperá...'), tx, y - 26, hit ? '#ffe070' : '#ffffff', { align: .5, out: INK }); Font.text(c, matchMedia('(pointer: coarse)').matches ? L('Tocá el horno') : L('Clic al horno o E'), matchMedia('(pointer: coarse)').matches ? tx : W - 72, y - 14, hit ? '#ffe070' : '#ffffff', { align: .5, out: INK }); } }
   }
   const S = () => Game.S, T = Game.T;
   const boxC = mk(34, 20, g => { g.r(2, 5, 28, 12, '#e6d2b4').r(2, 5, 28, 4, '#fff8e8').r(2, 14, 28, 3, '#b98a5a').r(11, 7, 10, 7, '#d6342f').r(13, 8, 6, 5, '#ffc43a').p(15, 10, '#d6342f').p(17, 11, '#4c9a3f'); g.outline(); });
@@ -197,9 +200,9 @@ const Scene = (() => {
     for (const c of cust) if ((c.st === 'out') === out) { const f = c.hop > 0 ? 3 : c.mv || c.st === 'out' ? 1 + (Math.floor(c.t * 8) & 1) : 0, s = person(c.def, f), y = H - 56 + (out ? 5 : 0) - (c.hop > 0 ? Math.abs(Math.sin(c.hop * 11)) * 8 : 0); g.c.globalAlpha = .25; g.e(c.x + 1, H - 9 + (out ? 5 : 0), 11, 2, '#100010'); g.c.globalAlpha = 1; if (c.st === 'out' && c.hop <= 0) { g.img(flipP(s), c.x - 15, y); g.img(boxC, c.x - 27, y + 22); } else g.img(s, c.x - 15, y); }
   }
   const fl = new Map(), flipP = s => { let f = fl.get(s); if (!f) fl.set(s, f = flip(s)); return f; };
-  function bubble(g, x, y, txt, max = 12) {
+  function bubble(g, x, y, txt, max = 12, WW = W) {
     const words = txt.split(' '), lines = ['']; for (const w of words) { const l = lines[lines.length - 1]; if ((l + ' ' + w).trim().length > max) lines.push(w); else lines[lines.length - 1] = (l + ' ' + w).trim(); }
-    const w = Math.max(...lines.map(l => l.length)) * 8 + 8, h = lines.length * 10 + 6, bx = Math.round(clamp(x - w / 2, 3, W - w - 3)), by = Math.round(y - h - 7); g.r(bx - 1, by + 1, w + 2, h - 2, INK).r(bx + 1, by - 1, w - 2, h + 2, INK).r(bx, by, w, h, INK).r(bx + 1, by + 1, w - 2, h - 2, '#fffdf4').r(bx + 1, by + h - 3, w - 2, 2, '#e6dcc8'); g.poly([[x - 4, by + h - 1], [x + 4, by + h - 1], [x, by + h + 6]], INK).poly([[x - 2, by + h - 2], [x + 3, by + h - 2], [x, by + h + 3]], '#e6dcc8'); lines.forEach((l, i) => Font.text(g.c, l, bx + w / 2, by + 3 + i * 10, INK, { align: .5 }));
+    const w = Math.max(...lines.map(l => l.length)) * 8 + 8, h = lines.length * 10 + 6, bx = Math.round(clamp(x - w / 2, 3, WW - w - 3)), by = Math.round(y - h - 7); g.r(bx - 1, by + 1, w + 2, h - 2, INK).r(bx + 1, by - 1, w - 2, h + 2, INK).r(bx, by, w, h, INK).r(bx + 1, by + 1, w - 2, h - 2, '#fffdf4').r(bx + 1, by + h - 3, w - 2, 2, '#e6dcc8'); g.poly([[x - 4, by + h - 1], [x + 4, by + h - 1], [x, by + h + 6]], INK).poly([[x - 2, by + h - 2], [x + 3, by + h - 2], [x, by + h + 3]], '#e6dcc8'); lines.forEach((l, i) => Font.text(g.c, l, bx + w / 2, by + 3 + i * 10, INK, { align: .5 }));
   }
 
   // ---------- Provoleta, el gato ----------
@@ -266,16 +269,16 @@ const Scene = (() => {
     if (!evo && form !== Game.form()) form = Game.form(); ctx.drawImage(bgC, 0, 0); behind(g); ovenDraw(g); if (!evo) nono(g); ctx.drawImage(frontC, 0, cy - 8);
     // cajas deslizándose
     for (const p of T.oven) if (p.t >= Game.BAKE) { const k = (p.t - Game.BAKE) / Game.SLIDE, e = k * k * (3 - 2 * k), x = lerp(cx + 105, cx - 72, e), y = cy + 12 + e * 16; if (k < .16) g.img(pizzaSprite(p.recipe, { rx: 19, ry: 8, th: 2 }), x - 21, y - 12); else g.img(boxC, x - 17, y - 12); if (p.perfect && Math.random() < .5) burst(1, () => ({ k: 'star', x: x + rnd(-14, 14), y: y - 8, vx: 0, vy: -16, l: .5, c: '#ffe070' })); }
-    dough(g); if (!evo) arms(g); for (const f of flyers) g.img(...f);
+    Decor.front(g, { W, cx, cy, t }); dough(g); if (!evo) arms(g); for (const f of flyers) g.img(...f);
     if (evo) evolving(g, dt);
     catStep(g, dt); drawCustomers(g, false); drawCustomers(g, true);
     if (T.event && T.event.type === 'critic') { const w = person(CRITIC, 0); g.img(w, Math.min(cx + 66, W - 34), H - 66 + Math.sin(t * 3)); }
     rain(g, dt); raid(g, dt); drawParts(g); golden(g); flames(ctx, dt);
     const f0 = cust.find(c => c.sayT > 0 && c.st !== 'out') || cust.find(c => c.sayT > 0); if (f0 && !pinas.length) bubble(g, f0.x, H - 56, f0.say);
     if (lineT > 0) { lineT -= dt; bubble(g, cx - 66, cy - 40, line, 15); }
-    else if ((chatT -= dt) < 0) { chatT = rnd(45, 90); if (!T.event && S().tot.hand > 12) say(pick(CHAT[form >= 10 ? 3 : form >= 5 ? 2 : form >= 2 ? 1 : 0]), 3.6); }
+    else if ((chatT -= dt) < 0) { chatT = rnd(45, 90); if (!T.event && S().tot.hand > 12) say(pick(CHAT[(b => b >= 10 ? 3 : b >= 5 ? 2 : b >= 2 ? 1 : 0)(Nono.base(form))]), 3.6); }
     for (let i = floats.length; i--;) { const f = floats[i]; f.t += dt; if (f.t > 1.15) { floats.splice(i, 1); continue; } const y = f.y - 26 * (1 - Math.pow(1 - f.t / 1.15, 2)); if (f.t < .95 || Math.floor(f.t * 30) & 1) Font.text(ctx, f.txt, f.x, y, f.c, { align: .5, out: INK }); }
-    if (S().tot.hand < 1 && !T.oven.length) { const b = Math.floor(t * 4) & 1, p = pz(); Font.text(ctx, S().prog < 1 ? (matchMedia('(pointer: coarse)').matches ? '¡TOCÁ ACÁ!' : '¡HACÉ CLIC!') : S().prog < 3 ? '¡AMASÁ!' : S().prog < 4 ? '¡SALSA!' : S().prog < 5 ? '¡QUESO!' : '¡DALE!', p.x, p.y + 27 + b, '#ffffff', { align: .5, out: INK }); g.poly([[p.x - 5, p.y - 24 + b * 2], [p.x + 5, p.y - 24 + b * 2], [p.x, p.y - 17 + b * 2]], '#ffffff'); }
+    if (S().tot.hand < 1 && !T.oven.length) { const b = Math.floor(t * 4) & 1, p = pz(); Font.text(ctx, S().prog < 1 ? (matchMedia('(pointer: coarse)').matches ? L('¡TOCÁ ACÁ!') : L('¡HACÉ CLIC!')) : S().prog < 3 ? L('¡AMASÁ!') : S().prog < 4 ? L('¡SALSA!') : S().prog < 5 ? L('¡QUESO!') : L('¡DALE!'), p.x, p.y + 27 + b, '#ffffff', { align: .5, out: INK }); g.poly([[p.x - 5, p.y - 24 + b * 2], [p.x + 5, p.y - 24 + b * 2], [p.x, p.y - 17 + b * 2]], '#ffffff'); }
     ctx.restore();
   }
 
@@ -294,7 +297,7 @@ const Scene = (() => {
     if (h === 'oven') { Game.ovenClick(); return; }
     if (h && h.sp) { pinas.splice(pinas.indexOf(h), 1); const m = Game.smash(); Sound.sfx('smash'); shake = 2.5; burst(16, () => ({ x: h.x, y: h.y - 16, vx: rnd(-90, 90), vy: rnd(-120, 10), g: 300, l: rnd(.4, .8), c: pick(['#ffc43a', '#ffe070', '#4c9a3f']), s: irnd(2, 3) })); if (m) float('+' + money(m), h.x, h.y - 36, '#ffe070'); return; }
     if (h && h.v) { slices.splice(slices.indexOf(h), 1); const m = Game.catchSlice(); Sound.sfx('coin', { pitch: 1.3 }); float('+' + money(m), h.x, h.y - 10, '#ffe070'); burst(6, i => ({ k: 'star', x: h.x, y: h.y, vx: rnd(-50, 50), vy: rnd(-50, 50), l: .5, c: '#ffffff' })); return; }
-    if (h === 'nono') { S().tot.nono++; tickle = .35; Sound.sfx('click', { pitch: 1.6 }); if (S().tot.nono % 5 === 0) float(pick(['¡Eh, el bigote!', '¡Jaja, pará!', '¡A laburar!', '¡Mamma mía!']), cx, cy - 92, '#ffffff'); }
+    if (h === 'nono') { S().tot.nono++; tickle = .35; Sound.sfx('click', { pitch: 1.6 }); if (S().tot.nono % 5 === 0) float(pick([L('¡Eh, el bigote!'), L('¡Jaja, pará!'), L('¡A laburar!'), L('¡Mamma mía!')]), cx, cy - 92, '#ffffff'); }
     Game.click();
   }
 
@@ -304,7 +307,7 @@ const Scene = (() => {
     if (!on) return; const p = pz(), list = ACTS.slice(e.from, e.to); if (e.auto && act.k !== 'idle' && Math.random() < .7) return;
     act = { k: list[0], t: 0, q: list.slice(1, 3).filter((k, i) => k !== list[i]) }; kneadSide *= -1; squash = .18;
     for (const k of new Set(list)) {
-      if (k === 'knead') { if (form >= 3 && form < 6 && !e.auto) { shake = Math.max(shake, 1.6 + (form - 3) * .5); burst(5, () => ({ x: p.x + rnd(-34, 34), y: p.y + 6, vx: rnd(-90, 90), vy: rnd(-90, -30), g: 300, l: rnd(.3, .5), c: '#fbf0d2', s: 2 })); } Sound.sfx('knead', { vol: e.auto ? .3 : 1 }); burst(7, () => ({ k: 'puff', x: p.x + rnd(-28, 28), y: p.y + rnd(-6, 8), vx: rnd(-30, 30), vy: rnd(-32, -8), l: rnd(.25, .5), c: '#fffdf4', s: irnd(1, 3) })); }
+      if (k === 'knead') { const fb = Nono.base(form); if (fb >= 3 && fb < 6 && !e.auto) { shake = Math.max(shake, 1.6 + (fb - 3) * .5); burst(5, () => ({ x: p.x + rnd(-34, 34), y: p.y + 6, vx: rnd(-90, 90), vy: rnd(-90, -30), g: 300, l: rnd(.3, .5), c: '#fbf0d2', s: 2 })); } Sound.sfx('knead', { vol: e.auto ? .3 : 1 }); burst(7, () => ({ k: 'puff', x: p.x + rnd(-28, 28), y: p.y + rnd(-6, 8), vx: rnd(-30, 30), vy: rnd(-32, -8), l: rnd(.25, .5), c: '#fffdf4', s: irnd(1, 3) })); }
       if (k === 'sauce') { Sound.sfx('splat', { vol: e.auto ? .3 : 1 }); burst(12, () => ({ x: p.x + rnd(-22, 22), y: p.y - 6, vx: rnd(-50, 50), vy: rnd(-70, -20), g: 260, l: .4, c: pick(['#d6342f', '#f2643c']) })); }
       if (k === 'cheese') { Sound.sfx('cheese', { vol: e.auto ? .3 : 1 }); burst(20, () => ({ x: p.x + rnd(-30, 30), y: p.y - 28 + rnd(-6, 6), vx: rnd(-6, 6), vy: rnd(30, 70), g: 120, l: rnd(.18, .32), c: pick(['#ffe070', '#fff3b0', '#ffc43a']) })); }
       if (k === 'top') { Sound.sfx('topping', { vol: e.auto ? .3 : 1 }); burst(9, () => ({ x: p.x + rnd(-24, 24), y: p.y - 28, vx: 0, vy: 50, g: 200, l: .24, c: pick(['#4c9a3f', '#d6342f', '#86b534']), s: 3 })); }
@@ -313,8 +316,8 @@ const Scene = (() => {
   Game.on('evolve', e => { if (!on) return; evo = { t: 0, from: e.from, to: e.to, dur: e.first ? 2.6 : .9 }; form = e.from; Sound.sfx(e.first ? 'evolve' : 'milestone'); });
   Game.on('toOven', () => { if (!on) return; pop = .25; if (act.k === 'idle' || act.t > .12) act = { k: 'send', t: 0 }; else (act.q = act.q || []).push('send'); Sound.sfx('oven', { vol: .5 }); });
   Game.on('ready', () => { if (on) Sound.sfx('ding', { vol: .45 }); });
-  Game.on('perfect', e => { if (!on) return; const o = oven(); Sound.sfx('perfect', { pitch: 1 + Math.min(e.streak, 12) * .05 }); float(e.streak > 1 ? '¡A PUNTO x' + e.streak + '!' : '¡A PUNTO!', o.mx - 10, o.y + 2, '#ffe070', 'horno'); burst(18, i => ({ k: 'star', x: o.mx, y: cy - 16, vx: Math.cos(i * .7) * rnd(30, 90), vy: Math.sin(i * .7) * rnd(20, 80) - 20, l: rnd(.3, .8), c: '#ffe070' })); });
-  Game.on('early', soon => { if (on) { const o = oven(); float(soon ? 'muy pronto' : 'se pasó', o.mx - 6, o.y + 2, '#d8d4e0', 'horno'); } });
+  Game.on('perfect', e => { if (!on) return; const o = oven(); Sound.sfx('perfect', { pitch: 1 + Math.min(e.streak, 12) * .05 }); float(e.streak > 1 ? L('¡A PUNTO x') + e.streak + '!' : L('¡A PUNTO!'), o.mx - 10, o.y + 2, '#ffe070', 'horno'); burst(18, i => ({ k: 'star', x: o.mx, y: cy - 16, vx: Math.cos(i * .7) * rnd(30, 90), vy: Math.sin(i * .7) * rnd(20, 80) - 20, l: rnd(.3, .8), c: '#ffe070' })); });
+  Game.on('early', soon => { if (on) { const o = oven(); float(soon ? L('muy pronto') : L('se pasó'), o.mx - 6, o.y + 2, '#d8d4e0', 'horno'); } });
   Game.on('sold', e => {
     if (!on) return; const now = t, x = cx - 78, y = H - 48; Sound.sfx('coin', { vol: e.silent ? .4 : .9, pitch: e.p.perfect ? 1.25 : 1 }); happy = .5;
     if (now - lastSold > .12) { float('+' + money(e.money), x - 8 + rnd(-10, 10), H - 104 + rnd(-6, 6), e.p.perfect ? '#ffe070' : '#ffffff'); burst(e.p.perfect ? 9 : 5, () => ({ k: 'coin', x: x + rnd(-6, 6), y, vx: rnd(-55, 45), vy: rnd(-130, -70), g: 330, l: rnd(.7, 1.1), fl: H - 8 })); }
@@ -323,6 +326,7 @@ const Scene = (() => {
   Game.on('spicyOn', lv => { shake = 5; act = { k: 'cheer', t: 0 }; burst(50, () => ({ x: rnd(0, W), y: H, vx: rnd(-20, 20), vy: rnd(-190, -70), l: rnd(.5, 1.2), c: pick(['#ffc43a', '#f0501a', '#fff3b0']), s: irnd(1, 3) })); });
   Game.on('spicyLevel', () => { shake = 6; burst(40, () => ({ x: rnd(0, W), y: H, vx: rnd(-20, 20), vy: rnd(-220, -90), l: rnd(.5, 1.2), c: pick(['#ffc43a', '#ff2f7a', '#ffffff']), s: irnd(1, 3) })); });
   Game.on('stage', () => { shake = 6; act = { k: 'cheer', t: 0 }; }); Game.on('ach', () => { if (act.k === 'idle') act = { k: 'cheer', t: 0 }; });
-  let on = true; const api = { resize, draw, click, hit, float, burst, get W() { return W; }, get H() { return H; }, set on(v) { on = v; }, get cy() { return cy; }, goldenAt: (x, y) => { if (!T.golden) return false; const p = gpos(); return Math.abs(p.x - x) < 28 && Math.abs(p.y - y) < 24; }, golden(g, dt) { t += dt; golden(g); updParts(dt); drawParts(g); }, say, reset() { evo = null; cat = null; lineT = 0; cust.length = parts.length = floats.length = slices.length = pinas.length = 0; bgC = null; } };
+  let lastFloor = ''; Game.on('dirty', () => { const f = S().dec.piso; if (f !== lastFloor) { lastFloor = f; bgC = null; } });
+  let on = true; const api = { resize, draw, click, hit, float, burst, get W() { return W; }, get H() { return H; }, bubble, set on(v) { on = v; }, get cy() { return cy; }, goldenAt: (x, y) => { if (!T.golden) return false; const p = gpos(); return Math.abs(p.x - x) < 28 && Math.abs(p.y - y) < 24; }, golden(g, dt) { t += dt; golden(g); updParts(dt); drawParts(g); }, say, reset() { evo = null; cat = null; lineT = 0; cust.length = parts.length = floats.length = slices.length = pinas.length = 0; bgC = null; } };
   return api;
 })();

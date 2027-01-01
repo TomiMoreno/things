@@ -1,4 +1,8 @@
 // Arranque y bucle principal
+if (LANG === 'en') { // los pocos textos que están escritos en index.html
+  document.documentElement.lang = 'en'; document.title = L('Pizza Cósmica'); for (const e of document.querySelectorAll('#app [aria-label]')) e.setAttribute('aria-label', L(e.getAttribute('aria-label'))); document.querySelector('[data-z=all]').textContent = L('Ver todo');
+}
+if (document.querySelector('link[rel=manifest]') && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
 (() => {
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d'); let sc = 3, last = performance.now(), saveT = 0, saveOk = true, paused = false;
   function resize() { // escala entera en píxeles físicos para que el pixel art quede nítido
@@ -15,7 +19,7 @@
     else if (dt > 600) { Game.S.last = Date.now() - dt * 1000; const o = Game.offline(); if (o) UI.offline(o); } // la compu durmió: cuenta como tiempo sin jugar
     else if (dt > 0) { const bulk = dt > 1 || document.hidden; if (bulk) Scene.on = false; Game.tick(dt, dt <= 5); if (bulk) Scene.on = !UI.view; }
     const v = Math.min(dt, .05); if (!document.hidden) paint(v); UI.frame(v); Lab.frame(dt);
-    saveT += dt; if (saveT > 15) { saveT = 0; const ok = Game.save(); if (!ok && saveOk) UI.toast('No se puede guardar', 'Este navegador no deja. Copiá el código desde Ajustes.', 'diario'); saveOk = ok; }
+    saveT += dt; if (saveT > 15) { saveT = 0; const ok = Game.save(); if (!ok && saveOk) UI.toast(L('No se puede guardar'), L('Este navegador no deja. Copiá el código desde Ajustes.'), 'diario'); saveOk = ok; }
   }
   const raf = n => { loop(n); requestAnimationFrame(raf); };
   Promise.race([Promise.all([document.fonts.load('8px PS2P'), document.fonts.load('16px Jersey')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { }).then(() => {
@@ -28,8 +32,8 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); const d = Math.sign(e.deltaY); if (UI.view === 1) Empire.scrollBy(-d * 44); else if (UI.view === 2) { World.wheel(d * .34); if (d < 0 && World.z < -.9) UI.setView(0); } else if (d > 0 && Game.S.b.some(x => x)) { UI.setView(2, -1); World.go(0); } }, { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
     let nav = false; addEventListener('pointerdown', () => { nav = false; }, true); // con Tab, Espacio activa el botón enfocado
     addEventListener('keydown', e => {
-      if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === 'Tab') { nav = true; return; } if (e.key === 'Escape') { if (!paused) UI.close(); return; } if (UI.modalOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      const k = e.key.toLowerCase(); if (e.code === 'Space') { if (nav && document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); if (!UI.view) Game.click(); else if (UI.view === 2) World.click(rnd(30, cv.width - 30), rnd(30, cv.height - 40)); } else if (Lab.key(e.key)) { } else if (k === 'e') Game.ovenClick(); else if (k === 'q') Game.spicyOn(); else if (k === 'v') UI.setView([2, 0, 1][UI.view]); else if (k >= '1' && k <= '6' && Game.S.tot.hand) UI.setTab(+k - 1);
+      if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === 'Tab') { nav = true; return; } if (e.key === 'Escape') { if (!paused) UI.close(); return; } if (Duel.on && e.code === 'Space') { e.preventDefault(); if (!e.repeat) Duel.key(); return; } if (UI.modalOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase(); if (e.code === 'Space') { if (nav && document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); if (!UI.view) Game.click(); else if (UI.view === 2) World.click(rnd(30, cv.width - 30), rnd(30, cv.height - 40)); } else if (Lab.key(e.key)) { } else if (k === 'e') Game.ovenClick(); else if (k === 'q') Game.spicyOn(); else if (k === 'v') UI.setView([2, 0, 1][UI.view]); else if (k >= '1' && k <= '7' && Game.S.tot.hand) UI.setTab([0, 6, 1, 2, 3, 4, 5][+k - 1]);
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) Game.save(); }); addEventListener('pagehide', () => Game.save());
     setInterval(() => { if (document.hidden) loop(performance.now()); }, 1000); // sigue produciendo en segundo plano

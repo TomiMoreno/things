@@ -1,9 +1,9 @@
 // Vista "Mundo": un dezoom continuo desde la cocina hasta el multiverso. Cada nivel queda chiquito adentro del siguiente.
 const World = (() => {
-  const Z = 7, S = () => Game.S; let W = 320, H = 200, t = 0, z = 0, target = 0, speed = 1.6, rot = 0, L = [], kitchen = null, cine = null, sends = [], maxSeen = 0;
+  const Z = 7, S = () => Game.S; let W = 320, H = 200, t = 0, z = 0, target = 0, speed = 1.6, rot = 0, LV = [], kitchen = null, cine = null, sends = [], maxSeen = 0;
   const cx = () => W / 2 | 0, cy = () => H / 2 - 6 | 0;
   // ---------- Progreso ----------
-  const top = () => { let m = 0; ZOOMS.forEach((q, k) => { if (q.b.some(i => S().b[i] > 0)) m = k; }); return m; };
+  const top = () => Game.zoomTop();
   function prog(k) { // 0..1: cuánto de este nivel ya es pizza
     const b = ZOOMS[k].b, p = b.reduce((a, i) => a + Math.min(1, Math.log(1 + S().b[i]) / Math.log(k > 4 ? 61 : 151)), 0) / b.length, d = top() - k; return clamp(d > 0 ? Math.max(p, .45 + d * .2) : p, 0, 1);
   }
@@ -22,7 +22,7 @@ const World = (() => {
       else { const lit = night ? '#ffe9a0' : '#7fc0e8'; for (let i = 3; i < w - 8; i += 7) g.r(x + i, y + 4, 5, 5, INK).r(x + i + 1, y + 5, 3, 3, (i + v) % 3 ? lit : '#ffe9a0'); g.r(x + w - 9, y + h - 9, 6, 9, INK).r(x + w - 8, y + h - 8, 4, 8, rf); } g.outline(); });
   }
   const tree = v => spr('t' + v, 13, 16, g => { g.r(6, 10, 2, 5, '#7a3f28').e(6, 6, 5, 5, ['#27683c', '#3a7a34'][v & 1]).e(5, 5, 3, 3, '#4c9a3f').p(4, 4, '#8cc84b').p(7, 6, '#8cc84b'); g.outline(); });
-  const stand = spr2 => spr('stand', 52, 46, g => { g.r(6, 18, 3, 24, '#7a3f28').r(43, 18, 3, 24, '#7a3f28').e(37, 27, 7, 8, '#ad4a36').r(31, 27, 14, 10, '#ad4a36').e(37, 30, 4, 4, INK).e(37, 32, 3, 2, '#ff8a1f').e(20, 21, 4, 3, '#ffffff').r(17, 22, 7, 5, '#f7c39a').r(17, 26, 7, 2, '#ffffff').r(15, 28, 11, 8, '#ffffff'); g.r(4, 35, 44, 9, '#d6342f'); for (let i = 0; i < 44; i += 8) g.r(4 + i, 36, 4, 8, '#fff0cc'); g.r(3, 33, 46, 3, '#d08e4e'); for (let i = 0; i < 48; i += 6) g.r(2 + i, 9, 6, 7, i % 12 ? '#fff0cc' : '#d6342f').e(5 + i, 16, 2, 2, i % 12 ? '#fff0cc' : '#d6342f'); g.r(12, 1, 28, 10, INK).r(13, 2, 26, 8, '#27683c'); [...'PIZZA'].forEach((_, i) => g.r(16 + i * 4, 4, 3, 4, '#fff0cc')); g.outline(); });
+  const stand = spr2 => spr('stand', 52, 46, g => { g.r(6, 18, 3, 24, '#7a3f28').r(43, 18, 3, 24, '#7a3f28').e(37, 27, 7, 8, '#ad4a36').r(31, 27, 14, 10, '#ad4a36').e(37, 30, 4, 4, INK).e(37, 32, 3, 2, '#ff8a1f').e(20, 21, 4, 3, '#ffffff').r(17, 22, 7, 5, '#f7c39a').r(17, 26, 7, 2, '#ffffff').r(15, 28, 11, 8, '#ffffff'); g.r(4, 35, 44, 9, '#d6342f'); for (let i = 0; i < 44; i += 8) g.r(4 + i, 36, 4, 8, '#fff0cc'); g.r(3, 33, 46, 3, '#d08e4e'); for (let i = 0; i < 48; i += 6) g.r(2 + i, 9, 6, 7, i % 12 ? '#fff0cc' : '#d6342f').e(5 + i, 16, 2, 2, i % 12 ? '#fff0cc' : '#d6342f'); g.r(12, 1, 28, 10, INK).r(13, 2, 26, 8, '#27683c'); [...L('PIZZA')].forEach((_, i) => g.r(16 + i * 4, 4, 3, 4, '#fff0cc')); g.outline(); });
   const person2 = v => spr('w' + v, 7, 11, g => { const c = ['#d6342f', '#3a7ccb', '#4c9a3f', '#b04a8a', '#ffc43a'][v % 5]; g.r(2, 1, 3, 3, ['#f7c39a', '#c4834f', '#8c5438'][v % 3]).r(2, 1, 3, 1, ['#5a2e1a', '#2b2028', '#e8b23a'][v % 3]).r(1, 4, 5, 3, c).r(2, 7, 1, 3, '#33415f').r(4, 7, 1, 3, '#33415f'); g.outline(); });
 
   // ---------- Grillas urbanas (cuadra, barrio, ciudad) ----------
@@ -120,13 +120,35 @@ const World = (() => {
     },
   ];
   const moonS = () => spr('moon', 19, 19, g => { g.e(9, 9, 8, 8, '#a9a8c0').e(8, 8, 7, 7, '#d8d8e8').e(6, 6, 2, 2, '#a9a8c0').e(11, 11, 2, 1, '#a9a8c0').p(11, 5, '#a9a8c0'); g.outline(); });
-  const lev = k => L[k] || (L[k] = B[k]());
+  const lev = k => LV[k] || (LV[k] = B[k]());
 
   // ---------- Composición del zoom ----------
   function layer(c, k, dt) { // dibuja el nivel k a pantalla completa (la transformación ya está puesta)
     if (k < 0) { if (!kitchen || kitchen.width !== W || kitchen.height !== H) kitchen = mk(W, H); const x = kitchen.getContext('2d'); x.imageSmoothingEnabled = false; Scene.draw(x, dt); c.drawImage(kitchen, 0, 0); return; }
     const g = new Pen(c), l = lev(k); l.draw(g, t); l.live(g, t);
   }
+  // ---------- La pizzería rival sobre el mapa ----------
+  const RP = [[.44, .24], [.67, .2], [.78, .45], [.66, .68], [.42, .64]], rpos = i => ({ x: Math.round(W * RP[i][0]), y: Math.round((H - 20) * RP[i][1]) + 6 }), bpos = () => ({ x: Math.round(W * .56), y: Math.round(H * .46) });
+  const rshop = on => spr('rs' + on, 27, 27, g => { const a = on ? '#d6342f' : '#24468c', b = on ? '#ffe070' : '#6fb7ec'; g.r(3, 12, 21, 13, on ? '#fff0cc' : '#a9bccf').r(3, 23, 21, 2, '#5a4a6a').r(6, 16, 6, 7, INK).r(7, 17, 4, 5, on ? '#ffc43a' : '#4fd8ff').r(15, 16, 6, 9, INK).r(16, 17, 4, 8, a); for (let i = 0; i < 5; i++) g.r(2 + i * 5, 9, 5, 5, i & 1 ? '#ffffff' : a); g.r(5, 1, 17, 8, INK).r(6, 2, 15, 6, a).r(6, 2, 15, 1, b); if (on) g.e(13, 5, 2, 2, '#ffc43a').p(13, 5, '#d6342f'); else g.poly([[15, 2], [10, 5], [13, 5], [11, 8], [16, 5], [13, 5]], '#ffe070'); g.outline(); });
+  const rmoto = b => spr('rm' + b, 26, 20, g => { g.r(1, 2, 9, 9, '#24468c').r(1, 2, 9, 2, '#6fb7ec').poly([[7, 3], [3, 7], [5, 7], [4, 10], [8, 6], [6, 6]], '#ffe070').r(7, 11, 12, 3, '#3a7ccb').r(12, 5, 5, 6, '#17224f').e(15, 3, 3, 3, '#6fb7ec').r(16, 3, 2, 2, INK).l(19, 8, 21, 13, '#a9bccf', 2).e(6, 15, 3, 3, INK).e(20, 15, 3, 3, INK).p(b ? 5 : 7, 15, '#fff').p(b ? 21 : 19, 15, '#fff'); g.outline(); });
+  let moto_ = null, motoT = 9, pops = [];
+  function rival(c, g, dt) {
+    const k = Math.round(z); if (cine || k < 0 || Math.abs(z - k) > .3) return; c.globalAlpha = 1 - Math.abs(z - k) * 3; const won = S().riv.b[k], front = Game.rivFront() === k, nx = Game.rivNext(k);
+    for (let i = 0; i < RIVAL_SHOPS; i++) { const p = rpos(i), v = Game.rivAt(k, i), on = v >= 1 || won, cur = front && i === nx; g.img(rshop(on ? 1 : 0), p.x - 13 + (p.h > 0 ? 1 : 0), p.y - 14 - (cur ? Math.abs(Math.sin(t * 3)) * 2 : 0)); if (!on) g.r(p.x - 13, p.y + 13, 27, 5, INK).r(p.x - 12, p.y + 14, 25, 3, '#5a4a6a').r(p.x - 12, p.y + 14, 25 * v, 3, cur ? '#ffc43a' : '#8cff4a'); }
+    if (Game.bossReady(k)) { const p = bpos(), q = Math.sin(t * 4) * 2; g.r(p.x - 34, p.y - 34 + q, 68, 64, INK); c.drawImage(Duel.face(k), p.x - 32, Math.round(p.y - 32 + q)); g.r(p.x - 34, p.y + 28 + q, 68, 13, Math.floor(t * 3) & 1 ? '#d6342f' : '#ff8a1f'); Font.text(c, L('PELEAR'), p.x, p.y + 32 + q, '#ffffff', { align: .5, out: INK }); }
+    if (moto_) { const m = moto_; m.x += m.v * dt; m.t += dt; g.ring(m.x, m.y, 18, 15, Math.floor(t * 8) & 1 ? '#ffffff' : '#ff5a44', 1); g.img(m.v < 0 ? flipR(Math.floor(t * 9) & 1) : rmoto(Math.floor(t * 9) & 1), m.x - 13, m.y - 11 + Math.sin(t * 20)); if (m.v > 0 ? m.x > W + 16 : m.x < -16) { moto_ = null; Game.rivMoto(false); Sound.sfx('lose', { vol: .5 }); pops.push({ s: L('¡Delivery rival!'), x: W / 2, y: H * .4, t: 0, c: '#8ac0ff' }); } }
+    else if (front && nx >= 0 && !Game.T.hold && (motoT -= dt) < 0) { motoT = rnd(15, 26); const d = Math.random() < .5 ? 1 : -1; moto_ = { x: d > 0 ? -14 : W + 14, y: rnd(H * .35, H * .74), v: d * (W / 7.5), t: 0 }; }
+    for (let i = pops.length; i--;) { const q = pops[i]; if ((q.t += dt) > 1.2) { pops.splice(i, 1); continue; } Font.text(c, q.s, clamp(q.x, q.s.length * 4 + 3, W - q.s.length * 4 - 3), q.y - q.t * 18, q.c, { align: .5, out: INK }); } c.globalAlpha = 1;
+  }
+  const flipR = b => memo['rf' + b] || (memo['rf' + b] = flip(rmoto(b)));
+  function rivalHit(x, y) { // devuelve true si el clic fue para la rival
+    const k = Math.round(z); if (k < 0 || Math.abs(z - k) > .3) return false;
+    if (moto_ && Math.hypot(moto_.x - x, moto_.y - y) < 24) { const m = Game.rivMoto(true); pops.push({ s: '+' + money(m), x: moto_.x, y: moto_.y - 14, t: 0, c: '#ffe070' }); Scene.burst(14, () => ({ x: moto_.x, y: moto_.y, vx: rnd(-90, 90), vy: rnd(-110, 10), g: 300, l: rnd(.3, .7), c: pick(['#3a7ccb', '#ffe070', '#ffffff']), s: 2 })); moto_ = null; Sound.sfx('smash'); return true; }
+    if (Game.bossReady(k)) { const p = bpos(); if (Math.abs(p.x - x) < 36 && Math.abs(p.y - y) < 42) { Duel.open(k); return true; } }
+    for (let i = 0; i < RIVAL_SHOPS; i++) { const p = rpos(i); if (Math.abs(p.x - x) < 18 && Math.abs(p.y - y) < 20 && Game.rivAt(k, i) < 1 && !S().riv.b[k]) { aim = [k, i]; return false; } } return false;
+  }
+  let aim = null; Game.on('shop', e => { const p = rpos(e.i); pops.push({ s: L('¡ES TUYO!'), x: p.x, y: p.y - 18, t: 0, c: '#ffe070' }); if (UI.view === 2) Scene.burst(18, () => ({ k: 'star', x: p.x, y: p.y, vx: rnd(-80, 80), vy: rnd(-80, 80), l: rnd(.3, .8), c: '#ffe070' })); });
+  const snap = k => mk(W, H, g => { const l = lev(k); l.draw(g, t); });
   function draw(c, dt) {
     t += dt * (Game.T.spicy ? 1.8 : 1); const top_ = top(); maxSeen = top_; target = clamp(target, -1, cine ? cine.to : top_); const d = target - z; z = Math.abs(d) < .004 ? target : z + clamp(d * 3.2, -speed, speed) * dt;
     const k = Math.ceil(z - 1e-6), f = z - (k - 1); // entre k-1 (f=0) y k (f=1)
@@ -136,7 +158,8 @@ const World = (() => {
       const F = lev(k).focus(t), e = f, s = Math.pow(Z, 1 - f), C = [lerp(cx(), F[0], e), lerp(cy(), F[1], e)]; c.save(); c.setTransform(s, 0, 0, s, C[0] - F[0] * s, C[1] - F[1] * s); layer(c, k, dt); c.restore();
       const s2 = Math.pow(Z, -f), al = clamp((.92 - f) / .5, 0, 1); if (al > 0) { c.save(); c.globalAlpha = al; const w = W * s2, h = H * s2; c.beginPath(); if (f > .15) { const r = Math.min(w, h) * .5 * (1.7 - f); c.ellipse(C[0], C[1], r * Math.max(1, W / H * .8), r, 0, 0, 7); c.clip(); } if (al < 1 || k - 1 < 0) { const tmp = spr('tmp' + W + 'x' + H, W, H), x = tmp.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; layer(x, k - 1, dt); c.drawImage(tmp, C[0] - cx() * s2, C[1] - cy() * s2, w, h); } else { c.setTransform(s2, 0, 0, s2, C[0] - cx() * s2, C[1] - cy() * s2); layer(c, k - 1, dt); } c.restore(); }
     }
-    for (let i = sends.length; i--;) { const q = sends[i]; q.t += dt * 1.5; if (q.t >= 1) { sends.splice(i, 1); Scene.burst(8, a => ({ k: 'star', x: q.x, y: q.y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 50, l: .4, c: '#ffe070' })); continue; } const F = z > -.5 && k >= 0 && f > .999 ? lev(k).focus(t) : [cx(), cy()], x = lerp(F[0], q.x, q.t), y = lerp(F[1], q.y, q.t) - Math.sin(q.t * 3.14) * 26; g.img(pz(5, S().recipe), x - 6, y - 6); }
+    rival(c, g, dt);
+    for (let i = sends.length; i--;) { const q = sends[i]; q.t += dt * 1.5; if (q.t >= 1) { sends.splice(i, 1); if (q.a) Game.rivClick(...q.a); Scene.burst(8, a => ({ k: 'star', x: q.x, y: q.y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 50, l: .4, c: '#ffe070' })); continue; } const F = z > -.5 && k >= 0 && f > .999 ? lev(k).focus(t) : [cx(), cy()], x = lerp(F[0], q.x, q.t), y = lerp(F[1], q.y, q.t) - Math.sin(q.t * 3.14) * 26; g.img(pz(5, S().recipe), x - 6, y - 6); }
     Scene.golden(g, dt); if (k >= 0) label(c, g, Math.round(z)); if (cine) stepCine(c, dt);
   }
   // Cartel, equivalencia y gráfico de producción
@@ -146,14 +169,14 @@ const World = (() => {
     if (Game.D.pps <= 0) return; const lw = a.length * 8 + 21; g.r(4, y, lw, 13, INK).img(pz(3), 6, y + 2); Font.text(c, a, 18, y + 3, '#fff0cc'); chart(c, g, 4, y - 49, 96, 46);
   }
   function chart(c, g, x, y, w, h) { // escala lineal a propósito: así se ve la explosión
-    const p = S().hist.p; g.c.globalAlpha = .88; g.r(x, y, w, h, INK); g.c.globalAlpha = 1; Font.text(c, 'PIZZAS/S', x + 4, y + 4, '#cfa6c4'); if (p.length < 3) return; const m = Math.max(...p, Game.D.pps, 1e-9), pw = w - 8, ph = h - 26, b = y + h - 5; for (let i = 0; i < pw; i++) { const v = p[Math.min(p.length - 1, Math.floor(i / pw * p.length))] / m, q = Math.round(v * ph); g.r(x + 4 + i, b - q, 1, q + 1, '#9c1c30').r(x + 4 + i, b - q, 1, Math.min(2, q + 1), '#ffc43a'); }
-    const n = Math.min(p.length - 1, Math.max(4, Math.ceil(90 / S().hist.iv))), o = p[p.length - 1 - n], r = Math.log2(p[p.length - 1] / o), tt = n * S().hist.iv / r; Font.text(c, o > 0 && r > .05 ? 'x2 en ' + (tt < 100 ? Math.round(tt) + 's' : Math.round(tt / 60) + 'm') : 'estable', x + 4, y + 14, '#8cff4a');
+    const p = S().hist.p; g.c.globalAlpha = .88; g.r(x, y, w, h, INK); g.c.globalAlpha = 1; Font.text(c, L('PIZZAS/S'), x + 4, y + 4, '#cfa6c4'); if (p.length < 3) return; const m = Math.max(...p, Game.D.pps, 1e-9), pw = w - 8, ph = h - 26, b = y + h - 5; for (let i = 0; i < pw; i++) { const v = p[Math.min(p.length - 1, Math.floor(i / pw * p.length))] / m, q = Math.round(v * ph); g.r(x + 4 + i, b - q, 1, q + 1, '#9c1c30').r(x + 4 + i, b - q, 1, Math.min(2, q + 1), '#ffc43a'); }
+    const n = Math.min(p.length - 1, Math.max(4, Math.ceil(90 / S().hist.iv))), o = p[p.length - 1 - n], r = Math.log2(p[p.length - 1] / o), tt = n * S().hist.iv / r; Font.text(c, o > 0 && r > .05 ? L('x2 en ') + (tt < 100 ? Math.round(tt) + 's' : Math.round(tt / 60) + 'm') : L('estable'), x + 4, y + 14, '#8cff4a');
   }
   // Cinemática al desbloquear un nivel
   function play(to, done, from = to - 1) { z = target = from; cine = { to, done, t: 0, wait: 2.1 }; target = to; speed = to - from > 1.5 ? .95 : .62; Sound.sfx('dezoom'); }
-  function stepCine(c, dt) { cine.t += dt; const n = ZOOMS[cine.to].name.toUpperCase(), up = Math.min(1, cine.t * 2), yy = H * .2; const pg = new Pen(c); c.globalAlpha = .55 * up; pg.r(0, yy - 6, W, z > cine.to - .35 ? 48 : 20, INK); c.globalAlpha = 1; Font.text(c, '¡DEZOOM!', W / 2, yy - 20 * (1 - up), '#ffe070', { align: .5, out: INK }); if (z > cine.to - .35) Font.text(c, 'Tu pizza llegó a', W / 2, yy + 16, '#ffffff', { align: .5, out: INK }), Font.text(c, n, W / 2, yy + 29, '#ff8a5a', { align: .5, out: INK }); if (z >= cine.to - .01 && (cine.wait -= dt) < 0) skip(); }
+  function stepCine(c, dt) { cine.t += dt; const n = ZOOMS[cine.to].name.toUpperCase(), up = Math.min(1, cine.t * 2), yy = H * .2; const pg = new Pen(c); c.globalAlpha = .55 * up; pg.r(0, yy - 6, W, z > cine.to - .35 ? 48 : 20, INK); c.globalAlpha = 1; Font.text(c, L('¡DEZOOM!'), W / 2, yy - 20 * (1 - up), '#ffe070', { align: .5, out: INK }); if (z > cine.to - .35) Font.text(c, L('Tu pizza llegó a'), W / 2, yy + 16, '#ffffff', { align: .5, out: INK }), Font.text(c, n, W / 2, yy + 29, '#ff8a5a', { align: .5, out: INK }); if (z >= cine.to - .01 && (cine.wait -= dt) < 0) skip(); }
   function skip() { if (!cine) return; const d = cine.done; cine = null; speed = 1.6; if (d) d(); }
-  function click(x, y) { if (cine) { skip(); return; } if (Scene.goldenAt(x, y)) { Game.clickGolden(); return; } if (sends.length < 24) sends.push({ x, y, t: 0 }); S().tot.sent++; Sound.sfx('knead', { vol: .4 }); Game.click(); }
-  return { top, prog, draw, click, play, skip, lev, get busy() { return !!cine; }, get z() { return z; }, get home() { return !cine && target < 0 && z < -.97; }, get level() { return Math.round(target); },
-    resize(w, h) { W = w; H = h; L = []; kitchen = null; for (const k in memo) if (/^(tmp|u\d)/.test(k)) delete memo[k]; }, wheel(d) { if (cine) return; target = clamp(target + d, -1, top()); speed = 2.2; }, go(k) { cine = null; target = clamp(k, -1, top()); speed = 2.4; }, enter(from) { cine = null; speed = 2; z = from !== undefined ? from : Math.max(-1, top() - 1.3); target = top(); }, reset() { L.forEach((l, i) => { }); sends = []; cine = null; z = target = Math.min(z, top()); } };
+  function click(x, y) { if (cine) { skip(); return; } if (Scene.goldenAt(x, y)) { Game.clickGolden(); return; } aim = null; if (rivalHit(x, y)) return; if (aim) { const p = rpos(aim[1]); x = p.x; y = p.y; } if (sends.length < 24) sends.push({ x, y, t: 0, a: aim }); else if (aim) Game.rivClick(...aim); S().tot.sent++; Sound.sfx('knead', { vol: .4 }); Game.click(); }
+  return { top, prog, snap, draw, click, play, skip, lev, get busy() { return !!cine; }, get z() { return z; }, get home() { return !cine && target < 0 && z < -.97; }, get level() { return Math.round(target); },
+    resize(w, h) { W = w; H = h; LV = []; kitchen = null; for (const k in memo) if (/^(tmp|u\d)/.test(k)) delete memo[k]; }, wheel(d) { if (cine) return; target = clamp(target + d, -1, top()); speed = 2.2; }, go(k) { cine = null; target = clamp(k, -1, top()); speed = 2.4; }, enter(from) { cine = null; speed = 2; z = from !== undefined ? from : Math.max(-1, top() - 1.3); target = top(); }, reset() { LV.forEach((l, i) => { }); sends = []; pops = []; moto_ = null; motoT = 9; cine = null; z = target = Math.min(z, top()); } };
 })();
