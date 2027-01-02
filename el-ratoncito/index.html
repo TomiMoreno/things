@@ -1674,7 +1674,28 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var sfxG;
   var musG;
   var noise;
-  var vol = { sfx: true, mus: true };
+  var VOL = 7;
+  var vol = { sfx: VOL, mus: VOL };
+  var last = { sfx: VOL, mus: VOL };
+  var saved = () => {
+  };
+  var onVol = (f2) => {
+    saved = f2;
+  };
+  function setVol(k, n) {
+    n = Math.max(0, Math.min(10, n));
+    if (n === vol[k]) return;
+    if (!n) last[k] = vol[k];
+    vol[k] = n;
+    applyVol();
+    saved();
+  }
+  var toggleVol = (k) => setVol(k, vol[k] ? 0 : last[k]);
+  function mute() {
+    const on = !(vol.mus || vol.sfx);
+    for (const k of ["mus", "sfx"]) if (on || vol[k]) setVol(k, on ? last[k] : 0);
+  }
+  var curve = (n) => (n / VOL) ** 2;
   var orq = null;
   var wanted = "";
   function startAudio() {
@@ -1711,8 +1732,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var MUS = 0.8;
   function applyVol() {
     if (ac) {
-      sfxG.gain.value = vol.sfx ? 0.5 : 0;
-      musG.gain.value = vol.mus ? MUS : 0;
+      sfxG.gain.value = 0.5 * curve(vol.sfx);
+      musG.gain.value = MUS * curve(vol.mus);
     }
   }
   function tone(type, f0, f1, dur, g2, at2 = 0, out2 = sfxG) {
@@ -7775,18 +7796,62 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     hero.age++;
     hero.tail = [-3 + Math.sin(U.t * 0.05), Math.sin(U.t * 0.07) * 1.2, -7 + Math.sin(U.t * 0.05 - 1) * 2, 1 + Math.sin(U.t * 0.07 - 1) * 2];
   }
+  var isVol = (s) => s === "Música" || s === "Efectos";
+  function volume(s, x, y, on, gap) {
+    const k = s === "Música" ? "mus" : "sfx", B11 = x + 56, top = y + 4 - gap / 2, to = (n) => {
+      setVol(k, n);
+      snd("move");
+    };
+    let touched = false;
+    for (let n = 1; n <= 10; n++) if (tapped(B11 + (n - 1) * 6, top, 6, gap)) {
+      to(n);
+      touched = true;
+    }
+    if (tapped(B11 - 18, top, 18, gap)) {
+      to(vol[k] - 1);
+      touched = true;
+    }
+    if (tapped(B11 + 60, top, 22, gap)) {
+      to(vol[k] + 1);
+      touched = true;
+    }
+    if (on) {
+      if (hit("l")) to(vol[k] - 1);
+      if (hit("r")) to(vol[k] + 1);
+      if (hit("ok")) {
+        toggleVol(k);
+        snd("ok");
+      }
+    }
+    const v = vol[k], col = on ? GOLD2 : INK;
+    text(g, s, x, y, { col, out: OUT2 });
+    text(g, "-", B11 - 10, y, { col: v ? col : DIM2, out: OUT2 });
+    text(g, "+", B11 + 64, y, { col: v < 10 ? col : DIM2, out: OUT2 });
+    for (let n = 1; n <= 10; n++) {
+      const h = 2 + Math.ceil(n * 0.6), X = B11 + (n - 1) * 6, Y = y + 8 - h;
+      g.fillStyle = "#150d1e";
+      g.fillRect(X - 1, Y - 1, 6, h + 2);
+      g.fillStyle = n <= v ? on ? "#ffd070" : "#d8b088" : "#4a3c60";
+      g.fillRect(X, Y, 4, h);
+    }
+    return touched;
+  }
+  var VW2 = 126;
   function list(items, x, y, i, gap = 14, al = "c") {
+    items.forEach((s, k) => {
+      if (isVol(s) && volume(s, al === "c" ? x - VW2 / 2 : x, y + k * gap, k === i, gap)) i = k;
+    });
     items.forEach((_, k) => {
       if (tapped(al === "c" ? x - 95 : x - 34, y + k * gap + 4 - gap / 2, 190, gap)) {
         i = k;
-        press("ok");
+        if (!isVol(items[k])) press("ok");
       }
     });
     items.forEach((s, k) => {
-      const on = k === i;
-      text(g, s, x, y + k * gap, { al, col: on ? GOLD2 : INK, out: OUT2 });
+      const on = k === i, V = isVol(s);
+      if (!V) text(g, s, x, y + k * gap, { al, col: on ? GOLD2 : INK, out: OUT2 });
       if (on) {
-        const X = al === "c" ? x - textW(s) / 2 - 24 : x - 24, d = Math.round(Math.sin(U.t * 0.12) * 1.5);
+        const X = al === "c" ? x - (V ? VW2 : textW(s)) / 2 - 24 : x - 24, d = Math.round(Math.sin(U.t * 0.12) * 1.5);
         g.fillStyle = "#e8f0ff";
         g.fillRect(X + d, y + k * gap + 3, 15, 1);
         g.fillStyle = "#8fa3c8";
@@ -16972,10 +17037,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function pauseTick() {
     shadeAll();
     text(g, "Pausa", VW / 2, 36, { k: 2, al: "c", col: 16774360, col2: 16758880 });
-    const it = ["Seguir", "Mapa", "Costurero de viaje", `Música: ${vol.mus ? "sí" : "no"}`, `Efectos: ${vol.sfx ? "sí" : "no"}`, ...toggleFull ? [`Pantalla completa: ${isFull() ? "sí" : "no"}`] : [], "Guardar y salir"];
+    const it = ["Seguir", "Mapa", "Costurero de viaje", "Música", "Efectos", ...toggleFull ? [`Pantalla completa: ${isFull() ? "sí" : "no"}`] : [], "Guardar y salir"];
     sel = nav(Math.min(sel, it.length - 1), it.length);
     sel = list(it, VW / 2, 64, sel, 18);
-    text(g, "Al volver, arrancás en la última cama.", VW / 2, 198, { al: "c", col: DIM2 });
+    text(g, isVol(it[sel]) ? say("Izquierda y derecha: volumen", "Izquierda y derecha: volumen", "Tocá la barra, el - o el +") : "Al volver, arrancás en la última cama.", VW / 2, 198, { al: "c", col: DIM2 });
     if (hit("pause") || hit("back")) {
       open("play");
       return;
@@ -16995,11 +17060,6 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       keep();
       leave?.();
     });
-    else {
-      if (s[0] === "M") vol.mus = !vol.mus;
-      else vol.sfx = !vol.sfx;
-      applyVol();
-    }
   }
   var MARK = /* @__PURE__ */ new Map();
   function marks(r2) {
@@ -17729,7 +17789,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   }
 
   // src/main.ts
-  var save = { v: 0, done: [], won: 0, best: {}, deaths: 0, rush: 0, seen: false, sfx: true, mus: true };
+  var save = { v: 0, done: [], won: 0, best: {}, deaths: 0, rush: 0, seen: false, sfx: VOL, mus: VOL };
   try {
     Object.assign(save, JSON.parse(localStorage.getItem("ratoncito") ?? "{}"));
   } catch {
@@ -17753,8 +17813,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     } catch {
     }
   };
-  vol.sfx = save.sfx;
-  vol.mus = save.mus;
+  for (const k of ["sfx", "mus"]) {
+    const v = save[k];
+    vol[k] = save[k] = typeof v === "number" && v >= 0 && v <= 10 ? Math.round(v) : v === false ? 0 : VOL;
+  }
+  onVol(() => {
+    save.mus = vol.mus;
+    save.sfx = vol.sfx;
+    store2();
+  });
   var cv = document.getElementById("game");
   var out = cv.getContext("2d");
   function resize() {
@@ -17877,10 +17944,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const wv = Math.round(Math.sin(t2 * 0.03));
     text(g, "El", 26, 22 + wv, { k: 2, col: 16774360, col2: 16762992, out: OUT2 });
     text(g, "Ratoncito", 22, 42 + wv, { k: 4, col: 16774360, col2: 16758880, out: OUT2 });
-    const it = ["Historia", "Solo jefes", "Práctica", "Controles", `Música: ${vol.mus ? "sí" : "no"}`, `Efectos: ${vol.sfx ? "sí" : "no"}`, ...canFull() ? [`Pantalla completa: ${isFull2() ? "sí" : "no"}`] : []];
+    const it = ["Historia", "Solo jefes", "Práctica", "Controles", "Música", "Efectos", ...canFull() ? [`Pantalla completa: ${isFull2() ? "sí" : "no"}`] : []];
     sel2 = nav(Math.min(sel2, it.length - 1), it.length);
     sel2 = list(it, 52, isTouch() ? 92 : 98, sel2, isTouch() ? 15 : 14, "l");
-    text(g, say("Flechas y Enter para elegir", "A para elegir", tall ? "Girá el celu para verlo más grande" : "Tocá para elegir"), 28, 199, { col: 12103896, out: OUT2 });
+    text(g, sel2 === 4 || sel2 === 5 ? say("Izquierda y derecha: volumen", "Izquierda y derecha: volumen", "Tocá la barra, el - o el +") : say("Flechas y Enter para elegir", "A para elegir", tall ? "Girá el celu para verlo más grande" : "Tocá para elegir"), 28, 199, { col: 12103896, out: OUT2 });
     if (hit("ok")) {
       snd("ok");
       if (sel2 === 0) go(() => {
@@ -17903,16 +17970,6 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         from = "title";
         enter("help");
       });
-      if (sel2 === 4) {
-        vol.mus = save.mus = !vol.mus;
-        applyVol();
-        store2();
-      }
-      if (sel2 === 5) {
-        vol.sfx = save.sfx = !vol.sfx;
-        applyVol();
-        store2();
-      }
       if (sel2 === 6) full();
     }
   }
@@ -17977,9 +18034,6 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         const k = slot2;
         enter("adv");
         begin(k, () => {
-          save.mus = vol.mus;
-          save.sfx = vol.sfx;
-          store2();
           enter("title");
         }, canFull() ? full : null, isFull2);
       });
@@ -18329,7 +18383,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       g.fillStyle = "rgba(10,6,20,.72)";
       g.fillRect(0, 0, VW, VH);
       text(g, "Pausa", VW / 2, 56, { k: 2, al: "c", col: 16774360, col2: 16758880 });
-      const it = ["Seguir", ...def.id === "practica" || rush >= 0 ? [] : ["Reintentar"], `Música: ${vol.mus ? "sí" : "no"}`, `Efectos: ${vol.sfx ? "sí" : "no"}`, "Salir"];
+      const it = ["Seguir", ...def.id === "practica" || rush >= 0 ? [] : ["Reintentar"], "Música", "Efectos", "Salir"];
       psel = nav(psel, it.length);
       psel = list(it, VW / 2, 86, psel, 18);
       if (hit("ok")) {
@@ -18342,12 +18396,6 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           rush = -1;
           enter(def.id === "practica" ? "title" : "map");
         });
-        else {
-          if (s[0] === "M") vol.mus = save.mus = !vol.mus;
-          else vol.sfx = save.sfx = !vol.sfx;
-          applyVol();
-          store2();
-        }
       }
     }
     if (w.phase === "lose" && w.pt > 55) {
@@ -18452,7 +18500,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       });
     }
   }
-  var last = performance.now();
+  var last2 = performance.now();
   var acc = 0;
   var behind = false;
   music("title");
@@ -18463,12 +18511,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     t2++;
     U.t = t2;
     U.tall = tall;
-    if (hit("mute")) {
-      const on = !(vol.mus || vol.sfx);
-      vol.mus = vol.sfx = save.mus = save.sfx = on;
-      applyVol();
-      store2();
-    }
+    if (hit("mute")) mute();
     if (mode !== "fight" && mode !== "adv" && mode !== "slots") hit("pause");
     if (going) {
       flush();
@@ -18505,11 +18548,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function frame2(now) {
     requestAnimationFrame(frame2);
     if (manual) {
-      last = now;
+      last2 = now;
       return;
     }
-    acc += Math.min(100, now - last);
-    last = now;
+    acc += Math.min(100, now - last2);
+    last2 = now;
     let n = 0;
     while (acc >= 1e3 / 60 && n++ < 5) {
       acc -= 1e3 / 60;
