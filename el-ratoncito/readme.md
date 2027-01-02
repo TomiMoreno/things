@@ -17,6 +17,7 @@ Juego 2D en pixel art: un ratón con una aguja en una casa donde la noche no ter
 - `node scripts/bichos.mjs`: un duelo contra cada bicho
 - `node scripts/danio.mjs`: láminas con el daño visible de cada jefe (`wear`) y los retratos
 - `node scripts/escenas.mjs [mini | cierre | adios | flujo]`: láminas y pruebas de las escenas cortas
+- `node scripts/saltos.mjs`: mide que ningún jefe se teletransporte
 - `node scripts/touch.mjs`: los dos modos con toques de varios dedos, en un celular simulado
 - `node scripts/e2e.mjs`: recorre el juego con teclado real (usa Chrome y el último build)
 
