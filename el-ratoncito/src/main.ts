@@ -2,6 +2,7 @@ import * as adv from './adv/adv';
 import { NOCHE } from './adv/noche';
 import { PANEL } from './adv/panels';
 import { portrait } from './adv/retratos';
+import { cierre } from './cierre';
 import { drawWorld, scene, vignette } from './arenas';
 import { VOL, boost, music, mute, onVol, snd, startAudio, vol } from './audio';
 import { BOSSES, PRACTICE, type BossDef } from './bosses';
@@ -157,7 +158,7 @@ function play() {
     if (before === 'fight' && w.phase === 'lose') { music('lose', 0.5); save.deaths++; store(); }
     if (w.phase === 'win' && w.pt === 125) { if (vol.mus) music('win'); else snd('win'); } }
   if (behind) return; // este paso solo recupera tiempo: se simula y no se dibuja
-  drawWorld(g, w, sc, def.id); hud();
+  drawWorld(g, w, sc, def.id); if (!cierre(g, w, def.id)) hud();
   if (w.phase === 'intro' && def.id !== 'practica') { const q = w.pt, a = clamp(Math.min((q - 40) / 20, (w.boss.introT - q) / 20), 0, 1), s = Math.round((1 - a) * 14); if (a > 0) { g.globalAlpha = a * 0.6; g.fillStyle = '#0d0818'; g.fillRect(0, 40, VW, 48); g.globalAlpha = 1; text(g, def.name, 24 - s, 47, { k: 4, col: 0xfff4d8, col2: 0xffb860, out: OUT, alpha: a }); text(g, def.title, 360 + s, 75, { al: 'r', col: INK, out: OUT, alpha: a }); } }
   if (paused) { g.fillStyle = 'rgba(10,6,20,.72)'; g.fillRect(0, 0, VW, VH); text(g, 'Pausa', VW / 2, 56, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', ...(def.id === 'practica' || rush >= 0 ? [] : ['Reintentar']), 'Música', 'Efectos', 'Salir']; psel = nav(psel, it.length); psel = list(it, VW / 2, 86, psel, 18);
     if (hit('ok')) { const s = it[psel]; snd('ok'); flush(); if (s === 'Seguir') paused = false; else if (s === 'Reintentar') go(() => fight(def)); else if (s === 'Salir') go(() => { rush = -1; enter(def.id === 'practica' ? 'title' : 'map'); }); } }

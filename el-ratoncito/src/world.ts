@@ -24,7 +24,7 @@ export interface Arena { W: number; plats: Plat[] }
 export class World {
   p = new Player(); projs: Proj[] = []; beams: Beam[] = []; parts: Part[] = [];
   t = 0; hitstop = 0; shake = 0; cam = 0; phase: 'intro' | 'fight' | 'win' | 'lose' = 'intro'; pt = 0;
-  time = 0; taken = 0; wind = 0; slow = 0; dark = 0; darkTo = 0; frozen = 0; parries = 0;
+  time = 0; taken = 0; wind = 0; slow = 0; dark = 0; darkTo = 0; frozen = 0; parries = 0; fin = 0; // fin: pasos reales desde que cayó el jefe
   W: number; plats: Plat[]; grid: Grid | null = null; camY = 0;
   /** Argolla a la que se puede enganchar el hilo desde acá (solo en los cuartos del modo Historia). */
   hookAt(_p: Player): { x: number; y: number } | null { return null; }
@@ -69,7 +69,7 @@ export class World {
   camGoal() { return clamp(this.p.x * 0.72 + this.boss.x * 0.28 - VW / 2, 0, this.W - VW); }
 
   update(inp: Inp) {
-    this.t++; this.shake *= 0.86;
+    this.t++; this.shake *= 0.86; if (this.phase === 'win' && ++this.fin === 12) this.snd('gong');
     if (!this.quiet) this.updParts();
     if (this.hitstop > 0) { this.hitstop--; this.p.buffer(inp); return; }
     if (this.slow > 0 && this.slow-- % 3) return;
@@ -135,7 +135,7 @@ export class World {
     if (p.hp <= 0) { this.phase = 'lose'; this.pt = 0; this.snd('die'); this.fx(40, p.x, p.y - 8, [0xffffff, 0xd8d0e8, 0xd23b4a], 3.2, 0.03, 50); }
   }
   bossDie() {
-    this.phase = 'win'; this.pt = 0; this.projs = []; this.beams = []; this.darkTo = 0; this.frozen = 0; this.slow = 50; this.hitstop = 14; this.quake(9); this.snd('roar'); this.snd('boom');
+    this.phase = 'win'; this.pt = 0; this.fin = 0; this.snd('slash'); this.projs = []; this.beams = []; this.darkTo = 0; this.frozen = 0; this.slow = 50; this.hitstop = 14; this.quake(9); this.snd('roar'); this.snd('boom');
   }
 
   protected updProjs() {

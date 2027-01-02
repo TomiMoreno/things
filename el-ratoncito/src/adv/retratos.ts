@@ -37,8 +37,8 @@ const LOOKS: Record<string, Look> = {
   tito: { s: SKIN.tito, bg: [0x1c2430, 0x28403c], top: b => { // sombrero y centímetro
     b.ell(21, 15, 17, 3, [0x6a4020, 0xa87038, 0xe0a860], 0.06); b.poly([[11, 14], [13, 2], [29, 3], [31, 15]], [0x6a4020, 0xa87038, 0xd89c58]); b.poly([[11, 14], [11.5, 10], [30.5, 11], [31, 15]], [0xa82c3c, 0xe2434c]);
     b.curve([[9, 40], [13, 46], [13, 52]], 1.8, 1.8, 0xffe08a); for (let i = 0; i < 4; i++) b.px(13, 43 + i * 2, 0x8a5a18); } },
-  filo: { s: SKIN.filo, bg: [0x2a1c20, 0x4c3028], tough: true, top: b => { // antiparras de herrero y una cicatriz
-    b.curve([[9, 21], [18, 15], [33, 15]], 1.2, 1.2, 0x4a3420); for (const x of [22, 31]) { b.ell(x, 14, 5, 4.4, GOLD); b.ell(x, 14, 3.4, 2.9, [0x2c5878, 0x58a8c8, 0xc8f4ff]); b.px(x - 1, 12, 0xffffff); } b.line(18, 27, 21, 32, 0xd8a8a8); b.ell(33, 24, 1.6, 1, 0x2a2430); } },
+  filo: { s: SKIN.filo, bg: [0x2a1c20, 0x4c3028], tough: true, top: b => { // es ciego: anteojos negros de herrero y una cicatriz
+    b.curve([[9, 20], [16, 22], [22, 24]], 1.2, 1.2, 0x4a3420); for (const [x, r] of [[34, 4], [26, 6.4]]) { b.ell(x, 24.5, r, r, GOLD); b.ell(x, 24.5, r - 1.3, r - 1.3, [0x0c0a14, 0x1c1a2c]); } b.line(23, 23, 25, 21, 0x6a7698); b.px(23, 24, 0x6a7698); b.line(18, 27, 21, 32, 0xd8a8a8); b.ell(33, 24, 1.6, 1, 0x2a2430); } },
   pelusa: { s: SKIN.pelusa, bg: [0x30203c, 0x54344c], top: b => { // pañuelo con moño
     b.poly([[8, 20], [13, 12], [24, 11], [33, 16], [31, 19], [20, 16], [11, 23]], [0xc05c88, 0xe888b0, 0xffc8dc]); for (const [x, y] of [[15, 16], [21, 14], [27, 15]]) b.px(x, y, 0xffffff); for (const d of [-1, 1]) b.ell(22 + d * 4, 9, 4, 2.8, [0xc05c88, 0xffb8d0], d * 0.4); b.ell(22, 9.4, 1.6, 1.6, 0xffe8f0); b.line(28, 20, 30, 19, 0x1c1226); } },
   nuez: { s: SKIN.nuez, bg: [0x2c2030, 0x4c3830], kid: true, top: b => { // gorra de bellota
