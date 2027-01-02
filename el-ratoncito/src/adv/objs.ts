@@ -4,7 +4,7 @@ import { GLASS, Player, drawMouse, type Skin } from '../player';
 import { Buf, clamp, hex, type Ctx } from '../px';
 import { over } from '../world';
 import { FOE } from './foes';
-import { Field, Obj } from './field';
+import { Field, Obj, type Foe } from './field';
 import { PATCH } from './state';
 import { BUST, NPCS } from './npcs';
 
@@ -118,13 +118,15 @@ class Bell extends Lever {
 }
 /** Emboscada: se cierran las rejas hasta vencer a todos. a[0] = oleadas «bicho,bicho/bicho». */
 class Ambush extends Obj {
-  hw = 30; hh = 40; wave = -1; wait = 0; list: string[][] = [];
+  hw = 30; hh = 40; wave = -1; wait = 0; list: string[][] = []; mine: Foe[] = []; // solo cuentan los suyos: afuera de las rejas puede quedar cualquiera
   init(f: Field) { once(this, f); this.list = this.a[0].split('/').map(s => s.split(',')); }
   label() { return ''; }
   update(f: Field) {
     if (this.wave < 0) { if (this.near && f.p.ground) { this.wave = 0; this.wait = 40; f.lock(true); f.host.note('¡Emboscada!'); } return; }
-    if (this.wait > 0) { if (--this.wait === 0) { const L = this.list[this.wave]; L.forEach((k, i) => { const x = this.x + (i - (L.length - 1) / 2) * 70, e = FOE[k]; if (!e) return; const c = clamp(x, 40, f.W - 40), q = new e(c, this.y); f.foes.push(q); f.ring(c, this.y - 12, 0xe86a50, 26); f.fx(14, c, this.y - 10, [0x2a1838, 0x6b4a80, 0xffffff], 2.4); f.snd('screech'); }); } return; }
-    if (!f.foes.length) { this.wave++; if (this.wave >= this.list.length) { this.gone = true; f.setFlag(this.id); f.lock(false); f.drop(this.x, this.y - 30, 25); f.snd('item'); } else this.wait = 40; }
+    if (this.wait > 0) { if (--this.wait === 0) { const L = this.list[this.wave]; L.forEach((k, i) => { const x = this.x + (i - (L.length - 1) / 2) * 70, e = FOE[k]; if (!e) return; const c = clamp(x, 40, f.W - 40), q = new e(c, this.y); f.foes.push(q); this.mine.push(q); f.ring(c, this.y - 12, 0xe86a50, 26); f.fx(14, c, this.y - 10, [0x2a1838, 0x6b4a80, 0xffffff], 2.4); f.snd('screech'); }); } return; }
+    const X = f.shut.map(q => q[0] * T), a = Math.min(...X) + T, b = Math.max(...X); this.mine = this.mine.filter(e => !e.dead && f.foes.includes(e));
+    for (const e of this.mine) if (e.x < a || e.x > b || e.y > f.H || e.y < 0) { e.x = this.x; e.y = this.y; e.vx = e.vy = 0; } // ninguno puede quedar donde no se lo alcance
+    if (!this.mine.length) { this.wave++; if (this.wave >= this.list.length) { this.gone = true; f.setFlag(this.id); f.lock(false); f.drop(this.x, this.y - 30, 25); f.snd('item'); } else this.wait = 40; }
   }
 }
 /** Plataforma que va y viene: plat:dx:dy:pasos:ancho (en baldosas). */

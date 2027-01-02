@@ -12951,6 +12951,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     wave = -1;
     wait = 0;
     list = [];
+    mine = [];
+    // solo cuentan los suyos: afuera de las rejas puede quedar cualquiera
     init(f2) {
       once(this, f2);
       this.list = this.a[0].split("/").map((s) => s.split(","));
@@ -12976,6 +12978,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
             if (!e) return;
             const c = clamp(x, 40, f2.W - 40), q = new e(c, this.y);
             f2.foes.push(q);
+            this.mine.push(q);
             f2.ring(c, this.y - 12, 15231568, 26);
             f2.fx(14, c, this.y - 10, [2758712, 7031424, 16777215], 2.4);
             f2.snd("screech");
@@ -12983,7 +12986,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         }
         return;
       }
-      if (!f2.foes.length) {
+      const X = f2.shut.map((q) => q[0] * T), a = Math.min(...X) + T, b = Math.max(...X);
+      this.mine = this.mine.filter((e) => !e.dead && f2.foes.includes(e));
+      for (const e of this.mine) if (e.x < a || e.x > b || e.y > f2.H || e.y < 0) {
+        e.x = this.x;
+        e.y = this.y;
+        e.vx = e.vy = 0;
+      }
+      if (!this.mine.length) {
         this.wave++;
         if (this.wave >= this.list.length) {
           this.gone = true;

@@ -37,6 +37,14 @@ await at('tren'); assert.equal(await ui(), 'train'); await shot('tren'); const t
 // --- muerte y bolsa
 await ev(() => { const f = ratoncito.adv.field(); f.p.hp = 1; f.p.inv = 0; f.p.x = 400; f.hurt(1, 380); }); await step(140); await shot('muerte'); await step(60); assert.equal((await P()).room, 'pueblo', 'despierta en la última cama'); s = await S(); assert.equal(s.btn, 0); assert.equal(s.bag.n, 340); await key('Enter', 10);
 await go('jardin1', { edge: 'r' }); await ev(() => { const f = ratoncito.adv.field(), b = ratoncito.adv.save().bag; f.foes = []; f.p.x = b.x; f.p.y = b.y; }); await step(40); s = await S(); assert.equal(s.btn, 340, 'recupera la bolsa'); assert.equal(s.bag, null);
+// --- emboscada: se abre al vencer a los suyos, aunque afuera queden bichos vivos, y también si uno de los suyos se escapa
+for (const caso of ['afuera', 'escapa']) {
+  await ev(() => { for (const k in ratoncito.adv.save().fl) if (k.includes('hormiguero')) delete ratoncito.adv.save().fl[k]; }); await go('hormiguero', { edge: 'r' });
+  await ev(() => { const f = ratoncito.adv.field(), o = f.objs.find(q => q.list); f.p.x = o.x; f.p.y = o.y; f.p.vy = 0; f.p.inv = 1e6; f.afuera = [...f.foes]; }); await step(20);
+  const reja = () => ev(() => { const f = ratoncito.adv.field(); return f.shut.every(([x, y]) => f.grid.at(x, y) === 'G'); }); assert.ok(await reja(), 'se cierran las rejas'); assert.ok(await ev(() => ratoncito.adv.field().afuera.length) > 0, 'hay bichos afuera');
+  for (let i = 0; i < 12 && await reja(); i++) { await step(60); await ev(c => { const f = ratoncito.adv.field(); f.p.hp = f.p.maxHp; for (const e of f.foes) if (!f.afuera.includes(e)) { if (c === 'escapa' && !f.fugado) { f.fugado = e; e.x = 20 * 16; e.y = 60; } else if (e !== f.fugado || (e.x > 43 * 16 && e.x < 57 * 16)) e.die(f); } }, caso); }
+  assert.ok(!await reja(), `emboscada (${caso}): se abren las rejas`); assert.ok(await ev(() => ratoncito.adv.field().afuera.some(e => !e.dead)), 'los de afuera siguen vivos'); await pass();
+}
 } else await ev(() => { ratoncito.begin(0); });
 // --- jefes en orden
 if (parte === 'base') { assert.deepEqual([...new Set(errs)], []); console.log('base: todo bien'); await br.close(); process.exit(0); }
