@@ -31,6 +31,28 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
 #touch .knob.on{background:#ffd070cc}
 #touch.menu :is(.atk,.dash,.sp,.heal){opacity:.35}
 #touch.menu .pause{display:none}
+#archivo{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:18px 20px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text;background:#171024;color:#f4ead8;border:2px solid #7a6694;font:16px/1.4 ui-monospace,Consolas,monospace}
+#archivo::backdrop{background:#0a0614cc}
+#archivo h2,#archivo h3{margin:0 0 10px;color:#ffd070;font-size:20px}
+#archivo h3{margin-top:18px;color:#f4ead8;font-size:16px}
+#archivo p{margin:10px 0}
+#archivo .chico{color:#b0a4c8;font-size:14px}
+#archivo .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #3a2c50}
+#archivo .fila div{flex:1 1 200px}
+#archivo .fila span{display:block;color:#b0a4c8;font-size:14px}
+#archivo button{min-height:44px;padding:8px 14px;background:#2a1f3c;color:#f4ead8;border:2px solid #7a6694;border-radius:0;font:inherit;cursor:pointer;touch-action:manipulation}
+#archivo button:hover{background:#3a2c50}
+#archivo button:focus-visible,#archivo textarea:focus-visible{outline:3px solid #ffd070;outline-offset:2px}
+#archivo button:disabled{opacity:.45;cursor:default}
+#archivo .oro{background:#ffd070;border-color:#ffd070;color:#171024}
+#archivo .oro:hover{background:#ffe09a}
+#archivo .rojo{border-color:#ff7a80;color:#ffb0b0}
+#archivo .ancho{display:block;width:100%;margin:8px 0;text-align:left}
+#archivo .pegar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:stretch}
+#archivo textarea{box-sizing:border-box;flex:1 1 220px;min-width:0;height:48px;padding:8px;resize:none;background:#0d0818;color:#f4ead8;border:2px solid #5a4870;border-radius:0;font:inherit}
+#archivo .aviso{min-height:1.4em;color:#a8f0c0}
+#archivo .aviso.mal{color:#ffb0b0}
+#archivo .sale{display:block;width:100%}
 </style>
 </head>
 <body>
@@ -227,7 +249,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     /** Curita en cruz. */
     tape(x, y, k = 1) {
-      for (const d of [-1, 1]) this.cap(x - 3 * k, y - 2 * k * d, x + 3 * k, y + 2 * k * d, 1.3 * k, 1.3 * k, [13144176, 1578e4, 16770244]);
+      for (const d2 of [-1, 1]) this.cap(x - 3 * k, y - 2 * k * d2, x + 3 * k, y + 2 * k * d2, 1.3 * k, 1.3 * k, [13144176, 1578e4, 16770244]);
       this.px(x, y, 11036744);
     }
     /** Rectángulo sin transformar (para escenarios). */
@@ -253,21 +275,21 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         }
     }
     outline(col) {
-      const { w: w2, h, d } = this, o = abgr(col), n = d.length, edge = [];
+      const { w: w2, h, d: d2 } = this, o = abgr(col), n = d2.length, edge = [];
       for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w2; x++, i++) {
-        if (d[i]) {
-          if (x > 0 && !d[i - 1]) edge.push(i - 1);
-          if (x < w2 - 1 && !d[i + 1]) edge.push(i + 1);
-          if (i >= w2 && !d[i - w2]) edge.push(i - w2);
-          if (i + w2 < n && !d[i + w2]) edge.push(i + w2);
+        if (d2[i]) {
+          if (x > 0 && !d2[i - 1]) edge.push(i - 1);
+          if (x < w2 - 1 && !d2[i + 1]) edge.push(i + 1);
+          if (i >= w2 && !d2[i - w2]) edge.push(i - w2);
+          if (i + w2 < n && !d2[i + w2]) edge.push(i + w2);
         }
       }
-      for (const i of edge) d[i] = o;
+      for (const i of edge) d2[i] = o;
       return this;
     }
     tint(col) {
-      const c = abgr(col), d = this.d;
-      for (let i = 0; i < d.length; i++) if (d[i]) d[i] = c;
+      const c = abgr(col), d2 = this.d;
+      for (let i = 0; i < d2.length; i++) if (d2[i]) d2[i] = c;
       return this;
     }
     bake() {
@@ -327,11 +349,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function scale2(on, w2, h) {
     const at2 = (x, y) => x >= 0 && y >= 0 && x < w2 && y < h && on[y * w2 + x], o = Array(w2 * h * 4).fill(false);
     for (let y = 0; y < h; y++) for (let x = 0; x < w2; x++) {
-      const e = at2(x, y), b = at2(x, y - 1), d = at2(x - 1, y), f2 = at2(x + 1, y), v = at2(x, y + 1), i = y * 2 * w2 * 2 + x * 2, W3 = w2 * 2;
-      const m = b !== v && d !== f2;
-      o[i] = m && d === b ? d : e;
+      const e = at2(x, y), b = at2(x, y - 1), d2 = at2(x - 1, y), f2 = at2(x + 1, y), v = at2(x, y + 1), i = y * 2 * w2 * 2 + x * 2, W3 = w2 * 2;
+      const m = b !== v && d2 !== f2;
+      o[i] = m && d2 === b ? d2 : e;
       o[i + 1] = m && b === f2 ? f2 : e;
-      o[i + W3] = m && d === v ? d : e;
+      o[i + W3] = m && d2 === v ? d2 : e;
       o[i + W3 + 1] = m && v === f2 ? f2 : e;
     }
     return o;
@@ -353,8 +375,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         h *= 2;
       }
       const b = new Buf(w2, h);
-      const top = (TOP + 1) * k, bot = top + 7 * k;
-      for (let j = 0; j < h; j++) for (let i = 0; i < w2; i++) if (on[j * w2 + i]) b.raw(i, j, o.col2 !== void 0 && (j - top) / (bot - top) + bay(i, j) * 0.3 > 0.5 ? o.col2 : col);
+      const top2 = (TOP + 1) * k, bot = top2 + 7 * k;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w2; i++) if (on[j * w2 + i]) b.raw(i, j, o.col2 !== void 0 && (j - top2) / (bot - top2) + bay(i, j) * 0.3 > 0.5 ? o.col2 : col);
       if (o.out !== void 0) b.outline(o.out);
       c = b.bake().cv;
       if (cache.size > 400) cache.clear();
@@ -1429,21 +1451,21 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var raw = null;
   function bytes() {
     if (raw) return raw;
-    const el2 = document.getElementById("orquesta"), s = atob(el2?.textContent?.trim() ?? "");
+    const el3 = document.getElementById("orquesta"), s = atob(el3?.textContent?.trim() ?? "");
     raw = new Uint8Array(s.length);
     for (let i = 0; i < s.length; i++) raw[i] = s.charCodeAt(i);
-    if (el2) el2.textContent = "";
+    if (el3) el3.textContent = "";
     return raw;
   }
   function seam(b, off) {
-    const d = b.getChannelData(0), r2 = b.sampleRate;
-    let end2 = d.length - 1;
-    while (end2 > 0 && Math.abs(d[end2]) < 2e-3) end2--;
+    const d2 = b.getChannelData(0), r2 = b.sampleRate;
+    let end2 = d2.length - 1;
+    while (end2 > 0 && Math.abs(d2[end2]) < 2e-3) end2--;
     const le = end2 - Math.floor(0.07 * r2), ls = off + Math.floor(1 * r2), n = Math.floor(0.42 * r2);
     if (le - ls < n * 2) return [0, 0];
     for (let i = 0; i < n; i++) {
       const k = i / n;
-      d[le - n + i] = d[le - n + i] * Math.cos(k * Math.PI / 2) + d[ls - n + i] * Math.sin(k * Math.PI / 2);
+      d2[le - n + i] = d2[le - n + i] * Math.cos(k * Math.PI / 2) + d2[ls - n + i] * Math.sin(k * Math.PI / 2);
     }
     return [ls / r2, le / r2];
   }
@@ -1451,10 +1473,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     let p2 = loading.get(key2);
     if (p2) return p2;
     p2 = Promise.all(orquesta_default.filter((r2) => r2[0] === key2).map(async ([, m, k, at2, len, pk]) => {
-      const buf = await ac2.decodeAudioData(bytes().slice(at2, at2 + len).buffer), d = buf.getChannelData(0);
+      const buf = await ac2.decodeAudioData(bytes().slice(at2, at2 + len).buffer), d2 = buf.getChannelData(0);
       let off = 0;
       const lim = 0.08 * buf.sampleRate;
-      while (off < lim && Math.abs(d[off]) < 15e-4) off++;
+      while (off < lim && Math.abs(d2[off]) < 15e-4) off++;
       const sus = k === "s", [ls, le] = sus ? seam(buf, off) : [0, 0];
       return { m: m ?? 60, buf, off: off / buf.sampleRate, pk, ls, le, sus };
     })).then((l) => {
@@ -1483,15 +1505,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     let seed2 = 7;
     const rnd = () => (seed2 = seed2 * 16807 % 2147483647) / 10737418235e-1 - 1;
     for (let c = 0; c < 2; c++) {
-      const d = b.getChannelData(c);
+      const d2 = b.getChannelData(c);
       let lp = 0, hp = 0;
       for (let i = Math.floor(0.018 * r2); i < n; i++) {
         const t3 = i / r2, x = rnd(), a = 0.62 * Math.exp(-t3 * 2.6) + 0.07;
         lp += (x - lp) * a;
         hp += (lp - hp) * 0.02;
-        d[i] = (lp - hp) * Math.exp(-t3 * 3.1) * Math.min(1, (t3 - 0.018) * 40);
+        d2[i] = (lp - hp) * Math.exp(-t3 * 3.1) * Math.min(1, (t3 - 0.018) * 40);
       }
-      for (const [t3, g2] of [[0.013, 0.5], [0.021, -0.36], [0.029, 0.3], [0.041, -0.24], [0.053, 0.18]]) d[Math.floor((t3 + c * 37e-4) * r2)] += g2;
+      for (const [t3, g2] of [[0.013, 0.5], [0.021, -0.36], [0.029, 0.3], [0.041, -0.24], [0.053, 0.18]]) d2[Math.floor((t3 + c * 37e-4) * r2)] += g2;
     }
     return b;
   }
@@ -1608,8 +1630,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (e.d) this.drum(e.d, v, t3, len * e.n);
       else this.tone(e.ins, e.m, t3, e.n * len, v, e.pan);
     }
-    drum(d, v, t3, dur) {
-      let [n, g2, pan] = DRUM[d];
+    drum(d2, v, t3, dur) {
+      let [n, g2, pan] = DRUM[d2];
       if (RRD[n] && this.flip++ & 1) n = RRD[n];
       const s = bank.get(n)?.[0];
       if (!s) return;
@@ -1617,7 +1639,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       src.buffer = s.buf;
       a.gain.value = v * g2 * 1.5;
       src.connect(a).connect(this.chan("per", pan));
-      if (d === "y") {
+      if (d2 === "y") {
         const skip = Math.max(0, s.pk - dur), T2 = t3 + Math.max(0, dur - s.pk);
         a.gain.setValueAtTime(1e-4, T2);
         a.gain.linearRampToValueAtTime(v * g2 * 1.5, T2 + 0.3);
@@ -1715,8 +1737,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     sfxG.connect(comp);
     musG.connect(comp);
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-    const d = noise.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const d2 = noise.getChannelData(0);
+    for (let i = 0; i < d2.length; i++) d2[i] = Math.random() * 2 - 1;
     applyVol();
     orq = new Orchestra(ac, musG);
     setInterval(pump, 30);
@@ -2251,8 +2273,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         return;
       }
       if (h.t === 7) w2.snd("dash");
-      const dx = h.x - this.x, dy = h.y + 6 - this.y, d = Math.hypot(dx, dy), v = Math.min(7.5, 2 + h.t * 0.5);
-      if (d < 9 || h.t > 46 || h.s > 3) {
+      const dx = h.x - this.x, dy = h.y + 6 - this.y, d2 = Math.hypot(dx, dy), v = Math.min(7.5, 2 + h.t * 0.5);
+      if (d2 < 9 || h.t > 46 || h.s > 3) {
         this.hook = null;
         this.vx = Math.sign(dx || this.face) * RUN;
         this.vy = -4.3;
@@ -2263,8 +2285,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         w2.snd("pogo");
         return;
       }
-      this.vx = dx / d * v;
-      this.vy = dy / d * v;
+      this.vx = dx / d2 * v;
+      this.vy = dy / d2 * v;
       const ox = this.x, oy = this.y;
       if (w2.grid && h.t > 8 && this.lx === ox && this.ly === oy) h.s++;
       this.lx = ox;
@@ -2486,7 +2508,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     else b.cap(2, -6, 4 + (mov ? st * 2 : 0), -4 - (heal ? 1.5 : 0) + (air ? -1.5 : 0), 1.5, 1.4, k.paw);
   }
   function drawSlash(g2, p2, c = ["#ffffff", "#cfe0ff", "#7f8fd0"]) {
-    const t3 = p2.atkT, k = (t3 - 1) / 6, d = p2.atkDir, R3 = 31, cx = Math.round(p2.x), cy = Math.round(p2.y - (d === "s" ? 10 : d === "u" ? 16 : 6)), up2 = p2.alt ? -1 : 1;
+    const t3 = p2.atkT, k = (t3 - 1) / 6, d2 = p2.atkDir, R3 = 31, cx = Math.round(p2.x), cy = Math.round(p2.y - (d2 === "s" ? 10 : d2 === "u" ? 16 : 6)), up2 = p2.alt ? -1 : 1;
     for (let y = -27; y <= 27; y++) for (let x = 0; x <= R3 + 6; x++) {
       const a = Math.atan2(y * 1.25, x), r2 = Math.hypot(x, y * 1.25);
       if (Math.abs(a) > 1.4) continue;
@@ -2494,8 +2516,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (r2 > e || r2 < e - th) continue;
       if (t3 > 4 && x + y & 1 && r2 < e - th * 0.35) continue;
       g2.fillStyle = r2 > e - th * 0.35 ? c[0] : r2 > e - th * 0.7 ? c[1] : c[2];
-      if (d === "s") g2.fillRect(cx + x * p2.face, cy + y, 1, 1);
-      else g2.fillRect(cx + y, cy + (d === "u" ? -x : x), 1, 1);
+      if (d2 === "s") g2.fillRect(cx + x * p2.face, cy + y, 1, 1);
+      else g2.fillRect(cx + y, cy + (d2 === "u" ? -x : x), 1, 1);
     }
   }
 
@@ -2585,10 +2607,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     /** Devuelve un proyectil hacia el jefe. */
     reflect(q, v = 6) {
-      const t3 = this.boss.aim(), d = Math.hypot(t3.x - q.x, t3.y - q.y) || 1;
+      const t3 = this.boss.aim(), d2 = Math.hypot(t3.x - q.x, t3.y - q.y) || 1;
       q.own = true;
-      q.vx = (t3.x - q.x) / d * v;
-      q.vy = (t3.y - q.y) / d * v;
+      q.vx = (t3.x - q.x) / d2 * v;
+      q.vy = (t3.y - q.y) / d2 * v;
       q.g = 0;
       q.floor = "pass";
       q.life = 120;
@@ -2787,9 +2809,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         q.x += q.vx;
         q.y += q.vy;
         if (q.k === "bubble" && !q.own) {
-          const dx = p2.x - q.x, dy = p2.y - 9 - q.y, d = Math.hypot(dx, dy) || 1;
-          q.vx = clamp(q.vx + dx / d * 0.025, -1.15, 1.15);
-          q.vy = clamp(q.vy + dy / d * 0.025, -0.9, 0.9);
+          const dx = p2.x - q.x, dy = p2.y - 9 - q.y, d2 = Math.hypot(dx, dy) || 1;
+          q.vx = clamp(q.vx + dx / d2 * 0.025, -1.15, 1.15);
+          q.vy = clamp(q.vy + dy / d2 * 0.025, -0.9, 0.9);
         }
         if (q.k === "blade" && !q.own) q.vx += q.a;
         if (q.k === "fork") {
@@ -3193,7 +3215,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function fork(b, x, y) {
     b.cap(x, y, x + 24, y, 1.4, 1, [8029864, 12109020, 16054527]);
     b.cap(x + 24, y - 3, x + 24, y + 3, 1, 1, 12109020);
-    for (const d of [-4, 0, 4]) b.line(x + 24, y + d, x + 34, y + d, d ? 14213360 : 16054527);
+    for (const d2 of [-4, 0, 4]) b.line(x + 24, y + d2, x + 34, y + d2, d2 ? 14213360 : 16054527);
   }
   var Boss = class {
     x = 340;
@@ -3465,14 +3487,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.rect(x - 1, y - h - 4, w2 + 2, 5, [mix(lid, 0, 0.4), lid]);
     b.rect(x + w2 * 0.25, y - h * 0.5, w2 * 0.5, h * 0.24, mix(c[3], 16777215, 0.2));
   }
-  function web(b, x, y, r2, d, c) {
+  function web(b, x, y, r2, d2, c) {
     for (let i = 0; i <= 4; i++) {
       const a = i / 4 * 1.57;
-      b.line(x, y, x + d * Math.cos(a) * r2, y + Math.sin(a) * r2, c);
+      b.line(x, y, x + d2 * Math.cos(a) * r2, y + Math.sin(a) * r2, c);
     }
     for (let q = 1; q <= 4; q++) for (let i = 0; i < 4; i++) {
       const a = i / 4 * 1.57, e = (i + 1) / 4 * 1.57, k = q / 4.4 * r2;
-      b.line(x + d * Math.cos(a) * k, y + Math.sin(a) * k, x + d * Math.cos(e) * k, y + Math.sin(e) * k, c);
+      b.line(x + d2 * Math.cos(a) * k, y + Math.sin(a) * k, x + d2 * Math.cos(e) * k, y + Math.sin(e) * k, c);
     }
   }
   function cocina(W3) {
@@ -3598,7 +3620,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     h.rect(0, 112, W3, 6, [1847360, 3428444]);
     const m = mk(W3);
-    const blade = (x, n, d, c) => m.curve([[x, FY + 4], [x + d * 0.3, FY - n * 0.5], [x + d, FY - n]], 3.2, 0.6, c);
+    const blade = (x, n, d2, c) => m.curve([[x, FY + 4], [x + d2 * 0.3, FY - n * 0.5], [x + d2, FY - n]], 3.2, 0.6, c);
     for (let i = 0; i < 70; i++) blade(R(W3), R(80, 24), R(24, -24), R() < 0.5 ? [1325100, 2052662] : [1721904, 2910780]);
     for (const [x, y, r2] of [[58, 40, 22], [84, 22, 13], [408, 48, 26]]) {
       m.rect(x - r2 * 0.2, FY - y, r2 * 0.4, y, [10522752, 14207144]);
@@ -3610,10 +3632,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     m.poly([[178, FY], [172, 124], [232, 124], [226, FY]], [6960168, 10112568, 13135944]);
     m.rect(168, 116, 68, 10, [10112568, 14190680]);
     m.poly([[196, 126], [204, 150], [198, 170], [202, 150]], 4858912);
-    for (const [x, d] of [[186, -20], [200, 4], [214, 22]]) {
-      m.curve([[202, 118], [x, 96], [x + d, 78]], 1.6, 1, [2052662, 4164168]);
-      m.ell(x + d, 74, 7, 7, [8010378, 12085440, 15773928]);
-      m.ell(x + d, 74, 2.5, 2.5, 16769658);
+    for (const [x, d2] of [[186, -20], [200, 4], [214, 22]]) {
+      m.curve([[202, 118], [x, 96], [x + d2, 78]], 1.6, 1, [2052662, 4164168]);
+      m.ell(x + d2, 74, 7, 7, [8010378, 12085440, 15773928]);
+      m.ell(x + d2, 74, 2.5, 2.5, 16769658);
     }
     m.rect(0, FY, W3, 32, [1183516, 2366504, 3812400]);
     m.rect(0, FY, W3, 3, [2910780, 6860880]);
@@ -3695,7 +3717,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     const crate = (x, y, w2, h) => {
       m.rect(x, y - h, w2, h, [3811376, 6045760]);
-      for (const [a, c, e, d] of [[0, 0, w2, 3], [0, h - 3, w2, 3], [0, 0, 3, h], [w2 - 3, 0, 3, h]]) m.rect(x + a, y - h + c, e, d, 8018512);
+      for (const [a, c, e, d2] of [[0, 0, w2, 3], [0, h - 3, w2, 3], [0, 0, 3, h], [w2 - 3, 0, 3, h]]) m.rect(x + a, y - h + c, e, d2, 8018512);
       m.line(x + 3, y - 4, x + w2 - 4, y - h + 3, 8018512, 2);
     };
     crate(98, FY, 46, 40);
@@ -3823,9 +3845,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     m.ell(200, 66, 62, 52, [8016928, 13144120, 16767096]);
     m.ell(200, 66, 56, 46, [1583178, 3430538, 6986948]);
     m.ell(186, 52, 26, 18, [3430538, 8040656], -0.5);
-    for (const [a, b, c, d] of [[212, 60, 252, 40], [212, 60, 240, 92], [212, 60, 186, 98], [212, 60, 176, 34], [232, 50, 236, 82], [200, 80, 226, 78]]) {
-      m.line(a, b, c, d, 14218495);
-      m.line(a + 1, b + 1, c + 1, d + 1, 1583178);
+    for (const [a, b, c, d2] of [[212, 60, 252, 40], [212, 60, 240, 92], [212, 60, 186, 98], [212, 60, 176, 34], [232, 50, 236, 82], [200, 80, 226, 78]]) {
+      m.line(a, b, c, d2, 14218495);
+      m.line(a + 1, b + 1, c + 1, d2 + 1, 1583178);
     }
     m.rect(150, 124, 100, 9, [15266032, 11058368]);
     m.poly([[158, 133], [242, 133], [226, 152], [174, 152]], [6981776, 11585736]);
@@ -4075,8 +4097,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (this.t % 200 === 150) {
         w2.snd("throw");
         this.wob = 1;
-        const d = w2.p.x < this.x ? -1 : 1;
-        w2.add("ball", this.x + d * 18, this.y - 12, d * 2.3, 0, { hw: 7, hh: 7, ref: true, brk: false, dmg: 0, floor: "pass" });
+        const d2 = w2.p.x < this.x ? -1 : 1;
+        w2.add("ball", this.x + d2 * 18, this.y - 12, d2 * 2.3, 0, { hw: 7, hh: 7, ref: true, brk: false, dmg: 0, floor: "pass" });
       }
       const q = w2.projs.find((o) => o.k === "ball" && o.own);
       if (q && Math.abs(q.x - this.x) < 14) {
@@ -4228,7 +4250,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           const v = this.stage > 2 ? 3 : 2;
           if (this.t === 1) w2.snd("screech");
           if (this.t % 56 === 12 && this.t < 56 * v) {
-            const x = p2.x, H3 = (a, b, c, d) => w2.beam("hilo", a, b, c, d, 40, 12, 3);
+            const x = p2.x, H3 = (a, b, c, d2) => w2.beam("hilo", a, b, c, d2, 40, 12, 3);
             w2.snd("tell");
             if (Math.floor(this.t / 56) % 2 === 0) {
               H3(x - 90, 0, x + 60, FY);
@@ -4305,8 +4327,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         for (let i = 0; i < n2; i++) g2.fillRect(Math.round(ax + (this.x - ax) * (i / n2)), Math.round(-14 + i), 1, 1);
       }
       const tell = s.startsWith("tell") || s === "tela" || s === "change" || s === "web" && this.t < 24, j = tell ? Math.sin(a * 1.5) * 0.8 : 0, dead = s === "stun" || s === "dead";
-      for (let i = 0; i < 4; i++) for (const d of [-1, 1]) {
-        const ph = a * (s === "skit" ? 0.8 : 0.08) + i * 1.7 + d;
+      for (let i = 0; i < 4; i++) for (const d2 of [-1, 1]) {
+        const ph = a * (s === "skit" ? 0.8 : 0.08) + i * 1.7 + d2;
         let kx, ky, fx, fy;
         if (gnd) {
           const st = s === "skit" ? Math.sin(ph) * 5 : 0, up2 = s === "skit" ? Math.max(0, Math.cos(ph)) * 5 : 0;
@@ -4336,14 +4358,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           fx = 24 + i * 5 + Math.sin(ph) * 2;
           fy = -4 + i * 9 + Math.cos(ph) * 2;
         }
-        const cut = n > 1 && i === 3 && d < 0 || n > 3 && i === 2 && d > 0;
+        const cut = n > 1 && i === 3 && d2 < 0 || n > 3 && i === 2 && d2 > 0;
         if (cut) {
           fx = kx + (fx - kx) * 0.3;
           fy = ky + (fy - ky) * 0.3;
         }
         b.at(j, 0);
-        b.curve([[d * 6, i * 2 - 3], [d * kx, ky], [d * fx, fy]], 2, 0.8, i % 2 ? LEG : LEG.slice(0, 2));
-        b.ell(d * kx, ky, 1.8, 1.8, 9268392);
+        b.curve([[d2 * 6, i * 2 - 3], [d2 * kx, ky], [d2 * fx, fy]], 2, 0.8, i % 2 ? LEG : LEG.slice(0, 2));
+        b.ell(d2 * kx, ky, 1.8, 1.8, 9268392);
       }
       const flipY = gnd ? -1 : 1;
       b.at(j, 0);
@@ -4375,18 +4397,18 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
       b.ell(0, gnd ? 5 : 9, 9, 7.5, BODY.slice(0, 4));
       const ey = gnd ? 4 : 9, col = dead ? 6969978 : tell ? 16777215 : 16767050;
-      for (const d of [-1, 1]) {
-        if (n > 2 && d > 0) {
+      for (const d2 of [-1, 1]) {
+        if (n > 2 && d2 > 0) {
           b.ell(3.2, ey, 2.6, 2.6, 1313312);
           b.line(2, ey - 1, 5, ey + 1, 15259903);
           b.line(5, ey - 1, 2, ey + 1, 15259903);
         } else {
-          b.ell(d * 3.2, ey, 2.3, 2.5, col);
-          b.px(d * 3.2, ey + 1, 1971248);
+          b.ell(d2 * 3.2, ey, 2.3, 2.5, col);
+          b.px(d2 * 3.2, ey + 1, 1971248);
         }
-        b.ell(d * 7, ey - 2, 1.2, 1.3, col);
-        b.px(d * 2, ey - 4, col);
-        b.cap(d * 2.6, ey + 5, d * 1.6, ey + 9 + (tell ? 1.5 : 0), 1.4, 0.7, 15259848);
+        b.ell(d2 * 7, ey - 2, 1.2, 1.3, col);
+        b.px(d2 * 2, ey - 4, col);
+        b.cap(d2 * 2.6, ey + 5, d2 * 1.6, ey + 9 + (tell ? 1.5 : 0), 1.4, 0.7, 15259848);
       }
       finish(b, g2, this, this.x, this.y, false, w2, 919576);
       if (s === "stun") stars(g2, this.x, this.y - 20, this.t);
@@ -4628,8 +4650,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     over(g2, w2) {
       if (w2.dark < 0.4 || this.state !== "ojos" && this.state !== "swoop" && this.state !== "apagon") return;
       const n = this.state === "swoop" ? 5 : 1;
-      for (let i = n - 1; i >= 0; i--) for (const d of [-1, 1]) {
-        const x = Math.round(this.x + d * 6.5 - i * this.dir * 5), y = Math.round(this.y - 12), h = this.state === "ojos" && this.t > 0 && this.t % 26 < 4 ? 1 : 4 - Math.min(3, i);
+      for (let i = n - 1; i >= 0; i--) for (const d2 of [-1, 1]) {
+        const x = Math.round(this.x + d2 * 6.5 - i * this.dir * 5), y = Math.round(this.y - 12), h = this.state === "ojos" && this.t > 0 && this.t % 26 < 4 ? 1 : 4 - Math.min(3, i);
         g2.fillStyle = i ? "#b86a14" : "#ffb828";
         g2.fillRect(x - 3, y - (h >> 1), 7, h + 1);
         if (!i && h > 1) {
@@ -4650,11 +4672,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (gnd) f2 = dead ? -1.15 : -0.7;
       f2 = this.ala += (f2 - this.ala) * (1 - 0.62 ** pasos);
       const j = tell ? Math.sin(a * 1.5) * 0.7 : 0, look2 = clamp((w2.p.x - this.x) / 40, -1, 1) * this.face * 2;
-      for (const d of [-1, 1]) {
+      for (const d2 of [-1, 1]) {
         const A5 = -f2 * 0.85, cs = Math.cos(A5), sn = Math.sin(A5);
         b.at(j, 0, this.tilt);
-        const P = (r2, q) => [d * (9 + r2 * cs - q * sn * 0.4), -8 + r2 * sn + q * (0.55 + 0.45 * Math.abs(cs))];
-        const sin4 = (i, k) => d > 0 ? n > 0 && i === 5 || n > 1 && i === 2 || n > 3 && i === 6 + k : n > 1 && i === 4 || n > 2 && i === 6 || n > 3 && i === 1;
+        const P = (r2, q) => [d2 * (9 + r2 * cs - q * sn * 0.4), -8 + r2 * sn + q * (0.55 + 0.45 * Math.abs(cs))];
+        const sin4 = (i, k) => d2 > 0 ? n > 0 && i === 5 || n > 1 && i === 2 || n > 3 && i === 6 + k : n > 1 && i === 4 || n > 2 && i === 6 || n > 3 && i === 1;
         for (let i = 0; i < 8; i++) {
           if (sin4(i, 0)) continue;
           const r2 = 15 + i * 5.4, len = 27 - i * 1.6;
@@ -4693,15 +4715,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b.tape(8, 10, 0.9);
       }
       const tl = s === "talon" || s === "tellTalon" ? 9 : 2;
-      for (const d of [-1, 1]) {
-        b.cap(d * 6, 17, d * 7, 18 + tl, 2.6, 1.8, FA);
-        for (const q of [-3, 0, 3]) b.curve([[d * 7, 18 + tl], [d * 7 + q, 21 + tl], [d * 7 + q * 0.8, 24 + tl]], 1.4, 0.7, [4866104, 15249472, 16771216]);
+      for (const d2 of [-1, 1]) {
+        b.cap(d2 * 6, 17, d2 * 7, 18 + tl, 2.6, 1.8, FA);
+        for (const q of [-3, 0, 3]) b.curve([[d2 * 7, 18 + tl], [d2 * 7 + q, 21 + tl], [d2 * 7 + q * 0.8, 24 + tl]], 1.4, 0.7, [4866104, 15249472, 16771216]);
       }
       b.ell(0, -13, 17, 13, FE);
-      for (const d of [-1, 1]) b.poly(n > 1 && d > 0 ? [[6, -23], [15, -20], [14, -26], [11, -25], [10, -28]] : n > 3 ? [[-6, -23], [-15, -20], [-20, -25]] : [[d * 6, -23], [d * 15, -20], [d * 19, -34]], FE);
-      for (const d of [-1, 1]) {
-        b.ell(d * 6.6 + look2 * 0.5, -12, 8.4, 8.6, FA);
-        const X = d * 6.4 + look2;
+      for (const d2 of [-1, 1]) b.poly(n > 1 && d2 > 0 ? [[6, -23], [15, -20], [14, -26], [11, -25], [10, -28]] : n > 3 ? [[-6, -23], [-15, -20], [-20, -25]] : [[d2 * 6, -23], [d2 * 15, -20], [d2 * 19, -34]], FE);
+      for (const d2 of [-1, 1]) {
+        b.ell(d2 * 6.6 + look2 * 0.5, -12, 8.4, 8.6, FA);
+        const X = d2 * 6.4 + look2;
         if (dead) {
           b.line(X - 3, -15, X + 3, -9, 6175784);
           b.line(X + 3, -15, X - 3, -9, 6175784);
@@ -4712,7 +4734,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           b.ell(X + look2 * 0.6, -12.3, pr, pr, 1313808);
           b.px(X - 2, -15, 16777215);
           b.px(X - 1, -15, 16777215);
-          if (tell || s === "swoop") b.cap(d * 2 + look2, -16, d * 13 + look2, -20, 1.6, 1.2, 3350556);
+          if (tell || s === "swoop") b.cap(d2 * 2 + look2, -16, d2 * 13 + look2, -20, 1.6, 1.2, 3350556);
         }
       }
       if (n > 3) {
@@ -4753,7 +4775,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       return this.harmless ? [] : [box(this.x, this.y - 11, 20, 9)];
     }
     ai(w2) {
-      const p2 = w2.p, d = p2.x - this.x, rage = this.stage > 1;
+      const p2 = w2.p, d2 = p2.x - this.x, rage = this.stage > 1;
       this.wing *= 0.85;
       this.harmless = this.state === "stun";
       switch (this.state) {
@@ -4764,7 +4786,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           this.x += this.vx;
           this.leg += 0.2;
           this.wall(w2, 30);
-          if (this.t > (rage ? 34 : 48)) this.set(this.pick(w2, { tellRun: 3, tellHop: 3, tellCrumb: Math.abs(d) > 70 ? 3 : 1, ...rage ? { tellFly: 3 } : {} }));
+          if (this.t > (rage ? 34 : 48)) this.set(this.pick(w2, { tellRun: 3, tellHop: 3, tellCrumb: Math.abs(d2) > 70 ? 3 : 1, ...rage ? { tellFly: 3 } : {} }));
           break;
         case "tellRun":
           if (this.t === 1) {
@@ -4838,7 +4860,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           this.leg += 0.3;
           if (this.t === 26 || rage && this.t === 44) {
             w2.snd("shoot");
-            for (let i = 0; i < 3; i++) w2.add("crumb", this.x + this.face * 22, this.y - 16, clamp(d / 62, -3.4, 3.4) + (i - 1) * 0.8, -3.6 - i * 0.35, { g: 0.13 });
+            for (let i = 0; i < 3; i++) w2.add("crumb", this.x + this.face * 22, this.y - 16, clamp(d2 / 62, -3.4, 3.4) + (i - 1) * 0.8, -3.6 - i * 0.35, { g: 0.13 });
           }
           if (this.t > (rage ? 66 : 54)) this.set("idle");
           break;
@@ -5078,9 +5100,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
             this.ty = clamp(p2.y - 9, 60, FY - 11);
           }
           if (this.t > (fast ? 30 : 38)) {
-            const d = Math.hypot(this.tx - CX, this.ty - CY) || 1;
-            this.vx = (this.tx - CX) / d * 13;
-            this.vy = (this.ty - CY) / d * 13;
+            const d2 = Math.hypot(this.tx - CX, this.ty - CY) || 1;
+            this.vx = (this.tx - CX) / d2 * 13;
+            this.vy = (this.ty - CY) / d2 * 13;
             this.set("dispara");
             w2.snd("throw");
           }
@@ -5507,8 +5529,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           }
           break;
         case "sweep": {
-          const q = this.paw[this.cur], d = this.cur ? -1 : 1;
-          q.x += d * Math.min(5, this.t * 0.6);
+          const q = this.paw[this.cur], d2 = this.cur ? -1 : 1;
+          q.x += d2 * Math.min(5, this.t * 0.6);
           if (this.t % 3 === 0) w2.dust(q.x, FY, 3);
           if (q.x < 30 || q.x > 354) {
             q.s = "floor";
@@ -5626,7 +5648,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           const e = 50;
           if (this.t === 1) w2.snd("meow");
           if (this.t % e === 6 && this.t < e * 3) {
-            const k = Math.floor(w2.rnd() * 3), G2 = (a, b, c, d) => w2.beam("garra", a, b, c, d, 40, 8, 5);
+            const k = Math.floor(w2.rnd() * 3), G2 = (a, b, c, d2) => w2.beam("garra", a, b, c, d2, 40, 8, 5);
             w2.snd("tell");
             if (k === 0) {
               G2(60, 20, 330, FY);
@@ -5636,7 +5658,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
               G2(-10, FY - 70, 394, FY - 62);
             } else {
               const o = clamp(p2.x, 60, 324);
-              for (const d of [-88, 0, 88]) G2(o + d - 14, 14, o + d + 14, FY);
+              for (const d2 of [-88, 0, 88]) G2(o + d2 - 14, 14, o + d2 + 14, FY);
             }
           }
           this.swat = this.t % e > 40 ? 8 : this.swat;
@@ -5665,8 +5687,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           if (this.t > 24 && this.t < 90) this.open = 1;
           if (this.t === 32 || this.t === 54 || this.t === 76) {
             w2.snd("shoot");
-            const i = (this.t - 32) / 22, d = p2.x < this.hx ? -1 : 1;
-            w2.add("hairball", this.hx, this.hy + 26, d * (1.2 + i * 0.75), -1.5, { g: 0.15, a: 3.6 + i * 0.4, floor: "bounce", hw: 6, hh: 6, brk: false, life: 260 });
+            const i = (this.t - 32) / 22, d2 = p2.x < this.hx ? -1 : 1;
+            w2.add("hairball", this.hx, this.hy + 26, d2 * (1.2 + i * 0.75), -1.5, { g: 0.15, a: 3.6 + i * 0.4, floor: "bounce", hw: 6, hh: 6, brk: false, life: 260 });
           }
           if (this.t === 70) this.slam(near2);
           if (this.t > 120) this.set("idle");
@@ -5679,18 +5701,18 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
     }
     bat(w2, ref, v, hop = false) {
-      const d = this.cur ? -1 : 1, q = this.paw[this.cur];
+      const d2 = this.cur ? -1 : 1, q = this.paw[this.cur];
       this.swat = 8;
       w2.snd("throw");
-      w2.dust(q.x + d * 20, FY, 8);
-      w2.add("ball", q.x + d * 26, FY - 11, d * v, hop ? -3.6 : 0, { hw: 10, hh: 10, ref, brk: false, floor: hop ? "bounce" : "pass", g: hop ? 0.18 : 0, a: 3.9, life: 220 });
+      w2.dust(q.x + d2 * 20, FY, 8);
+      w2.add("ball", q.x + d2 * 26, FY - 11, d2 * v, hop ? -3.6 : 0, { hw: 10, hh: 10, ref, brk: false, floor: hop ? "bounce" : "pass", g: hop ? 0.18 : 0, a: 3.9, life: 220 });
     }
     /** Peloteo: el ovillo devuelto vuela a la cara; el gato lo manotea hasta que no llega. */
     volley(w2, q) {
-      const dx = this.hx - q.x, dy = this.hy + 4 - q.y, d = Math.hypot(dx, dy) || 1;
-      q.vx = dx / d * 7.5;
-      q.vy = dy / d * 7.5;
-      if (d > 36) return;
+      const dx = this.hx - q.x, dy = this.hy + 4 - q.y, d2 = Math.hypot(dx, dy) || 1;
+      q.vx = dx / d2 * 7.5;
+      q.vy = dy / d2 * 7.5;
+      if (d2 > 36) return;
       if (this.rally > 0) {
         this.rally--;
         this.swat = 10;
@@ -5727,31 +5749,31 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.at();
       b.cap(X, Math.min(Y + 14, 170), X * 0.4 + 115, 176, 38, 62, DIM);
       b.at(X, Y);
-      for (const d of [-1, 1]) {
-        b.poly([[d * 18, -34], [d * 56, -14], [d * 54, -66]], C);
-        b.poly([[d * 30, -34], [d * 50, -22], [d * 50, -54]], lit2 ? PAD : [4859972, 6173776]);
+      for (const d2 of [-1, 1]) {
+        b.poly([[d2 * 18, -34], [d2 * 56, -14], [d2 * 54, -66]], C);
+        b.poly([[d2 * 30, -34], [d2 * 50, -22], [d2 * 50, -54]], lit2 ? PAD : [4859972, 6173776]);
       }
       b.ell(0, 0, 60, 43, C);
       for (const x of [-12, 0, 12]) b.cap(x, -40, x * 0.7, -26, 2.4, 1, C[0]);
-      for (const d of [-1, 1]) for (const y of [0, 9]) b.cap(d * 58, y, d * 45, y + 2, 1.8, 0.8, C[0]);
+      for (const d2 of [-1, 1]) for (const y of [0, 9]) b.cap(d2 * 58, y, d2 * 45, y + 2, 1.8, 0.8, C[0]);
       b.ell(-12, 21, 17, 13, lit2 ? WHT : [4865884, 6838908]);
       b.ell(12, 21, 17, 13, lit2 ? WHT : [4865884, 6838908]);
       const o = this.open * 15;
       if (o > 1.5) {
         b.ell(0, 27, 15, o, 4853800);
         b.ell(0, 27 + o * 0.5, 9, o * 0.4, PAD);
-        for (const d of [-1, 1]) {
-          b.poly(n > 3 && d > 0 ? [[6, 20], [13, 20], [11, 24], [8, 23]] : [[d * 6, 20], [d * 13, 20], [d * 9.5, 32]], 16777215);
+        for (const d2 of [-1, 1]) {
+          b.poly(n > 3 && d2 > 0 ? [[6, 20], [13, 20], [11, 24], [8, 23]] : [[d2 * 6, 20], [d2 * 13, 20], [d2 * 9.5, 32]], 16777215);
         }
       } else {
         b.curve([[-13, 25], [-6, 28], [0, 23], [6, 28], [13, 25]], 0.9, 0.9, 2366008);
-        for (const d of n > 3 ? [-1] : [-1, 1]) b.poly([[d * 7, 27], [d * 11, 26], [d * 9, 32]], 16777215);
+        for (const d2 of n > 3 ? [-1] : [-1, 1]) b.poly([[d2 * 7, 27], [d2 * 11, 26], [d2 * 9, 32]], 16777215);
       }
       b.poly([[-6, 12], [6, 12], [0, 18]], PAD);
-      for (const d of [-1, 1]) {
-        for (const k of [-1, 0, 1]) if (n > 1 && d > 0 && k === 0 || n > 2 && d < 0 && k < 0) b.line(d * 20, 20 + k * 3, d * 38, 18 + k * 5, 14209256);
-        else b.line(d * 20, 20 + k * 3, d * 72, 17 + k * 9 + Math.sin(a * 0.05 + k) * 2, 14209256);
-        const ex = d * 27;
+      for (const d2 of [-1, 1]) {
+        for (const k of [-1, 0, 1]) if (n > 1 && d2 > 0 && k === 0 || n > 2 && d2 < 0 && k < 0) b.line(d2 * 20, 20 + k * 3, d2 * 38, 18 + k * 5, 14209256);
+        else b.line(d2 * 20, 20 + k * 3, d2 * 72, 17 + k * 9 + Math.sin(a * 0.05 + k) * 2, 14209256);
+        const ex = d2 * 27;
         if (dead) {
           b.cap(ex - 9, -12, ex + 9, 4, 1.7, 1.7, 16056202);
           b.cap(ex + 9, -12, ex - 9, 4, 1.7, 1.7, 16056202);
@@ -5762,7 +5784,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         const lx = clamp((w2.p.x - X - ex) / 18, -6, 6), ly = clamp((w2.p.y - Y) / 26, -3, 4), wide = this.state === "tellBite" || this.state === "bite" ? 7 : 3;
         b.ell(ex + lx, -4 + ly, wide, 9.5, 1182236);
         b.ell(ex + lx - 3, -9 + ly, 2, 2, 16777215);
-        b.poly([[ex - 19, -24], [ex + 19, -24], [ex + 19, d > 0 ? -15 : -6], [ex - 19, d > 0 ? -6 : -15]], [C[1], C[2]]);
+        b.poly([[ex - 19, -24], [ex + 19, -24], [ex + 19, d2 > 0 ? -15 : -6], [ex - 19, d2 > 0 ? -6 : -15]], [C[1], C[2]]);
       }
       b.at(X, Y);
       const R3 = lit2 ? 14183040 : 11554924, L = C[C.length - 1];
@@ -6100,9 +6122,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         }
         b.ell(0, 0, r2, r2, CAPE);
         b.ell(0, 2, r2 * 0.7, r2 * 0.6, IN);
-        for (const d of [-1, 1]) {
-          b.ell(d * 7, -5, 4.6, 5.4, 16774320);
-          b.ell(d * 7, -4, 2, 3, 5509164);
+        for (const d2 of [-1, 1]) {
+          b.ell(d2 * 7, -5, 4.6, 5.4, 16774320);
+          b.ell(d2 * 7, -4, 2, 3, 5509164);
         }
         b.poly([[-6, 6], [6, 6], [0, 11]], 5509164);
         finish(b, g2, this, this.x, this.y, false, w2, 1443342);
@@ -6110,16 +6132,16 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
       b.at(j, low2, tilt, 1, 1, 0, -14);
       const wrap2 = S2 === "capa";
-      for (const d of [-1, 1]) {
-        const o2 = wrap2 ? 0 : W3, X = d * (9 + o2 * 30), Y = -36 - o2 * (8 + fl * 5);
+      for (const d2 of [-1, 1]) {
+        const o2 = wrap2 ? 0 : W3, X = d2 * (9 + o2 * 30), Y = -36 - o2 * (8 + fl * 5);
         if (o2 > 0.12) {
-          b.poly([[d * 2, -34], [X, Y], [X + d * 3, Y + 12], [d * (10 + o2 * 16), -20 + fl * 2], [d * 4, -14]], IN);
+          b.poly([[d2 * 2, -34], [X, Y], [X + d2 * 3, Y + 12], [d2 * (10 + o2 * 16), -20 + fl * 2], [d2 * 4, -14]], IN);
           b.ell(X * 0.68, Y + 11, 4 + o2 * 2, 4 + o2 * 2, CAPE);
           b.ell(X * 0.68, Y + 11, 2, 2, 16771216);
-          b.poly([[d * 3, -20], [d * (10 + o2 * 18), -16 + fl * 2], [d * (8 + o2 * 12), -2 + fl], [d * 3, -6]], CAPE);
+          b.poly([[d2 * 3, -20], [d2 * (10 + o2 * 18), -16 + fl * 2], [d2 * (8 + o2 * 12), -2 + fl], [d2 * 3, -6]], CAPE);
         }
-        b.poly([[d * 1, -33], [d * 8, -31], [d * (9 + (run ? 0 : 2)), -14], [d * 11, -2 + fl], [d * 5, -4], [d * 1, -10]], CAPE);
-        b.line(d * 8, -30, d * 10, -3 + fl, 13649992);
+        b.poly([[d2 * 1, -33], [d2 * 8, -31], [d2 * (9 + (run ? 0 : 2)), -14], [d2 * 11, -2 + fl], [d2 * 5, -4], [d2 * 1, -10]], CAPE);
+        b.line(d2 * 8, -30, d2 * 10, -3 + fl, 13649992);
       }
       const hole = (x, y, r2) => {
         b.ell(x, y, r2 + 1.3, r2 + 1.3, [5509164, 16750648]);
@@ -6143,7 +6165,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (!wrap2) {
         b.ell(0, -18, 5, 14, BODY2);
         for (let i = 0; i < 4; i++) b.line(-3, -24 + i * 5, 3, -24 + i * 5, 9445436);
-        for (const d of [-1, 1]) b.cap(d * 2, -6, d * 3, -1, 1.4, 1, BODY2);
+        for (const d2 of [-1, 1]) b.cap(d2 * 2, -6, d2 * 3, -1, 1.4, 1, BODY2);
       } else b.ell(0, -17, 10.5, 16, CAPE);
       b.ell(0, -32, 9, 5, FUR);
       for (let i = -2; i <= 2; i++) b.ell(i * 3.6, -29 + Math.abs(i) * -0.8, 2.6, 3.4, FUR);
@@ -6153,8 +6175,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b.ell(0, -31, 1.6, 1.4, 2757664);
       }
       b.ell(1, -40, 7.4, 6.6, FUR);
-      for (const d of [-1, 1]) {
-        const x = 1 + d * 3.4;
+      for (const d2 of [-1, 1]) {
+        const x = 1 + d2 * 3.4;
         if (dead) {
           b.line(x - 2, -42, x + 2, -38, 5509164);
           b.line(x + 2, -42, x - 2, -38, 5509164);
@@ -6162,12 +6184,12 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           b.ell(x + 0.6, -40, 2.7, 3.2, [9445436, 15219768]);
           b.px(x, -42, 16777215);
         }
-        if (n > 1 && d < 0 || n > 3) {
-          b.curve([[1 + d * 2, -46], [1 + d * 6, -51 + fl], [1 + d * 9, -47 + fl]], 1, 0.6, 13941960);
+        if (n > 1 && d2 < 0 || n > 3) {
+          b.curve([[1 + d2 * 2, -46], [1 + d2 * 6, -51 + fl], [1 + d2 * 9, -47 + fl]], 1, 0.6, 13941960);
           continue;
         }
-        b.curve([[1 + d * 2, -46], [1 + d * 7, -53 + fl], [1 + d * 13, -55 + fl * 2]], 1, 0.6, 13941960);
-        for (let i = 0; i < 4; i++) b.line(1 + d * (5 + i * 2.4), -51 - i, 1 + d * (6 + i * 2.6), -47 - i + fl, 13941960);
+        b.curve([[1 + d2 * 2, -46], [1 + d2 * 7, -53 + fl], [1 + d2 * 13, -55 + fl * 2]], 1, 0.6, 13941960);
+        for (let i = 0; i < 4; i++) b.line(1 + d2 * (5 + i * 2.4), -51 - i, 1 + d2 * (6 + i * 2.6), -47 - i + fl, 13941960);
       }
       if (n > 2) b.tape(-2, -45, 0.8);
       if (n > 3) b.scar([[4, -46], [6, -42], [4, -37]], 9445436, 16774380);
@@ -6217,7 +6239,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       return r2;
     }
     ai(w2) {
-      const p2 = w2.p, d = p2.x - this.x, ad = Math.abs(d), rage = this.stage > 1, S2 = this.state;
+      const p2 = w2.p, d2 = p2.x - this.x, ad = Math.abs(d2), rage = this.stage > 1, S2 = this.state;
       this.harmless = S2 === "stun";
       const wall = () => this.wall(w2, 20);
       switch (S2) {
@@ -6297,8 +6319,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         case "aim":
           this.look(w2);
           if (this.t > (rage ? 17 : 21)) {
-            const q = Math.hypot(d, p2.y - 6 - this.y) || 1;
-            this.dx = d / q * 7;
+            const q = Math.hypot(d2, p2.y - 6 - this.y) || 1;
+            this.dx = d2 / q * 7;
             this.dy = Math.max(3.4, (p2.y - 6 - this.y) / q * 7);
             this.set("dive");
             w2.snd("dash");
@@ -6378,7 +6400,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
             w2.snd("tell");
           }
           if (this.t > 20) {
-            this.leap(clamp(p2.x + d * 0.35, 30, w2.W - 30), 56, 0.22);
+            this.leap(clamp(p2.x + d2 * 0.35, 30, w2.W - 30), 56, 0.22);
             this.set("spin");
             w2.snd("jump");
           }
@@ -6627,7 +6649,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       w2.snd("screech");
     }
     ai(w2) {
-      const p2 = w2.p, d = p2.x - this.x, ad = Math.abs(d), st = this.stage, fast = st > 1, S2 = this.state, W3 = w2.W;
+      const p2 = w2.p, d2 = p2.x - this.x, ad = Math.abs(d2), st = this.stage, fast = st > 1, S2 = this.state, W3 = w2.W;
       this.harmless = S2 === "stun";
       if (this.cd > 0) this.cd--;
       const wall = () => this.wall(w2, 14);
@@ -6950,7 +6972,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       return { x: Math.min(x0, x1), y: this.y - 23, w: Math.abs(x1 - x0), h: 9 };
     }
     ai(w2) {
-      const p2 = w2.p, d = p2.x - this.x, rage = this.stage > 1, S2 = this.state;
+      const p2 = w2.p, d2 = p2.x - this.x, rage = this.stage > 1, S2 = this.state;
       this.harmless = S2 === "stun";
       if (S2 !== "tongue") this.tong = 0;
       this.puff *= 0.9;
@@ -6960,7 +6982,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           this.fall();
           if (this.t > (rage ? 28 : 42)) {
             this.n = rage ? 3 : 1;
-            this.set(this.pick(w2, { tellJump: 4, tellTongue: Math.abs(d) < 175 ? 4 : 1, tellBub: 2.6, ...rage ? { croak: 2.4, tellMega: this.stage > 2 ? 5 : 3.4 } : {} }));
+            this.set(this.pick(w2, { tellJump: 4, tellTongue: Math.abs(d2) < 175 ? 4 : 1, tellBub: 2.6, ...rage ? { croak: 2.4, tellMega: this.stage > 2 ? 5 : 3.4 } : {} }));
           }
           break;
         case "tellJump":
@@ -7392,7 +7414,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           break;
         case "cruz":
           for (const [i, q] of this.bl.entries()) {
-            const low2 = i === this.n, go2 = T2(low2 ? 38 : 64), d = i ? -1 : 1;
+            const low2 = i === this.n, go2 = T2(low2 ? 38 : 64), d2 = i ? -1 : 1;
             if (t3 === 1) w2.snd("tell");
             if (t3 < go2) {
               q.s = "libre";
@@ -7404,7 +7426,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
               w2.snd("dash");
             }
             if (q.s === "corre") {
-              q.x += d * (fast ? 7 : 6.2);
+              q.x += d2 * (fast ? 7 : 6.2);
               if (q.x < 24 || q.x > W3 - 24) {
                 q.s = "clavada";
                 q.v = 0;
@@ -7450,16 +7472,16 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         }
         case "discos":
           this.bl.forEach((q, i) => {
-            const d = i ? -1 : 1, at2 = T2(i === this.n ? 34 : 58);
+            const d2 = i ? -1 : 1, at2 = T2(i === this.n ? 34 : 58);
             q.s = "libre";
             q.x += ((i ? W3 - 22 : 22) - q.x) * 0.12;
             q.y += (FY - 34 - q.y) * 0.12;
-            q.a = t3 < at2 ? turn(q.a, 1.57 - d * 0.9, 0.15) : turn(q.a, i ? Math.PI : 0, 0.4);
+            q.a = t3 < at2 ? turn(q.a, 1.57 - d2 * 0.9, 0.15) : turn(q.a, i ? Math.PI : 0, 0.4);
             if (t3 === 1) w2.snd("tell");
             if (t3 === at2 || fast && t3 === at2 + 50) {
               w2.snd("throw");
               const low2 = i === this.n;
-              w2.add("blade", q.x + d * 12, low2 ? FY - 10 : FY - 46, d * 6, 0, { a: -d * 0.088, hw: 9, hh: 7, brk: false, ref: !low2, pw: 6, floor: "pass", life: 150 });
+              w2.add("blade", q.x + d2 * 12, low2 ? FY - 10 : FY - 46, d2 * 6, 0, { a: -d2 * 0.088, hw: 9, hh: 7, brk: false, ref: !low2, pw: 6, floor: "pass", life: 150 });
             }
           });
           if (t3 > T2(58) + 116) this.set("idle");
@@ -7468,10 +7490,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           if (t3 === 1) w2.snd("tell");
           if (t3 < T2(26)) this.x = clamp(p2.x, 100, W3 - 100);
           this.bl.forEach((q, i) => {
-            const d = i ? -1 : 1;
+            const d2 = i ? -1 : 1;
             if (t3 < T2(42)) {
               q.s = "libre";
-              q.x += (this.x - d * 92 - q.x) * 0.2;
+              q.x += (this.x - d2 * 92 - q.x) * 0.2;
               q.y += (FY - 9 - q.y) * 0.16;
               q.a = turn(q.a, i ? Math.PI : 0, 0.25);
             } else if (t3 === T2(42)) {
@@ -7479,8 +7501,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
               if (!i) w2.snd("dash");
             }
             if (q.s === "corre") {
-              q.x += d * 7;
-              if ((this.x - q.x) * d < 14) {
+              q.x += d2 * 7;
+              if ((this.x - q.x) * d2 < 14) {
                 q.s = "clavada";
                 q.v = 0;
                 if (!i) {
@@ -7626,10 +7648,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var onFirstInput = (f2) => {
     onAny = f2;
   };
-  function initInput(el2) {
+  var ventana = (_) => !!document.querySelector("dialog[open]");
+  function initInput(el3) {
     addEventListener("keydown", (e) => {
       const a = KEYS[e.code];
-      if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (ventana(e) || !a || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       onAny();
       device = "key";
@@ -7645,8 +7668,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     });
     const taps = /* @__PURE__ */ new Map();
     addEventListener("pointerdown", (e) => {
+      if (ventana(e)) return;
       if (e.pointerType !== "mouse") device = "touch";
-      el2.focus();
+      el3.focus();
       onAny();
       if (e.button === 0 && !pads?.start(e.pointerId, e.clientX, e.clientY)) taps.set(e.pointerId, [e.clientX, e.clientY]);
     });
@@ -7656,17 +7680,17 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       const p2 = taps.get(e.pointerId);
       taps.delete(e.pointerId);
       if (pads?.end(e.pointerId) || !p2 || e.type === "pointercancel") return;
-      const r2 = el2.getBoundingClientRect();
+      const r2 = el3.getBoundingClientRect();
       if (Math.hypot(e.clientX - p2[0], e.clientY - p2[1]) < 24) touchAt = { x: (e.clientX - r2.left) / r2.width * 384, y: (e.clientY - r2.top) / r2.height * 216 };
     };
     addEventListener("pointerup", up2);
     addEventListener("pointercancel", up2);
     addEventListener("touchend", () => onAny());
     addEventListener("touchstart", (e) => {
-      if (e.cancelable) e.preventDefault();
+      if (e.cancelable && !ventana(e)) e.preventDefault();
     }, { passive: false });
     addEventListener("contextmenu", (e) => {
-      if (device === "touch") e.preventDefault();
+      if (device === "touch" && !ventana(e)) e.preventDefault();
     });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -7782,7 +7806,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         c.translate(-cam, 0);
         w2.p.draw(c, w2);
       });
-      const dx = bx - px || 1, dy = by - py, d = Math.hypot(dx, dy), ux = dx / d, uy = clamp(dy / d, -0.5, 0.5), k = F2 < 4 ? F2 / 3 : 1, gr = F2 < 4 ? 5 : Math.max(1, 6 - (F2 - 4) * 0.7);
+      const dx = bx - px || 1, dy = by - py, d2 = Math.hypot(dx, dy), ux = dx / d2, uy = clamp(dy / d2, -0.5, 0.5), k = F2 < 4 ? F2 / 3 : 1, gr = F2 < 4 ? 5 : Math.max(1, 6 - (F2 - 4) * 0.7);
       for (let s = -420 * k; s < 420 * k; s += 1.5) {
         const q = gr * (1 - Math.abs(s) / 440);
         g2.fillStyle = "#0b0813";
@@ -7894,20 +7918,20 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   }
   var isVol = (s) => s === "Música" || s === "Efectos";
   function volume(s, x, y, on, gap) {
-    const k = s === "Música" ? "mus" : "sfx", B12 = x + 56, top = y + 4 - gap / 2, to = (n) => {
+    const k = s === "Música" ? "mus" : "sfx", B12 = x + 56, top2 = y + 4 - gap / 2, to = (n) => {
       setVol(k, n);
       snd("move");
     };
     let touched = false;
-    for (let n = 1; n <= 10; n++) if (tapped(B12 + (n - 1) * 6, top, 6, gap)) {
+    for (let n = 1; n <= 10; n++) if (tapped(B12 + (n - 1) * 6, top2, 6, gap)) {
       to(n);
       touched = true;
     }
-    if (tapped(B12 - 18, top, 18, gap)) {
+    if (tapped(B12 - 18, top2, 18, gap)) {
       to(vol[k] - 1);
       touched = true;
     }
-    if (tapped(B12 + 60, top, 22, gap)) {
+    if (tapped(B12 + 60, top2, 22, gap)) {
       to(vol[k] + 1);
       touched = true;
     }
@@ -7947,13 +7971,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       const on = k === i, V = isVol(s);
       if (!V) text(g, s, x, y + k * gap, { al, col: on ? GOLD2 : INK, out: OUT2 });
       if (on) {
-        const X = al === "c" ? x - (V ? VW2 : textW(s)) / 2 - 24 : x - 24, d = Math.round(Math.sin(U.t * 0.12) * 1.5);
+        const X = al === "c" ? x - (V ? VW2 : textW(s)) / 2 - 24 : x - 24, d2 = Math.round(Math.sin(U.t * 0.12) * 1.5);
         g.fillStyle = "#e8f0ff";
-        g.fillRect(X + d, y + k * gap + 3, 15, 1);
+        g.fillRect(X + d2, y + k * gap + 3, 15, 1);
         g.fillStyle = "#8fa3c8";
-        g.fillRect(X + d, y + k * gap + 4, 10, 1);
+        g.fillRect(X + d2, y + k * gap + 4, 10, 1);
         g.fillStyle = "#e24a58";
-        g.fillRect(X + d - 3, y + k * gap + 2, 3, 3);
+        g.fillRect(X + d2 - 3, y + k * gap + 2, 3, 3);
       }
     });
     return i;
@@ -8043,7 +8067,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           const u = x + 30, v = y + R3(7, 13);
           b.ell(u, v, 10, 3, 2101539);
           b.ell(u, v, 7, 2, 1050906);
-          for (const d of [-1, 1]) b.curve([[u - 22, v], [u, v + 5 * d], [u + 29, v + 2 * d], [u + 40, v + 2 * d]], 0.7, 0.5, 1970467);
+          for (const d2 of [-1, 1]) b.curve([[u - 22, v], [u, v + 5 * d2], [u + 29, v + 2 * d2], [u + 40, v + 2 * d2]], 0.7, 0.5, 1970467);
         }
       }
     }
@@ -8058,8 +8082,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         const h = R3(3, 9);
         b.ell(x, y + 4, 3, h / 2, [s, e, c]);
         if (R3() < 0.45) {
-          const d = R3(-3, 3);
-          b.cap(x, y, x + d, y - R3(1, 4), 1.2, 0.4, c);
+          const d2 = R3(-3, 3);
+          b.cap(x, y, x + d2, y - R3(1, 4), 1.2, 0.4, c);
           b.px(x - 1, y - 1, a);
         }
         if (R3() < 0.3) {
@@ -8137,11 +8161,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.ell(x + i, y + 5, 4, 2, [s, e, c], -0.4);
       b.line(x + i - 3, y + 6, x + i, y + 5, e);
     }
-    for (const d of [1, -1]) {
-      const u = d > 0 ? x + 2 : x + w2 - 3;
-      if (z === "jardin") b.curve([[u, y + 3], [u + 3 * d, y + 10], [u + d, y + 12]], 1.5, 0.5, e);
+    for (const d2 of [1, -1]) {
+      const u = d2 > 0 ? x + 2 : x + w2 - 3;
+      if (z === "jardin") b.curve([[u, y + 3], [u + 3 * d2, y + 10], [u + d2, y + 12]], 1.5, 0.5, e);
       else {
-        b.poly([[u, y + 4], [u + 7 * d, y + 4], [u, y + 11]], [tinta, s, f2]);
+        b.poly([[u, y + 4], [u + 7 * d2, y + 4], [u, y + 11]], [tinta, s, f2]);
         b.rect(u - 1, y, 3, 6, [s, f2, a]);
         b.raw(u, y + 3, tinta);
         if (z === "zocalo" || z === "pasillo") b.cap(u, y + 7, u, y + 10, 0.6, 1.5, c);
@@ -8153,16 +8177,16 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.at(x, y + (abajo ? 0 : 15), 0, 1, abajo ? -1 : 1);
     const n = z === "cocina" ? 3 : 2;
     for (let i = 0; i < n; i++) {
-      const u = n === 3 ? 3 + i * 5 : 4 + 7 * i, d = i ? 1 : -1;
+      const u = n === 3 ? 3 + i * 5 : 4 + 7 * i, d2 = i ? 1 : -1;
       const h = i === 0 && (z === "sotano" || z === "alacena") ? 8 : 10;
-      const t3 = u + (z === "jardin" ? -d * 3 : z === "cocina" || z === "pasillo" ? 0 : d);
+      const t3 = u + (z === "jardin" ? -d2 * 3 : z === "cocina" || z === "pasillo" ? 0 : d2);
       const w2 = n === 3 ? 1 : 2;
       b.poly([[u - w2 - 2, 1], [t3 - 1, -h], [t3, -h - 2], [t3 + 1, -h], [u + w2 + 2, 1]], tinta);
       b.poly([[u - w2, 0], [t3, -h], [u + w2, 0]], oscuro);
       b.line(u, -1, t3, -h, medio);
       b.line(u - w2, -2, t3, -h, claro);
-      if (z === "jardin") b.line(u + d, -4, u + 2 * d, -6, medio);
-      if (z === "sotano" || z === "alacena") b.line(u, -4, u + 3 * d, -6, claro);
+      if (z === "jardin") b.line(u + d2, -4, u + 2 * d2, -6, medio);
+      if (z === "sotano" || z === "alacena") b.line(u, -4, u + 3 * d2, -6, claro);
       if (z === "pasillo") b.ell(u, -1, 2.5, 1.5, [9384781, 16272214, 16758382]);
     }
     if (z === "cocina") b.cap(2, -1, 14, -1, 1.2, 1.2, [oscuro, medio, claro]);
@@ -8183,12 +8207,12 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b.rect(x, y + 12, 16, 4, [tinta, bajo, lateral, 2627115]);
         if (R3() < 0.5) b.rect(x + R3(2, 6), y + 14, R3(2, 7), 1, lateral);
       }
-      for (const d of [-1, 1]) if (!pared(i + d, j)) {
-        const u = d < 0 ? x : x + 15;
-        for (let k = 0; k < 5; k++) b.rect(u - k * d, y, 1, 16, [tinta, d < 0 ? luz3 : bajo, lateral, s, 2627115][k]);
-        if (z === "sotano") b.rect(u - (d < 0 ? 0 : 4) * d, y + (j % 2 ? 1 : 9), 5, 2, tinta);
-        if (z === "jardin") b.ell(u - 4 * d, y + R3(4, 11), 3, 4, [s, lateral, bajo]);
-        else b.rect(u - 2 * d, y + R3(1, 5), 1, R3(2, 8), bajo);
+      for (const d2 of [-1, 1]) if (!pared(i + d2, j)) {
+        const u = d2 < 0 ? x : x + 15;
+        for (let k = 0; k < 5; k++) b.rect(u - k * d2, y, 1, 16, [tinta, d2 < 0 ? luz3 : bajo, lateral, s, 2627115][k]);
+        if (z === "sotano") b.rect(u - (d2 < 0 ? 0 : 4) * d2, y + (j % 2 ? 1 : 9), 5, 2, tinta);
+        if (z === "jardin") b.ell(u - 4 * d2, y + R3(4, 11), 3, 4, [s, lateral, bajo]);
+        else b.rect(u - 2 * d2, y + R3(1, 5), 1, R3(2, 8), bajo);
       }
     }
     for (let j = 0; j < G2.h; j++) for (let i = 0; i < G2.w; i++) {
@@ -8234,9 +8258,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       for (let i = Math.max(0, x - r2); i < Math.min(b.w, x + r2); i++) {
         const q = 1 - ((i - x) ** 2 + v) / (r2 * r2);
         if (q <= 0) continue;
-        const k = q ** 3 * fuerza, p2 = j * b.w + i, d = b.d[p2], a = k + (d >>> 24) / 255 * (1 - k);
+        const k = q ** 3 * fuerza, p2 = j * b.w + i, d2 = b.d[p2], a = k + (d2 >>> 24) / 255 * (1 - k);
         const t3 = k / a, u = 1 - t3;
-        b.d[p2] = 255 * a << 24 | (d >> 16 & 255) * u + azul2 * t3 << 16 | (d >> 8 & 255) * u + verde * t3 << 8 | (d & 255) * u + rojo3 * t3;
+        b.d[p2] = 255 * a << 24 | (d2 >> 16 & 255) * u + azul2 * t3 << 16 | (d2 >> 8 & 255) * u + verde * t3 << 8 | (d2 & 255) * u + rojo3 * t3;
       }
     }
   }
@@ -8279,7 +8303,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.rect(x - r2 / 2, y - h * 0.57, r2 + 3, 11, [7819334, 10648417]);
     for (let i = 0; i < 3; i++) b.rect(x - r2 / 2 + 3, y - h * 0.57 + 3 + i * 2, R3(4, r2 - 3), 1, 5452103);
   }
-  function ventana(b, x, y, r2, luz3 = true) {
+  function ventana2(b, x, y, r2, luz3 = true) {
     b.rect(x - r2 - 2, y - r2 - 3, 2 * r2 + 5, 2 * r2 + 7, 1839912);
     b.rect(x - r2, y - r2 - 1, 2 * r2 + 1, 2 * r2 + 3, luz3 ? [15309142, 13724483, 9912890] : [5588580, 3220802]);
     b.rect(x, y - r2 - 1, 1, 2 * r2 + 3, 3807787);
@@ -8354,7 +8378,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
       b.rect(x - 33, y - 9, 67, 7, metal);
     }
-    for (const d of [-1, 1]) ventana(b, x + d * 18, y - 26, 5, R3() < 0.83);
+    for (const d2 of [-1, 1]) ventana2(b, x + d2 * 18, y - 26, 5, R3() < 0.83);
     b.cap(x, y - 17, x, y - 1, 9, 9, 1708065);
     b.cap(x, y - 17, x, y - 3, 7, 7, nogal);
     b.ell(x + 4, y - 10, 1.4, 1.4, 14193740);
@@ -8378,9 +8402,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       for (let y = R3(47, 80); y < f2.h; y += 157) {
         const u = x + 84;
         f2.at(u, y, R3(-0.14, 0.14));
-        for (let i = -24; i <= 24; i += 4) for (const d of [-1, 1]) {
-          f2.ell(i, d * 17, 1.6, 2, 10121568);
-          if (Math.abs(i) <= 16) f2.ell(24 * d, i, 2, 1.6, 10121568);
+        for (let i = -24; i <= 24; i += 4) for (const d2 of [-1, 1]) {
+          f2.ell(i, d2 * 17, 1.6, 2, 10121568);
+          if (Math.abs(i) <= 16) f2.ell(24 * d2, i, 2, 1.6, 10121568);
         }
         f2.poly([[-24, -17], [24, -17], [24, 17], [-24, 17]], 10121568);
         f2.poly([[-21, -14], [21, -14], [21, 14], [-21, 14]], [12548444, 5788533]);
@@ -8413,15 +8437,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.at(x, y);
     b.poly([[-33, 0], [-28, -10], [-31, -38], [-26, -61], [-13, -71], [-22, -85], [19, -89], [10, -71], [23, -64], [30, -48], [28, -14], [33, 0]], [3678259, 6570058, 9004118, 11174246]);
     b.poly([[-30, -9], [-27, -50], [-19, -60], [-22, -18]], 9725520);
-    for (const d of [-1, 1]) {
-      b.cap(d * 10, -73, d * 16, -83, 1, 3, 7029822);
-      b.cap(d * 28, -8, d * 15, -15, 3, 0.5, 4334905);
+    for (const d2 of [-1, 1]) {
+      b.cap(d2 * 10, -73, d2 * 16, -83, 1, 3, 7029822);
+      b.cap(d2 * 28, -8, d2 * 15, -15, 3, 0.5, 4334905);
     }
     b.cap(-13, -71, 12, -72, 2, 2, 6299704);
     b.ell(0, -35, 18, 22, 5121334);
     b.ell(0, -35, 16, 20, 10843476);
     b.ell(0, -35, 14, 18, 6564408);
-    for (let j = 0; j < 4; j++) for (const d of [-1, 1]) b.ell(4 * d, -29 - 5 * j, 2, 4, 11960144, d * 0.65);
+    for (let j = 0; j < 4; j++) for (const d2 of [-1, 1]) b.ell(4 * d2, -29 - 5 * j, 2, 4, 11960144, d2 * 0.65);
     b.line(0, -24, 0, -46, 12946528);
     b.at();
   }
@@ -8462,7 +8486,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         for (let i = 0; i < 5; i++) {
           const v = t3 + i * 8 + 10, p2 = u + (i % 2 ? 7 : -6);
           m.cap(u, v - 11, p2, v, 1, 4, bronce);
-          for (const d of [-1, 1, 0]) m.ell(p2 + d * 4, v, 4, 6, [4530997, 7622746, 10187881, 12097656], d * -0.32);
+          for (const d2 of [-1, 1, 0]) m.ell(p2 + d2 * 4, v, 4, 6, [4530997, 7622746, 10187881, 12097656], d2 * -0.32);
         }
       }
       tabla(m, y, R3, 20);
@@ -8507,7 +8531,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.line(-13, -16, 8, -14, 1905705, 2);
       b.poly([[-9, -24], [6, -23], [4, -14], [-8, -16]], 2299435);
     } else for (let i = -1; i <= 1; i++) b.ell(-8 + i * 4, -16, 3, 3, 10110544);
-    for (const d of [-1, 1]) b.ell(4 * d, 11, 5, 3, 9385287, -d * 0.5);
+    for (const d2 of [-1, 1]) b.ell(4 * d2, 11, 5, 3, 9385287, -d2 * 0.5);
     b.at();
   }
   var escalera = (f2, m, n, R3) => {
@@ -8517,7 +8541,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       f2.rect(x + 10, 0, 1, f2.h, 3756099);
       for (let y = 0; y < f2.h; y += 24) {
         f2.ell(x + 4, y, 1.5, 4, 3558464);
-        for (const d of [-1, 1]) f2.ell(x + 4 + 2 * d, y + 3, 1, 2, 3558464, d * 0.68);
+        for (const d2 of [-1, 1]) f2.ell(x + 4 + 2 * d2, y + 3, 1, 2, 3558464, d2 * 0.68);
       }
     }
     for (let y = f2.h - 73; y > 0; y -= 213) {
@@ -8623,9 +8647,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (let j = 0; j < 63; j++) f2.raw(u + R3(-68, 68), v + R3(-84, 47), 9612502);
     luna(f2, u + 33, v - 4, 21);
     for (let x = u - 68; x < u + 67; x += 16) f2.rect(x, v + 49, 4, -2, 1119275);
-    for (const d of [-1, 1]) {
-      f2.rect(u + 69 * d, v - 87, 3, 137, 4540530);
-      f2.poly([[u + 71 * d, v - 87], [u + 34 * d, v - 87], [u + 52 * d, v + 1], [u + 68 * d, v + 30]], [1843268, 3684457, 4340322]);
+    for (const d2 of [-1, 1]) {
+      f2.rect(u + 69 * d2, v - 87, 3, 137, 4540530);
+      f2.poly([[u + 71 * d2, v - 87], [u + 34 * d2, v - 87], [u + 52 * d2, v + 1], [u + 68 * d2, v + 30]], [1843268, 3684457, 4340322]);
     }
     f2.rect(u - 2, v - 88, 5, 139, 1909576);
     f2.rect(u - 71, v + 20, 142, 4, 1909576);
@@ -8687,8 +8711,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       n.at();
     }
   };
-  function tela(b, x, y, r2, d) {
-    b.at(x, y, 0, d);
+  function tela(b, x, y, r2, d2) {
+    b.at(x, y, 0, d2);
     const p2 = (i, s) => [Math.cos(i * Math.PI / 12) * s, Math.sin(i * Math.PI / 12) * s];
     for (let i = 0; i <= 6; i++) {
       const [u, v] = p2(i, r2);
@@ -8791,7 +8815,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.poly([[x + 2 - r2, y - h], [x + 2 - r2 * 0.72, y - h - r2 * 0.52], [x + 2, y - h - r2 * 0.74], [x + 2 + r2 * 0.72, y - h - r2 * 0.52], [x + 2 + r2, y - h]], c);
     for (const [u, v, s] of [[-0.5, -0.28, 0.11], [0.05, -0.5, 0.13], [0.5, -0.25, 0.1], [-0.1, -0.17, 0.08]]) b.ell(x + 2 + u * r2, y - h + v * r2, s * r2, s * r2 * 0.7, puntos);
   }
-  var pasto = (b, x, y, h, d, w2, c) => b.curve([[x, y], [x + d * 0.15, y - h * 0.5], [x + d * 0.5, y - h * 0.85], [x + d, y - h]], w2, 0.3, c);
+  var pasto = (b, x, y, h, d2, w2, c) => b.curve([[x, y], [x + d2 * 0.15, y - h * 0.5], [x + d2 * 0.5, y - h * 0.85], [x + d2, y - h]], w2, 0.3, c);
   function maceta(b, x, y, s, c) {
     b.poly([[x - 26 * s, y - 42 * s], [x + 26 * s, y - 42 * s], [x + 19 * s, y], [x - 19 * s, y]], c);
     b.rect(x - 30 * s, y - 50 * s, 60 * s, 10 * s, c);
@@ -8803,11 +8827,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.line(x + 5, y, x + 5, y - h, 3484220, 2);
     b.curve([[x, y], [x - 5, y - h * 0.35], [x + 7, y - h * 0.66], [x + 2, y - h]], 2.4, 1, verde);
     for (let i = 0; i < h / 17; i++) {
-      const Y = y - 14 - i * 17, d = i % 2 ? 1 : -1, X = x + d * R3(14, 25);
+      const Y = y - 14 - i * 17, d2 = i % 2 ? 1 : -1, X = x + d2 * R3(14, 25);
       b.curve([[x + 1, Y], [(x + X) / 2, Y - 5], [X, Y]], 1, 0.6, verde);
-      for (const o of [0, 7, 14]) b.ell(X - d * o * 0.7, Y + (o === 7 ? -4 : 2), 7, 3.6, verde, d * 0.5);
+      for (const o of [0, 7, 14]) b.ell(X - d2 * o * 0.7, Y + (o === 7 ? -4 : 2), 7, 3.6, verde, d2 * 0.5);
       if (R3() < 0.55) {
-        const t3 = X - d * 7;
+        const t3 = X - d2 * 7;
         b.ell(t3, Y + 11, 7, 6.5, [3807280, 6956088, 9845826]);
         b.ell(t3 - 2, Y + 8, 1.6, 1, 12084828);
         b.line(t3 - 3, Y + 5, t3 + 3, Y + 5, 2774594);
@@ -8846,7 +8870,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     f2.rect(hx - 56, hy - 84, 110, 90, [2239318, 1712455]);
     f2.rect(hx + 24, hy - 122, 12, 30, 1514558);
     f2.rect(hx - 68, hy - 85, 132, 3, 3029354);
-    for (const [u, v, l] of [[-34, -60, 1], [0, -60, 0], [34, -60, 0], [-34, -24, 0], [34, -24, 1]]) ventana(f2, hx + u, hy + v, 8, !!l);
+    for (const [u, v, l] of [[-34, -60, 1], [0, -60, 0], [34, -60, 0], [-34, -24, 0], [34, -24, 1]]) ventana2(f2, hx + u, hy + v, 8, !!l);
     f2.rect(hx - 7, hy - 34, 15, 40, 1053742);
     f2.ell(hx - 8, hy - 99, 6, 6, 922160);
     for (const [k, c] of [[0, 1780560], [1, 1451330], [2, 1121590]]) for (let x = -20; x < f2.w + 20; x += R3(13, 27)) f2.ell(x, f2.h - 15 + k * 9, R3(14, 26), R3(13, 32 - k * 6), c);
@@ -8863,8 +8887,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         tomate(m, x + 96, y, 88, R3);
         maceta(m, x + 168, y, 1, [2890290, 4860478, 7093832, 9066064]);
         for (let i = 0; i < 6; i++) {
-          const d = (i - 2.5) * 12;
-          pasto(m, x + 168 + d * 0.3, y - 48, R3(32, 56), d, 2.4, [1388598, 2314314, 3697236]);
+          const d2 = (i - 2.5) * 12;
+          pasto(m, x + 168 + d2 * 0.3, y - 48, R3(32, 56), d2, 2.4, [1388598, 2314314, 3697236]);
         }
         for (const [u, v] of [[-22, -92], [14, -104], [32, -84]]) {
           for (let i = 0; i < 5; i++) m.ell(x + 168 + u + Math.cos(i * 1.257) * 5, y + v + Math.sin(i * 1.257) * 5, 3.6, 3.6, [4864624, 8020640]);
@@ -8878,19 +8902,19 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     const o = [727078, 1058096, 1520698];
     for (let x = -8; x < n.w; x += R3(34, 78)) {
-      const h = R3(90, Math.min(n.h, 260)), d = R3(-46, 46);
-      pasto(n, x, n.h, h, d, 3.6, o);
-      pasto(n, x + 9, n.h, h * 0.66, -d * 0.7, 3, o);
-      pasto(n, x - 8, n.h, h * 0.45, d * 1.2, 2.6, o);
+      const h = R3(90, Math.min(n.h, 260)), d2 = R3(-46, 46);
+      pasto(n, x, n.h, h, d2, 3.6, o);
+      pasto(n, x + 9, n.h, h * 0.66, -d2 * 0.7, 3, o);
+      pasto(n, x - 8, n.h, h * 0.45, d2 * 1.2, 2.6, o);
     }
     for (let x = R3(40, 130); x < n.w; x += R3(230, 360)) {
       hongo(n, x, n.h, R3(42, 78), R3(22, 32), [1971248, 3808832, 5517388], 7103616);
       hongo(n, x + 36, n.h, R3(20, 32), 14, [1971248, 3808832, 5517388], 7103616);
     }
     for (let y = n.h - 250; y > -60; y -= 200) for (let x = R3(60); x < n.w; x += R3(190, 320)) {
-      const d = R3() < 0.5 ? -1 : 1;
-      n.curve([[x, y - 60], [x + d * 24, y], [x + d * 10, y + 50], [x + d * 40, y + 96]], 2.6, 1, o);
-      for (let i = 0; i < 5; i++) n.ell(x + d * (16 + i % 2 * 15), y - 32 + i * 26, 12, 5.5, o, d * (i % 2 ? 0.5 : -0.5));
+      const d2 = R3() < 0.5 ? -1 : 1;
+      n.curve([[x, y - 60], [x + d2 * 24, y], [x + d2 * 10, y + 50], [x + d2 * 40, y + 96]], 2.6, 1, o);
+      for (let i = 0; i < 5; i++) n.ell(x + d2 * (16 + i % 2 * 15), y - 32 + i * 26, 12, 5.5, o, d2 * (i % 2 ? 0.5 : -0.5));
     }
   };
   var cueva = (f2, m, n, R3) => {
@@ -8907,11 +8931,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     const raiz = [2364970, 3941942, 5782082];
     for (let x = R3(40); x < m.w; x += R3(60, 120)) {
-      const h = R3(m.h * 0.3, m.h * 0.8), d = R3(-40, 40);
-      m.curve([[x, -5], [x + d * 0.4, h * 0.4], [x - d * 0.3, h * 0.7], [x + d, h]], 5, 0.6, raiz);
+      const h = R3(m.h * 0.3, m.h * 0.8), d2 = R3(-40, 40);
+      m.curve([[x, -5], [x + d2 * 0.4, h * 0.4], [x - d2 * 0.3, h * 0.7], [x + d2, h]], 5, 0.6, raiz);
       for (let i = 0; i < 3; i++) {
         const v = h * (0.25 + i * 0.22);
-        m.curve([[x + d * 0.2, v], [x + R3(-20, 20), v + 14], [x + R3(-46, 46), v + 30]], 1.8, 0.4, raiz);
+        m.curve([[x + d2 * 0.2, v], [x + R3(-20, 20), v + 14], [x + R3(-46, 46), v + 30]], 1.8, 0.4, raiz);
       }
     }
     for (const y of niveles(m, 168, 24)) for (let x = R3(20, 90); x < m.w; x += R3(120, 210)) {
@@ -8952,13 +8976,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b.at();
       }
     }
-    for (const d of [-1, 1]) for (let y = R3(30); y < h; y += R3(140, 250)) {
-      const x = d === 1 ? 0 : w2 - 1;
+    for (const d2 of [-1, 1]) for (let y = R3(30); y < h; y += R3(140, 250)) {
+      const x = d2 === 1 ? 0 : w2 - 1;
       if (z === "jardin") {
-        b.cap(x, y + 51, x + d * 7, y - 16, 3, 1, c);
-        for (let i = 0; i < 4; i++) b.ell(x + 9 * d, y + i * 11, 12, 4, c, -d * 0.58);
+        b.cap(x, y + 51, x + d2 * 7, y - 16, 3, 1, c);
+        for (let i = 0; i < 4; i++) b.ell(x + 9 * d2, y + i * 11, 12, 4, c, -d2 * 0.58);
       } else {
-        b.curve([[x, y - 30], [x + d * 6, y], [x, y + 37]], 4, 3, c);
+        b.curve([[x, y - 30], [x + d2 * 6, y], [x, y + 37]], 4, 3, c);
         b.ell(x, y, 13, 6, c);
       }
     }
@@ -9006,14 +9030,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (q <= 0) continue;
       const a = Math.floor(q * q * k * 26 + ((i ^ j) & 1) * 0.5) / 26;
       if (a <= 0) continue;
-      const p2 = i + j * b.w, d = b.d[p2], n = a + (d >>> 24) / 255 * (1 - a), t3 = a / n, u = 1 - t3;
-      b.d[p2] = Math.round(255 * n) << 24 | (d >> 16 & 255) * u + B12 * t3 << 16 | (d >> 8 & 255) * u + G2 * t3 << 8 | (d & 255) * u + R3 * t3;
+      const p2 = i + j * b.w, d2 = b.d[p2], n = a + (d2 >>> 24) / 255 * (1 - a), t3 = a / n, u = 1 - t3;
+      b.d[p2] = Math.round(255 * n) << 24 | (d2 >> 16 & 255) * u + B12 * t3 << 16 | (d2 >> 8 & 255) * u + G2 * t3 << 8 | (d2 & 255) * u + R3 * t3;
     }
   }
   function estrella(b, x, y, r2, c) {
     b.poly(Array.from({ length: 10 }, (_, i) => {
-      const a = i * Math.PI / 5, d = i % 2 ? r2 * 0.47 : r2;
-      return [x + d * Math.sin(a), y - d * Math.cos(a)];
+      const a = i * Math.PI / 5, d2 = i % 2 ? r2 * 0.47 : r2;
+      return [x + d2 * Math.sin(a), y - d2 * Math.cos(a)];
     }), c);
   }
   function caja(b, x, y, w2, h, rot = 0) {
@@ -9052,8 +9076,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
     }
   }
-  function red(b, x, y, d, r2, c) {
-    b.at(x, y, 0, d, 1);
+  function red(b, x, y, d2, r2, c) {
+    b.at(x, y, 0, d2, 1);
     const p2 = (a, s) => [Math.cos(a * 0.314) * s, Math.sin(a * 0.314) * s * 0.78];
     for (let i = 0; i <= 5; i++) {
       const [u, v] = p2(i, r2);
@@ -9637,17 +9661,17 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.px(-1, -65, c[3]);
     }
     b.at();
-    for (const [d, k] of [[73, 3], [70, 1], [59, 3], [57, 0]]) arco(b, x, y, d * s, c[k]);
-    for (const [d, k] of [[22, 0], [20, 3], [18, 1], [12, 2], [8, 0]]) b.ell(x, y, s * d, s * d, c[k]);
+    for (const [d2, k] of [[73, 3], [70, 1], [59, 3], [57, 0]]) arco(b, x, y, d2 * s, c[k]);
+    for (const [d2, k] of [[22, 0], [20, 3], [18, 1], [12, 2], [8, 0]]) b.ell(x, y, s * d2, s * d2, c[k]);
     arco(b, x, y, r2 * 0.15, c[3], 3.2, 1.8);
   }
   function hora(b, x, y, a, t3) {
     b.at(x, y, a);
     let u = -t3.length * 5;
     for (const k of t3) {
-      const c = 11698807, d = 8147806;
+      const c = 11698807, d2 = 8147806;
       b.line(u + 1, -8, u + 8, -8, c);
-      b.line(u + 1, 8, u + 8, 8, d);
+      b.line(u + 1, 8, u + 8, 8, d2);
       if (k === "I") b.line(u + 4, -8, u + 4, 7, c, 2);
       else {
         b.line(u + 1, -8, u + (k === "X" ? 8 : 5), 7, c, 2);
@@ -9663,9 +9687,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (let j = 0; j < 5; j++) {
       const v = R3(f2.h), p2 = R3(6.28), t3 = R3(0.01, 0.024);
       for (let u = 0; u < f2.w; u++) {
-        const h = v + 31 * Math.sin(u * t3 + p2) - u * 0.11, d = Math.floor(18 + 11 * Math.sin(u * t3 * 1.7 + p2));
-        f2.rect(u, h, 1, d, [1773625, 2625613, 3348572, 4399468]);
-        if (u % 15 === 0) f2.rect(u, h + d, 1, R3(8), 2363459);
+        const h = v + 31 * Math.sin(u * t3 + p2) - u * 0.11, d2 = Math.floor(18 + 11 * Math.sin(u * t3 * 1.7 + p2));
+        f2.rect(u, h, 1, d2, [1773625, 2625613, 3348572, 4399468]);
+        if (u % 15 === 0) f2.rect(u, h + d2, 1, R3(8), 2363459);
       }
     }
     for (let i = 0; i < f2.w * f2.h / 140; i++) {
@@ -9757,20 +9781,20 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       return c[[0, 4, 4, 3, 3, 2, 1, 0][y]];
     }
     if (z === "reloj") {
-      const d = Math.abs(u - 6) + Math.abs(y - 5);
-      if (y > 2 && y < 8) return d === 2 ? c[3] : !d ? 13207231 : c[0];
+      const d2 = Math.abs(u - 6) + Math.abs(y - 5);
+      if (y > 2 && y < 8) return d2 === 2 ? c[3] : !d2 ? 13207231 : c[0];
       return c[[0, x % 37 < 11 ? 4 : 3, 1, 0, 0, 0, 0, 0, 2, 0][y]];
     }
     if (!alt && z !== "atico") {
       if (y === 1) return c[x % 3 ? 4 : 3];
       if (z === "costurero") {
-        const d2 = Math.abs(u - 6) + Math.abs(y - 5);
+        const d3 = Math.abs(u - 6) + Math.abs(y - 5);
         if (y === 8) return x % 5 < 3 ? c[4] : c[1];
-        return d2 === 5 || d2 === 6 ? c[2] : y > 7 ? c[0] : c[3];
+        return d3 === 5 || d3 === 6 ? c[2] : y > 7 ? c[0] : c[3];
       }
       if (z === "dormitorio") return y === 7 ? c[1] : y > 7 ? c[0] : c[2 + Number((x + (x % 6 < 3 ? y : -y) + 12) % 3 === 0) + Number(y < 4)];
-      const d = Math.abs(u - 6) + Math.abs(y - 4);
-      return y === 7 || d === 2 ? c[4] : d < 2 ? c[1] : y < 7 ? c[2] : c[0];
+      const d2 = Math.abs(u - 6) + Math.abs(y - 4);
+      return y === 7 || d2 === 2 ? c[4] : d2 < 2 ? c[1] : y < 7 ? c[2] : c[0];
     }
     if (z === "dormitorio") return [0, c[3], c[1], 13802102, 12419437, 10051674, 5714501, c[2], c[1], c[0]][y];
     if (j === 0 && y < 7) return c[1];
@@ -9784,9 +9808,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (const x of [4, 12]) {
       const a = x + (x === 4 ? -1 : 1), h = x === 4 ? 12 : 10;
       b.poly([[x - 4, -1], [a - 1, h], [a, h + 2], [a + 1, h], [x + 4, -1]], tinta2);
-      const d = pin ? 1 : 3;
-      b.poly([[x - d, -1], [a, h + 1], [x + d, -1]], madera ? 11622467 : oro4 ? 13399854 : 6651823);
-      b.poly([[x - d, -1], [a, h + 1], [x, -1]], madera || oro4 ? 16766866 : 12185590);
+      const d2 = pin ? 1 : 3;
+      b.poly([[x - d2, -1], [a, h + 1], [x + d2, -1]], madera ? 11622467 : oro4 ? 13399854 : 6651823);
+      b.poly([[x - d2, -1], [a, h + 1], [x, -1]], madera || oro4 ? 16766866 : 12185590);
       b.line(x - 1, 5, a, h, 16775909);
       if (pin || oro4) {
         b.ell(x, 1, 3, 3, tinta2);
@@ -9827,31 +9851,31 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         if (k === "=") pasarela(b, z, X, Y, !x || g2.at(x - 1, y) !== "=", x === g2.w - 1 || g2.at(x + 1, y) !== "=");
         if (k === "^" || k === "v") puas2(b, z, X, Y, k === "v");
         if (k !== "#") continue;
-        const top = !g2.solid(x, y - 1), bottom = !g2.solid(x, y + 1), left = !g2.solid(x - 1, y), right = !g2.solid(x + 1, y);
+        const top2 = !g2.solid(x, y - 1), bottom = !g2.solid(x, y + 1), left = !g2.solid(x - 1, y), right = !g2.solid(x + 1, y);
         const tl = !g2.solid(x - 1, y - 1), tr2 = !g2.solid(x + 1, y - 1), bl = !g2.solid(x - 1, y + 1), br = !g2.solid(x + 1, y + 1);
-        if (top && (!x || left || !tl || g2.at(x - 1, y) !== "#")) alt = R3() < 0.46;
-        const c = pal[z][top && alt ? 1 : 0], depth = z === "bano" ? 8 : z === "atico" || alt && z !== "dormitorio" && z !== "reloj" ? 9 : 10;
+        if (top2 && (!x || left || !tl || g2.at(x - 1, y) !== "#")) alt = R3() < 0.46;
+        const c = pal[z][top2 && alt ? 1 : 0], depth = z === "bano" ? 8 : z === "atico" || alt && z !== "dormitorio" && z !== "reloj" ? 9 : 10;
         for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
-          const u = i < 8 ? i : 15 - i, v = j < 8 ? j : 15 - j, side = i < 8 ? left : right, end2 = j < 8 ? top : bottom;
+          const u = i < 8 ? i : 15 - i, v = j < 8 ? j : 15 - j, side = i < 8 ? left : right, end2 = j < 8 ? top2 : bottom;
           const diag = j < 8 ? i < 8 ? tl : tr2 : i < 8 ? bl : br;
           const corner = side && end2, inner = !side && !end2 && diag;
           if (corner && u + v < 2) continue;
           const s = side ? u - (corner ? Math.max(0, 2 - v) : 0) : inner ? u + v : 32;
-          const t3 = top ? j - (corner && j < 8 ? Math.max(0, 2 - u) : 0) : inner && j < 8 ? j + u * 2 + 1 : 32;
-          const d = bottom ? 15 - j - (corner && j >= 8 ? Math.max(0, 2 - u) : 0) : inner && j >= 8 ? v + u : 32;
+          const t3 = top2 ? j - (corner && j < 8 ? Math.max(0, 2 - u) : 0) : inner && j < 8 ? j + u * 2 + 1 : 32;
+          const d2 = bottom ? 15 - j - (corner && j >= 8 ? Math.max(0, 2 - u) : 0) : inner && j >= 8 ? v + u : 32;
           let color;
           if (t3 < depth && (s > 0 || t3 < 2)) color = superficie(z, c, alt, X + i, t3);
-          else if (s < 4 || d < 3) color = !d ? tinta2 : d === 1 ? c[1] : s === 0 ? c[i < 8 ? 2 : 1] : s === 1 ? c[1] : c[0];
+          else if (s < 4 || d2 < 3) color = !d2 ? tinta2 : d2 === 1 ? c[1] : s === 0 ? c[i < 8 ? 2 : 1] : s === 1 ? c[1] : c[0];
           else color = interior(z, X + i, Y + j);
           b.raw(X + i, Y + j, color);
         }
-        if ((left || right) && z === "bano" && !top) {
+        if ((left || right) && z === "bano" && !top2) {
           const a2 = X + (left ? 1 : 11);
           b.rect(a2, Y, 4, 16, 1982548);
           b.rect(a2 + 1, Y, 1, 16, 4551818);
           if (y % 2) b.rect(a2 - 1, Y + 6, 6, 4, [1386045, 5541015]);
         }
-        if (!top) continue;
+        if (!top2) continue;
         if ((z === "atico" || alt && (z === "living" || z === "costurero")) && R3() < 0.44) {
           b.ell(X + 7, Y + 4, 1.8, 1.8, c[1]);
           b.rect(X + 6, Y + 3, 2, 1, 15841937);
@@ -9911,10 +9935,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b.at();
       }
     }
-    for (const d of [-1, 1]) for (let y = R3(40); y < h; y += R3(160, 270)) {
-      const x = d === 1 ? 0 : w2 - 1;
+    for (const d2 of [-1, 1]) for (let y = R3(40); y < h; y += R3(160, 270)) {
+      const x = d2 === 1 ? 0 : w2 - 1;
       if (z === "reloj") cadena(b, x, y - 40, 90, [c, c, c, c]);
-      else b.curve([[x, y - 34], [x + d * 7, y], [x, y + 40]], 4, 3, c);
+      else b.curve([[x, y - 34], [x + d2 * 7, y], [x, y + 40]], 4, 3, c);
     }
   }
   function zona2(z, name, mus, map2, amb, amc, liquid) {
@@ -10073,9 +10097,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.open = 0.12 + Math.abs(Math.sin(n * 0.3)) * 0.55;
       if (n > 46 && n < 120 && n % 11 === 0) w2.snd("clink");
       if (n > 62) {
-        const d = w2.p.x < b.x ? 1 : -1;
-        b.a += (-1.57 + d * 0.5 + (b.a > 0 ? 0 : 0) - b.a) * 0.1;
-        b.x += d * (n - 62) * 0.05;
+        const d2 = w2.p.x < b.x ? 1 : -1;
+        b.a += (-1.57 + d2 * 0.5 + (b.a > 0 ? 0 : 0) - b.a) * 0.1;
+        b.x += d2 * (n - 62) * 0.05;
         b.y -= (n - 62) * 0.075;
       }
     },
@@ -10086,29 +10110,29 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         return;
       }
       b.state = "rise";
-      const d = lejos(b, w2);
-      b.face = d;
+      const d2 = lejos(b, w2);
+      b.face = d2;
       if (n === 22) w2.snd("throw");
       b.y -= Math.min(2.1, (n - 22) * 0.05);
-      b.x += d * Math.max(0, n - 50) * 0.03;
+      b.x += d2 * Math.max(0, n - 50) * 0.03;
       if (n % 24 === 0 && n < 110) w2.snd("dash");
       if (n % 5 === 0 && n < 105) w2.fx(2, b.x + Math.sin(n) * 24, b.y + 8, [15259832, 16774364, 10516560], 0.8, 0.012, 90);
     },
     reflejo(b, w2, n) {
-      const p2 = w2.p, d = p2.x - b.x;
+      const p2 = w2.p, d2 = p2.x - b.x;
       b.hid = false;
       b.cl = [];
       b.y = Math.min(FY, b.y + 3);
-      b.face = d < 0 ? -1 : 1;
+      b.face = d2 < 0 ? -1 : 1;
       if (n < 104) {
         b.state = "idle";
-        const v = n < 16 || Math.abs(d) < 5 ? 0 : clamp(Math.abs(d) / Math.max(8, 84 - n), 0.7, 5);
+        const v = n < 16 || Math.abs(d2) < 5 ? 0 : clamp(Math.abs(d2) / Math.max(8, 84 - n), 0.7, 5);
         b.vx = v * b.face;
         b.x += b.vx;
         b.run += v * 0.17;
-        p2.face = d < 0 ? 1 : -1;
+        p2.face = d2 < 0 ? 1 : -1;
       }
-      if (n === 104 || n > 60 && n < 104 && Math.abs(d) < 5 && !b.harmless) {
+      if (n === 104 || n > 60 && n < 104 && Math.abs(d2) < 5 && !b.harmless) {
         b.harmless = true;
         if (b.state === "ido") return;
         b.state = "ido";
@@ -10415,9 +10439,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     /** Movimiento volador con inercia hacia un punto; choca con las paredes. */
     fly(f2, tx, ty, v, k = 0.05) {
-      const dx = tx - this.x, dy = ty - (this.y - this.h / 2), d = Math.hypot(dx, dy) || 1;
-      this.vx += (dx / d * v - this.vx) * k;
-      this.vy += (dy / d * v - this.vy) * k;
+      const dx = tx - this.x, dy = ty - (this.y - this.h / 2), d2 = Math.hypot(dx, dy) || 1;
+      this.vx += (dx / d2 * v - this.vx) * k;
+      this.vy += (dy / d2 * v - this.vy) * k;
       const m = f2.slide(this, this.vx, this.vy);
       if (m.wall) this.vx *= -0.6;
       if (m.ground || m.roof) this.vy *= -0.6;
@@ -10515,9 +10539,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     hookAt(p2) {
       let best = null, s = 1e9;
       for (const r2 of this.rings) {
-        const dx = r2.x - p2.x, dy = r2.y - (p2.y - 9), d = Math.hypot(dx, dy);
-        if (d > 132 || d < 22 || dy > 30) continue;
-        const q = d + (Math.abs(dx) > 10 && Math.sign(dx) !== p2.face ? 90 : 0);
+        const dx = r2.x - p2.x, dy = r2.y - (p2.y - 9), d2 = Math.hypot(dx, dy);
+        if (d2 > 132 || d2 < 22 || dy > 30) continue;
+        const q = d2 + (Math.abs(dx) > 10 && Math.sign(dx) !== p2.face ? 90 : 0);
         if (q < s && this.grid?.clear(p2.x, p2.y - 9, r2.x, r2.y)) {
           s = q;
           best = r2;
@@ -10764,9 +10788,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     /** Devuelve un proyectil de vuelta por donde vino. */
     bounce(q) {
       q.own = true;
-      const v = Math.max(4.5, Math.hypot(q.vx, q.vy) * 1.5), e = this.foes.slice().sort((a, b) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(b.x - q.x, b.y - q.y))[0], d = e ? Math.hypot(e.x - q.x, e.y - 8 - q.y) || 1 : 1;
-      q.vx = e && d < 260 ? (e.x - q.x) / d * v : this.p.face * v;
-      q.vy = e && d < 260 ? (e.y - 8 - q.y) / d * v : 0;
+      const v = Math.max(4.5, Math.hypot(q.vx, q.vy) * 1.5), e = this.foes.slice().sort((a, b) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(b.x - q.x, b.y - q.y))[0], d2 = e ? Math.hypot(e.x - q.x, e.y - 8 - q.y) || 1 : 1;
+      q.vx = e && d2 < 260 ? (e.x - q.x) / d2 * v : this.p.face * v;
+      q.vy = e && d2 < 260 ? (e.y - 8 - q.y) / d2 * v : 0;
       q.g = 0;
       q.life = 90;
       q.t = 0;
@@ -10905,10 +10929,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       const p2 = this.p, mag = this.S.worn.includes("iman");
       for (const c of this.coins) {
         c.t++;
-        const dx = p2.x - c.x, dy = p2.y - 7 - c.y, d = Math.hypot(dx, dy);
-        if (c.t > 18 && d < (mag ? 110 : 26)) {
-          c.vx += dx / d * 0.6;
-          c.vy += dy / d * 0.6;
+        const dx = p2.x - c.x, dy = p2.y - 7 - c.y, d2 = Math.hypot(dx, dy);
+        if (c.t > 18 && d2 < (mag ? 110 : 26)) {
+          c.vx += dx / d2 * 0.6;
+          c.vy += dy / d2 * 0.6;
           c.vx *= 0.92;
           c.vy *= 0.92;
         } else c.vy += 0.2;
@@ -10921,7 +10945,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         }
         if (m.wall) c.vx *= -0.6;
         if (m.roof) c.vy = 0;
-        if (c.t > 14 && d < 13 && this.phase !== "lose") {
+        if (c.t > 14 && d2 < 13 && this.phase !== "lose") {
           c.t = 1e9;
           this.S.btn += c.v;
           this.snd("coin");
@@ -10979,9 +11003,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (!b) {
         b = new Buf(44, 30, 22, 24);
         const s = (Math.floor(this.leg) & 3) * 1.57;
-        for (let i = 0; i < 3; i++) for (const d of [0, 1]) {
-          const x = -3 + i * 4, q = Math.sin(s + i * 2 + d * 3.1) * 2;
-          b.curve([[x, -5], [x + (i - 1) * 3 + q * 0.5, -7], [x + (i - 1) * 5 + q, 0]], 0.9, 0.5, d ? 3807248 : 6958104);
+        for (let i = 0; i < 3; i++) for (const d2 of [0, 1]) {
+          const x = -3 + i * 4, q = Math.sin(s + i * 2 + d2 * 3.1) * 2;
+          b.curve([[x, -5], [x + (i - 1) * 3 + q * 0.5, -7], [x + (i - 1) * 5 + q, 0]], 0.9, 0.5, d2 ? 3807248 : 6958104);
         }
         b.ell(-8, -7, 6.4, 4.8, [4855824, 9057312, 13131832, 15769696], -0.15);
         b.ell(0, -6, 3.4, 3, [6956056, 11028520]);
@@ -11050,8 +11074,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   }
   function patas(b, i, c) {
     for (let j = -1; j <= 1; j++) {
-      const x = j * 4, d = ola[i + j + 1 & 3];
-      b.curve([[x, -5], [x + j * 3, -5 - d], [x + j * 5 + d * 2, -1 - Math.max(0, d)]], 1, 0.65, c);
+      const x = j * 4, d2 = ola[i + j + 1 & 3];
+      b.curve([[x, -5], [x + j * 3, -5 - d2], [x + j * 5 + d2 * 2, -1 - Math.max(0, d2)]], 1, 0.65, c);
     }
   }
   var cuca = (b, s, i, q) => {
@@ -11130,9 +11154,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.cap(1, -4, 5 + q, -7, 3, 3.6, verde);
     b.line(-6 - q, -6 - q, -4 - q, -8 - q, luz);
     for (let j = 0; j < 3; j++) b.ell(-6 + j * 3, -4 - ola[i + j & 3], 1, 1, 4613703);
-    for (const d of [-1, 1]) {
-      const x = 5 + q + d * 2, y = -12 + d + q;
-      b.cap(5 + d + q, -7, x, y, 1.1, 0.7, verde);
+    for (const d2 of [-1, 1]) {
+      const x = 5 + q + d2 * 2, y = -12 + d2 + q;
+      b.cap(5 + d2 + q, -7, x, y, 1.1, 0.7, verde);
       ojo(b, x, y, s);
     }
     b.px(6 + q, -6, tinta3);
@@ -11140,14 +11164,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.px(-10 + q, -2, 14548912);
   };
   var corcho = (b, s, i, q) => {
-    const bajo = s === "aviso" || s === "caida", sube = s === "salto", baja = s === "baja";
-    const y = bajo ? -2 : sube ? -7 : baja ? -4 : -5 + q;
-    for (const d of [-1, 1]) {
-      const x = (bajo ? 7 : sube ? 3 : 5) * d, h = baja ? -3 : -1;
-      b.curve([[d * 3, y - 1], [d * 6, y + 1], [x, h]], 1.25, 0.8, 11160374);
+    const bajo = s === "aviso" || s === "caida", sube = s === "salto", baja2 = s === "baja";
+    const y = bajo ? -2 : sube ? -7 : baja2 ? -4 : -5 + q;
+    for (const d2 of [-1, 1]) {
+      const x = (bajo ? 7 : sube ? 3 : 5) * d2, h = baja2 ? -3 : -1;
+      b.curve([[d2 * 3, y - 1], [d2 * 6, y + 1], [x, h]], 1.25, 0.8, 11160374);
       b.ell(x + 1, h, 2.5, 1.15, oro2);
     }
-    b.at(bajo ? q : 0, y, sube ? -0.21 : baja ? 0.2 : 0, bajo ? 1.17 : 1, bajo ? 0.68 : 1);
+    b.at(bajo ? q : 0, y, sube ? -0.21 : baja2 ? 0.2 : 0, bajo ? 1.17 : 1, bajo ? 0.68 : 1);
     const c = [7484716, 11689522, 14258510, 16762748];
     b.ell(0, -1, 6, 2, c);
     b.poly([[-7, -14], [7, -14], [6, 0], [-6, 0]], c);
@@ -11158,10 +11182,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.ell(-1, -15, 2.7, 1.3, 9976370);
     b.line(-3, -15, 0, -16, 7616577);
     for (const [x, h] of [[-5, -10], [-3, -3], [4, -11], [2, -2], [-5, -4], [4, -4], [0, -11]]) b.px(x, h, 8143407);
-    for (const d of [-1, 1]) {
-      b.ell(1 + d * 2.6, -8, 1.25, bajo ? 1 : 2.4, tinta3);
-      b.px(d * 2.6 + 1, -9, luz);
-      if (bajo) b.line(1 + d * 4, -11, 1 + d, -9, tinta3);
+    for (const d2 of [-1, 1]) {
+      b.ell(1 + d2 * 2.6, -8, 1.25, bajo ? 1 : 2.4, tinta3);
+      b.px(d2 * 2.6 + 1, -9, luz);
+      if (bajo) b.line(1 + d2 * 4, -11, 1 + d2, -9, tinta3);
     }
     b.ell(1, -4, sube ? 1.6 : 1, sube ? 1.6 : 0.7, tinta3);
   };
@@ -11176,7 +11200,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var mosca = (b, s, i, q) => {
     const cae = s === "ataque", carga = s === "aviso";
     b.at(carga ? q : 0, -6, carga ? -0.36 : 0, cae ? 1.1 : 1, carga ? 1.15 : 1);
-    for (const d of [-1, 1]) b.curve([[1, 1], [3 * d, 4], [4 * d + q - 2, 6]], 0.85, 0.6, 8938906);
+    for (const d2 of [-1, 1]) b.curve([[1, 1], [3 * d2, 4], [4 * d2 + q - 2, 6]], 0.85, 0.6, 8938906);
     b.ell(-3, 0, 5, 4, [2234935, 4208231, 6448028, 10130384], -0.25);
     b.line(-5, -2, -4, 2, 2696e3);
     b.px(-6, 0, 12894951);
@@ -11196,8 +11220,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var avispa = (b, s, i, q) => {
     const lanza = s === "ataque" || s === "aviso" || s === "aturdido", clava = s === "aturdido";
     b.at(s === "aviso" ? q : 0, -6, clava ? q * 0.12 : 0, 1, 1, 9, 0);
-    const x = lanza ? 4 : -5, y = lanza ? 0 : 1, d = lanza ? 1 : -1;
-    b.cap(x + d * 4, y, x + d * 12, y + (lanza ? 0 : 4), 2, 0.55, acero);
+    const x = lanza ? 4 : -5, y = lanza ? 0 : 1, d2 = lanza ? 1 : -1;
+    b.cap(x + d2 * 4, y, x + d2 * 12, y + (lanza ? 0 : 4), 2, 0.55, acero);
     b.ell(x, y, 7.5, 5.4, [8925736, 13003296, 16756512, 16768845, luz]);
     for (const j of [-1, 1]) b.cap(x + j * 2 - 1, y - 4, x + j * 2 + 1, y + 4, 1.35, 1.5, [tinta3, 3744568, 5913412]);
     b.line(x - 3, y - 4, x - 1, y - 4, luz);
@@ -11215,31 +11239,31 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const cae = s === "ataque", carga = s === "aviso", descansa = s === "reposo";
     const violeta = [2627889, 4860245, 8210570, 11369154, 15248348];
     b.at(0, descansa ? -5 : -8, 0, cae ? 0.88 : 1, descansa ? 0.7 : 1);
-    for (const d of [-1, 1]) for (let j = 0; j < 4; j++) {
-      const w2 = ola[i + j & 3], x = d * (8 + j), y = -10 + j * 4 + w2;
-      b.curve([[d * 3, -2 + j], [x, y], [x + 2 * d, y + (cae ? -4 : carga ? 2 : 5)]], 1.25, 0.65, violeta);
+    for (const d2 of [-1, 1]) for (let j = 0; j < 4; j++) {
+      const w2 = ola[i + j & 3], x = d2 * (8 + j), y = -10 + j * 4 + w2;
+      b.curve([[d2 * 3, -2 + j], [x, y], [x + 2 * d2, y + (cae ? -4 : carga ? 2 : 5)]], 1.25, 0.65, violeta);
       b.px(x, y, 16102846);
     }
     b.ell(0, -3, 6.6, 6.7, violeta);
     b.poly([[-3, -8], [3, -8], [0, -4]], 16738395);
     b.px(0, -7, luz);
     b.ell(0, 2, 6, 5, [2103086, 3875912, 5781607]);
-    for (const d of [-1, 1]) {
-      b.ell(d * 4, -1, 1.25, 1.25, 16741709);
-      b.ell(d * 2, 2, 1.65, carga ? 2.35 : 1.7, carga ? 16734022 : 16760160);
-      b.px(d * 2, 3, tinta3);
-      b.px(d * 2, 1, luz);
-      b.cap(d * 3, 5, d * 2, cae ? 10 : 7, 1.15, 0.55, acero);
+    for (const d2 of [-1, 1]) {
+      b.ell(d2 * 4, -1, 1.25, 1.25, 16741709);
+      b.ell(d2 * 2, 2, 1.65, carga ? 2.35 : 1.7, carga ? 16734022 : 16760160);
+      b.px(d2 * 2, 3, tinta3);
+      b.px(d2 * 2, 1, luz);
+      b.cap(d2 * 3, 5, d2 * 2, cae ? 10 : 7, 1.15, 0.55, acero);
     }
   };
   var ratero = (b, s, i, q) => {
-    const tira = s === "ataque", carga = s === "aviso", mal = s === "aturdido", abierto = mal || s === "reposo";
+    const tira = s === "ataque", carga = s === "aviso", mal = s === "aturdido", abierto2 = mal || s === "reposo";
     const pelo = [2564661, 4800594, 8416119, 11639447], rosa = [9060434, 14119542, 16759193], tela3 = [2498124, 3617653, 5331376, 8757487];
     const x = tira ? 4 : carga ? -3 : 0, y = mal ? 5 : tira || carga ? 2 : Math.abs(q);
     b.curve([[-4, -7], [-10, -3], [-16, -4 + q], [-20, -10 + q * 2]], 1.3, 0.55, rosa);
-    for (const d of [-1, 1]) {
-      const p2 = (tira ? 9 : carga ? 6 : 4 + q * 2) * d;
-      b.cap(d * 3, -7, p2, -2, 2.2, 1.4, pelo);
+    for (const d2 of [-1, 1]) {
+      const p2 = (tira ? 9 : carga ? 6 : 4 + q * 2) * d2;
+      b.cap(d2 * 3, -7, p2, -2, 2.2, 1.4, pelo);
       b.ell(p2 + 1, -1.5, 3, 1.45, rosa);
     }
     b.at(x, y);
@@ -11260,15 +11284,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.ell(-5, -22, 2.6, 2.9, rosa);
     ojo(b, 4, -20, s);
     b.line(1, -22, 6, -21, tinta3);
-    const hx = tira ? 12 : carga ? -1 : abierto ? 5 : 9, hy = abierto ? -8 : -11;
+    const hx = tira ? 12 : carga ? -1 : abierto2 ? 5 : 9, hy = abierto2 ? -8 : -11;
     b.at();
     b.cap(x + 1, -13 + y, hx, hy, 1.8, 1.6, pelo);
-    b.at(hx, hy, abierto ? 0.36 : carga || tira ? 0 : -0.74);
+    b.at(hx, hy, abierto2 ? 0.36 : carga || tira ? 0 : -0.74);
     b.cap(-5, 0, 12, 0, 1.1, 0.9, acero);
     b.line(12, -2, 12, 2, acero[2]);
     for (const j of [-2, 0, 2]) b.line(12, j, 19, j, acero[3]);
     b.ell(0, 0, 2, 2, rosa);
-    b.at(tira ? -5 : abierto ? -6 : 8, abierto ? -5 : tira ? -10 : -8, abierto ? -0.94 : 0.1, 1, 0.9);
+    b.at(tira ? -5 : abierto2 ? -6 : 8, abierto2 ? -5 : tira ? -10 : -8, abierto2 ? -0.94 : 0.1, 1, 0.9);
     b.ell(-2, 0, 5.5, 8.7, acero);
     for (let j = -6; j <= 6; j += 2) b.line(-6 + Math.abs(j) * 0.25, j, -3, j, 3552852);
     b.ell(0, 0, 5.7, 8.7, oro2);
@@ -11289,11 +11313,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     b.ell(0, -6, 7.5, 6.8, fuego);
     b.ell(0, -5, 6.7, 5.5, [2758962, 4988210, 8594488, 12924962]);
-    for (const d of [-1, 1]) {
-      b.ell(d * 3, -6, 1.4, bajo ? 1 : 2.2, 16757040);
-      b.line(d * 3, -7, d * 3, -6, 16776379);
-      b.line(d * 6, -5, d * 5, -3, 16733744);
-      b.ell(d * 4, salta ? -2 : 0, 2.2, 1.3, fuego);
+    for (const d2 of [-1, 1]) {
+      b.ell(d2 * 3, -6, 1.4, bajo ? 1 : 2.2, 16757040);
+      b.line(d2 * 3, -7, d2 * 3, -6, 16776379);
+      b.line(d2 * 6, -5, d2 * 5, -3, 16733744);
+      b.ell(d2 * 4, salta ? -2 : 0, 2.2, 1.3, fuego);
     }
     b.ell(0, -3, carga || s === "caida" ? 2.4 : 1, carga ? 2.3 : 1, carga ? luz : tinta3);
   };
@@ -11308,8 +11332,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     cerca(f2, r2) {
       return this.ground && Math.abs(f2.p.y - this.y) < 16 && this.sees(f2, r2);
     }
-    borde(f2, d) {
-      return this.x + d < this.hw || this.x + d > f2.W - this.hw;
+    borde(f2, d2) {
+      return this.x + d2 < this.hw || this.x + d2 > f2.W - this.hw;
     }
     // Grid prolonga las salidas. Ningún patrullero debe escaparse al cuarto vecino.
     patrulla(f2, v) {
@@ -11586,7 +11610,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         case "sopla":
           this.quieto(f2);
           if (this.t >= 22) {
-            for (const d of [-1, 1]) f2.add("ember", this.x + d * 3, this.y - 10, d * 1.25, -3.4, { g: 0.13, hw: 3, hh: 3, life: 75 });
+            for (const d2 of [-1, 1]) f2.add("ember", this.x + d2 * 3, this.y - 10, d2 * 1.25, -3.4, { g: 0.13, hw: 3, hh: 3, life: 75 });
             f2.snd("flame");
             this.set("idle");
           }
@@ -11632,10 +11656,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           }
           this.fly(f2, clamp(x, 10, f2.W - 10), clamp(y, 12, f2.H - 12), this.avispa ? 1.24 : 1.6, this.avispa ? 0.1 : 0.16);
           if (ve && this.t >= (this.avispa ? 62 : 105)) {
-            const dx = p2.x - this.x, dy = p2.y - 8 - (this.y - this.h / 2), d = Math.hypot(dx, dy) || 1;
+            const dx = p2.x - this.x, dy = p2.y - 8 - (this.y - this.h / 2), d2 = Math.hypot(dx, dy) || 1;
             this.face = Math.sign(dx) || this.face;
-            this.dx = dx / d;
-            this.dy = dy / d;
+            this.dx = dx / d2;
+            this.dy = dy / d2;
             this.aviso(f2);
           }
           break;
@@ -11820,8 +11844,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var alfiler = (b, s, i) => {
     const aviso = s === "apunta", va = s === "estoca", aire = s === "salta";
     const x = aviso ? -3 : va ? 4 : aire ? 1 : 0, y = aviso ? 3 : va ? 2 : aire ? -1 : s === "descanso" ? 3 + pulso[i] : pulso[i];
-    for (const d of [-1, 1]) {
-      const pie = d * (va ? 7 : aire ? 5 : 3), alto = aire && d < 0 ? -4 : -1;
+    for (const d2 of [-1, 1]) {
+      const pie = d2 * (va ? 7 : aire ? 5 : 3), alto = aire && d2 < 0 ? -4 : -1;
       b.cap(x, y - 8, pie, alto, 1.2, 0.9, plata);
       b.ell(pie + 1, alto, 2.3, 1.2, azul);
     }
@@ -11864,31 +11888,31 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var murcielago = (b, s, i) => {
     const sueno = s === "duerme", abre = s === "abre", va = s === "picada", a = pulso[i];
     const piel = [2233653, 4203349, 6768522, 11045062], ala = [2692147, 5382215, 8794968, 14378098];
-    if (sueno || abre) for (const d of [-1, 1]) b.cap(d * 2, -15, d * 2, -10, 0.7, 1.2, oro3);
+    if (sueno || abre) for (const d2 of [-1, 1]) b.cap(d2 * 2, -15, d2 * 2, -10, 0.7, 1.2, oro3);
     const y = sueno ? -6 : abre ? -4 : -8 + a;
     b.ell(0, y - (sueno ? 3 : -2), 4, 5, piel);
-    for (const d of [-1, 1]) {
-      if (sueno) b.ell(4 * d, -8, 2.6, 6 + a * 0.6, piel, -d * 0.28);
+    for (const d2 of [-1, 1]) {
+      if (sueno) b.ell(4 * d2, -8, 2.6, 6 + a * 0.6, piel, -d2 * 0.28);
       else {
         const h = abre ? -7 + a * 2 : -9 + a * 8, w2 = abre ? 12 : 15;
-        b.poly([[d * 2, -8], [d * 9, h - 4], [d * w2, h - 1], [d * (w2 + 1), h + 5], [d * 12, h + 3], [d * 9, h + 7], [d * 7, h + 4], [d * 3, -3]], ala);
-        b.line(d * 3, -8, d * 9, h - 4, piel[3]);
-        b.line(d * 9, h - 4, d * w2, h - 1, piel[2]);
-        b.line(d * 9, h - 3, d * 9, h + 5, piel[1]);
+        b.poly([[d2 * 2, -8], [d2 * 9, h - 4], [d2 * w2, h - 1], [d2 * (w2 + 1), h + 5], [d2 * 12, h + 3], [d2 * 9, h + 7], [d2 * 7, h + 4], [d2 * 3, -3]], ala);
+        b.line(d2 * 3, -8, d2 * 9, h - 4, piel[3]);
+        b.line(d2 * 9, h - 4, d2 * w2, h - 1, piel[2]);
+        b.line(d2 * 9, h - 3, d2 * 9, h + 5, piel[1]);
       }
       const oreja = sueno ? y + 6 : y - 8;
-      b.poly([[d, y], [d * 6, oreja], [d * 5, y]], piel);
-      b.line(d * 5, oreja + (sueno ? -2 : 2), d * 4, y, 15697047);
+      b.poly([[d2, y], [d2 * 6, oreja], [d2 * 5, y]], piel);
+      b.line(d2 * 5, oreja + (sueno ? -2 : 2), d2 * 4, y, 15697047);
     }
     b.ell(0, y, 5.4, 4.3, piel);
     b.ell(0, y + 2, 2.6, 1.7, 13079727);
-    for (const d of [-1, 1]) {
-      if (sueno) b.line(d, y, d * 3, y - 1, tinta4);
+    for (const d2 of [-1, 1]) {
+      if (sueno) b.line(d2, y, d2 * 3, y - 1, tinta4);
       else {
-        b.ell(d * 2.4, y - 1, 1.4, abre ? 1.8 : 1.2, 16761685);
-        b.px(d * 2, y - 1, luz2);
+        b.ell(d2 * 2.4, y - 1, 1.4, abre ? 1.8 : 1.2, 16761685);
+        b.px(d2 * 2, y - 1, luz2);
       }
-      if (va || abre) b.line(d, y + 3, d, y + 4, luz2);
+      if (va || abre) b.line(d2, y + 3, d2, y + 4, luz2);
     }
     b.px(0, y + 1, tinta4);
   };
@@ -11906,8 +11930,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
       b.ell(1, -10, 8.2, 7.6, lana);
       b.ell(2, -10, 6.8, 5.2, 4798798);
-      for (const d of [-1, 1]) {
-        const x = 2 + d * 3.2;
+      for (const d2 of [-1, 1]) {
+        const x = 2 + d2 * 3.2;
         b.ell(x, -10, 2.6, agacha ? 1.2 : 3.4, luz2);
         b.ell(x + 1, -10, 1.2, agacha ? 1 : 2, tinta4);
       }
@@ -11920,8 +11944,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.ell(0, -3, 13 + a, 3, [3307660, 6346941, 14548972]);
     b.cap(-11 - a, -4, 3, -8 + y, 1.7, 6, menta2);
     b.ell(6, -9 + y, 5.6, 5.3, menta2);
-    for (const d of [-1, 1]) {
-      const x = 7 + d * 3;
+    for (const d2 of [-1, 1]) {
+      const x = 7 + d2 * 3;
       b.line(x, y - 10, x + a, y - 15, 9033876);
       b.ell(x + a, y - 15, 2.5, 2.7, luz2);
       b.ell(x + a + 1, y - 15, 1.3, 1.6, tinta4);
@@ -11952,36 +11976,36 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var polillita = (b, s, i) => {
     const a = pulso[i], carga = s === "carga", va = s === "polvo";
     const fuego = [6493492, 11348803, 15953984, 16760408, 16773034], piel = [8736868, 13997698, 16772560];
-    for (const d of [-1, 1]) {
-      const x = d * (carga ? 6 : 10 + a), y = va ? -9 : -12 + (carga ? a : a * 6);
-      b.ell(x * 0.8, -4, 4.7, 4.4, rojo, d * 0.5);
-      b.ell(x, y, 5.6, 7.4, fuego, d * 0.78);
-      b.line(d * 4, -9, x, y + 5, 9904700);
-      b.ell(x + d, y, 3.4, 3.4, 6035762);
-      b.ell(x + d, y, 1.8, 1.8, carga ? 16777215 : 16764516);
-      for (let j = 0; j < 3; j++) b.px(x + (j + 2) * d, y - 5 + j, luz2);
-      b.curve([[d, -12], [d * 3, -17], [d * 6, -18 + a]], 0.8, 0.65, piel[2]);
+    for (const d2 of [-1, 1]) {
+      const x = d2 * (carga ? 6 : 10 + a), y = va ? -9 : -12 + (carga ? a : a * 6);
+      b.ell(x * 0.8, -4, 4.7, 4.4, rojo, d2 * 0.5);
+      b.ell(x, y, 5.6, 7.4, fuego, d2 * 0.78);
+      b.line(d2 * 4, -9, x, y + 5, 9904700);
+      b.ell(x + d2, y, 3.4, 3.4, 6035762);
+      b.ell(x + d2, y, 1.8, 1.8, carga ? 16777215 : 16764516);
+      for (let j = 0; j < 3; j++) b.px(x + (j + 2) * d2, y - 5 + j, luz2);
+      b.curve([[d2, -12], [d2 * 3, -17], [d2 * 6, -18 + a]], 0.8, 0.65, piel[2]);
       if (carga) {
-        b.px(d * 12, -6 + i, luz2);
-        b.px(d * 9, -19 + i, 16760677);
-        b.px(d * 5, -1 - i, luz2);
+        b.px(d2 * 12, -6 + i, luz2);
+        b.px(d2 * 9, -19 + i, 16760677);
+        b.px(d2 * 5, -1 - i, luz2);
       }
     }
     b.ell(0, -6, 3, 5.5, rojo);
     b.line(-2, -4, 2, -4, oro3[3]);
     b.ell(0, -9, 5, 3.4, piel);
     b.ell(0, -12, 4.4, 4.1, piel);
-    for (const d of [-1, 1]) {
-      b.ell(d * 2, -12, 1.25, 1.7, 5640241);
-      b.px(d * 2, -13, 16746817);
+    for (const d2 of [-1, 1]) {
+      b.ell(d2 * 2, -12, 1.25, 1.7, 5640241);
+      b.px(d2 * 2, -13, 16746817);
     }
   };
   var soldadito = (b, s, i) => {
     const marcha = s === "idle", a = pulso[i], retro = s === "tiro" ? i - 3 : 0;
     const y = marcha ? -Math.abs(a) : 5;
-    for (const d of [-1, 1]) {
-      const pie = marcha ? d * 2 + a * d * 3 : d * 5, h2 = marcha && (d > 0 ? i === 0 : i === 2) ? -4 : -1;
-      b.curve([[d * 2, y - 9], [marcha ? pie : d * 5 + 2, marcha ? -5 : d > 0 ? -5 : -2], [pie, h2]], 1.9, 1.2, azul);
+    for (const d2 of [-1, 1]) {
+      const pie = marcha ? d2 * 2 + a * d2 * 3 : d2 * 5, h2 = marcha && (d2 > 0 ? i === 0 : i === 2) ? -4 : -1;
+      b.curve([[d2 * 2, y - 9], [marcha ? pie : d2 * 5 + 2, marcha ? -5 : d2 > 0 ? -5 : -2], [pie, h2]], 1.9, 1.2, azul);
       b.ell(pie + 1, h2, 2.5, 1.3, tinta4);
       b.line(pie, h2 - 1, pie + 1, h2 - 1, plata[2]);
     }
@@ -12014,9 +12038,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.curve([[-8, -5], [-13, -5], [-16, -8 + a], [-14, -11 + a]], 1, 0.6, 14185316);
     b.at(0, y);
     b.cap(-4, -11, -4, -20, 1.4, 1.2, oro3);
-    for (const d of [-1, 1]) {
-      b.ell(-4 + d * w2, -20, w2 * 0.75 + 1, 3.5, oro3);
-      if (w2 > 1) b.ell(-4 + d * w2, -20, w2 * 0.48, 1.7, tinta4);
+    for (const d2 of [-1, 1]) {
+      b.ell(-4 + d2 * w2, -20, w2 * 0.75 + 1, 3.5, oro3);
+      if (w2 > 1) b.ell(-4 + d2 * w2, -20, w2 * 0.48, 1.7, tinta4);
     }
     b.ell(-2, -8, 9.4, 6.3, lata);
     b.poly([[3, -13], [13, -7], [6, -4], [-2, -5]], lata);
@@ -12050,11 +12074,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.ell(0, h, 9.6, va ? 8.8 : 10, noche);
     b.ell(2, h + 1, 7.8, 7.3, 1051171);
     b.cap(-6, h - 6, -2, h - 9, 0.8, 1, 10849010);
-    for (const d of [-1, 1]) {
-      const x = 2 + d * 3.4;
-      b.ell(x, h, 1.8, va ? 2.6 : 3.9, 16777215, va ? d * 0.5 : 0);
-      b.ell(d * 10 - i, -4 - (i * 3 + d * 2 + 5) % 9, 1, 1.4, 8542913);
-      if (!va) b.line(d * 11, h - 4 + a, d * 14, h - 7 + a, 15258879);
+    for (const d2 of [-1, 1]) {
+      const x = 2 + d2 * 3.4;
+      b.ell(x, h, 1.8, va ? 2.6 : 3.9, 16777215, va ? d2 * 0.5 : 0);
+      b.ell(d2 * 10 - i, -4 - (i * 3 + d2 * 2 + 5) % 9, 1, 1.4, 8542913);
+      if (!va) b.line(d2 * 11, h - 4 + a, d2 * 14, h - 7 + a, 15258879);
     }
   };
   var engranaje = (b, s, i) => {
@@ -12081,9 +12105,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8), q = pulso[i];
     const rojoVivo = s === "rojo", cierra = s === "disparo", h = cierra ? 2.6 : 7.8 + q * 0.45;
     b.at(0, -8);
-    for (const d of [-1, 1]) {
-      for (let j = -1; j < 2; j++) b.curve([[6 * d, j * 4], [d * 11, j * 5 + q], [d * (14 - Math.abs(j) * 2), j * 8 - q]], 2, 0.5, noche);
-      b.cap(3 * d, -5, d * 7, -12 + q, 2.4, 0.6, noche);
+    for (const d2 of [-1, 1]) {
+      for (let j = -1; j < 2; j++) b.curve([[6 * d2, j * 4], [d2 * 11, j * 5 + q], [d2 * (14 - Math.abs(j) * 2), j * 8 - q]], 2, 0.5, noche);
+      b.cap(3 * d2, -5, d2 * 7, -12 + q, 2.4, 0.6, noche);
     }
     b.ell(0, 0, 11, h + 2.7, noche);
     b.ell(0, 0, 9.2, h, rojoVivo ? rojo : [8611219, 13677261, 16772571, 16776169]);
@@ -12321,11 +12345,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     die(f2) {
       if (this.dead) return;
       super.die(f2);
-      if (!this.chica) for (const d of [-1, 1]) {
-        const p2 = new _Pelusa(this.x + d * 4, this.y - 3, true);
-        p2.vx = d * 1.9;
+      if (!this.chica) for (const d2 of [-1, 1]) {
+        const p2 = new _Pelusa(this.x + d2 * 4, this.y - 3, true);
+        p2.vx = d2 * 1.9;
         p2.vy = -2.8;
-        p2.face = d;
+        p2.face = d2;
         p2.set("salta");
         f2.foes.push(p2);
       }
@@ -12576,26 +12600,26 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       return this.state === "solida" && super.damage(f2, n, x, y, dir2);
     }
     ai(f2) {
-      const dx = f2.p.x - this.x, dy = f2.p.y - this.y, d = Math.hypot(dx, dy) || 1;
+      const dx = f2.p.x - this.x, dy = f2.p.y - this.y, d2 = Math.hypot(dx, dy) || 1;
       if (this.state === "idle") {
         this.look(f2);
-        if (d > 240) return;
+        if (d2 > 240) return;
         if (this.t < 20) {
           this.x += this.vx;
           this.y += this.vy;
-        } else if (d > 90 || f2.grid.box(this.body())) {
-          this.x += dx / d * 1.6;
-          this.y += dy / d * 1.6;
-        } else if (d < 53) this.y -= 1.6;
-        if (this.t >= 46 && d < 105 && !f2.grid.box(this.body())) {
+        } else if (d2 > 90 || f2.grid.box(this.body())) {
+          this.x += dx / d2 * 1.6;
+          this.y += dy / d2 * 1.6;
+        } else if (d2 < 53) this.y -= 1.6;
+        if (this.t >= 46 && d2 < 105 && !f2.grid.box(this.body())) {
           this.set("asoma");
           f2.snd("tell");
         }
       } else if (this.state === "asoma") {
         if (this.t < 14) {
           this.look(f2);
-          this.vx = dx / d * 2.35;
-          this.vy = dy / d * 2.35;
+          this.vx = dx / d2 * 2.35;
+          this.vy = dy / d2 * 2.35;
         }
         if (this.t >= 34) {
           this.set("solida");
@@ -13131,7 +13155,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }), x, y);
   }
   function sym(b, k) {
-    const d = 1839654, w2 = 16777215;
+    const d2 = 1839654, w2 = 16777215;
     if (k === "iman") {
       b.curve([[-4, -5], [-4, 1], [0, 4], [4, 1], [4, -5]], 1.3, 1.3, 12726335);
       b.px(-4, -5, w2);
@@ -13139,7 +13163,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     } else if (k === "zurcido") {
       b.line(0, -5, 0, 5, 12726335, 2);
       b.line(-5, 0, 5, 0, 12726335, 2);
-    } else if (k === "largo") b.line(-6, 6, 6, -6, d, 2);
+    } else if (k === "largo") b.line(-6, 6, 6, -6, d2, 2);
     else if (k === "hilandera") {
       b.ell(0, 0, 4.5, 4.5, 8000040);
       b.line(-4, -1, 4, -1, w2);
@@ -13147,8 +13171,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     } else if (k === "corcho") {
       b.rect(-4, -5, 8, 10, [9067056, 14725232]);
     } else if (k === "brisa") {
-      b.curve([[-6, -2], [1, -2], [3, -5]], 0.7, 0.7, d);
-      b.curve([[-6, 2], [3, 2], [5, 5]], 0.7, 0.7, d);
+      b.curve([[-6, -2], [1, -2], [3, -5]], 0.7, 0.7, d2);
+      b.curve([[-6, 2], [3, 2], [5, 5]], 0.7, 0.7, d2);
     } else if (k === "erizo") for (let i = 0; i < 8; i++) b.line(0, 0, Math.cos(i * 0.785) * 6, Math.sin(i * 0.785) * 6, w2);
     else if (k === "coraje") {
       b.ell(-2.3, -2, 2.8, 2.8, w2);
@@ -13158,7 +13182,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.poly([[-5, 1], [4, -4], [5, 0]], 9064464);
       b.rect(-5, 1, 11, 4, 9064464);
     } else if (k === "filoso") {
-      b.poly([[-5, 5], [5, -6], [-1, 6]], d);
+      b.poly([[-5, 5], [5, -6], [-1, 6]], d2);
     }
   }
   var Item = class extends Obj {
@@ -13761,17 +13785,17 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var OBJ = { cama: Bench, tren: Train, npc: Npc, nota: Sign, ab: Gift, queso: Item, lima: Item, parche: Item, pieza: Item, perdido: Lost, pila: Pile, palanca: Lever, campana: Bell, emboscada: Ambush, plat: Mover, cae: Crumb, vela: Candle, cine: Scene, vapor: Steam, pendulo: Pendulum, aspiradora: Vacuum, cerrado: Lock, reloj: Clock, puertita: Hatch };
   var COMMON = { C: "cama", T: "tren", q: "queso", l: "lima", P: "perdido", $: "pila:15", i: "vela" };
   function populate(f2) {
-    const d = f2.def, g2 = f2.grid;
+    const d2 = f2.def, g2 = f2.grid;
     if (!g2) return;
     const n = {};
     for (let y = 0; y < g2.h; y++) for (let x = 0; x < g2.w; x++) {
       const c = g2.c[y][x];
       if ("#=^v~XBWG.".includes(c)) {
-        if (c === "G" && d.e?.G && f2.flag(d.e.G)) g2.c[y][x] = ".";
-        if ("BXW".includes(c) && f2.flag(`${d.id}@${x},${y}`)) f2.smash(x, y, false);
+        if (c === "G" && d2.e?.G && f2.flag(d2.e.G)) g2.c[y][x] = ".";
+        if ("BXW".includes(c) && f2.flag(`${d2.id}@${x},${y}`)) f2.smash(x, y, false);
         continue;
       }
-      g2.c[y][x] = c === "H" && !(d.e?.H && f2.flag(d.e.H)) ? "G" : ".";
+      g2.c[y][x] = c === "H" && !(d2.e?.H && f2.flag(d2.e.H)) ? "G" : ".";
       if (c === "H") continue;
       if (c === "O") {
         f2.rings.push({ x: x * T + 8, y: y * T + 8 });
@@ -13781,14 +13805,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         f2.shut.push([x, y]);
         continue;
       }
-      const s = d.e?.[c] ?? COMMON[c];
+      const s = d2.e?.[c] ?? COMMON[c];
       if (!s) {
-        if (c !== " ") console.warn(`${d.id}: letra ${c} sin definir en ${x},${y}`);
+        if (c !== " ") console.warn(`${d2.id}: letra ${c} sin definir en ${x},${y}`);
         continue;
       }
       const [k, ...a] = s.split(":"), X = x * T + 8, Y = (y + 1) * T;
       n[k] = (n[k] ?? 0) + 1;
-      const id = `${d.id}.${k}${n[k]}`;
+      const id = `${d2.id}.${k}${n[k]}`;
       if (FOE[k]) {
         if (!f2.S.fl["†" + id]) {
           const e = new FOE[k](X, Y);
@@ -13799,13 +13823,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
       const M2 = OBJ[k];
       if (!M2) {
-        console.warn(`${d.id}: no existe ${k}`);
+        console.warn(`${d2.id}: no existe ${k}`);
         continue;
       }
       f2.objs.push(new M2(X, Y, ["queso", "lima", "parche", "pieza"].includes(k) ? [k === "pieza" ? a[0] : k, ...a] : a, id));
     }
-    for (const k in f2.S.fl) if (k.startsWith(d.id + "@")) {
-      const [x, y] = k.slice(d.id.length + 1).split(",").map(Number);
+    for (const k in f2.S.fl) if (k.startsWith(d2.id + "@")) {
+      const [x, y] = k.slice(d2.id.length + 1).split(",").map(Number);
       if ("BXW".includes(g2.at(x, y))) f2.smash(x, y, false);
     }
     for (const o of f2.objs) o.init(f2);
@@ -13847,13 +13871,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     let b = tiles.get(id);
     if (!b) {
       b = new Buf(16, 16);
-      const d = (n, q) => {
+      const d2 = (n, q) => {
         const f2 = (s) => Math.min(255, Math.round((n >> s & 255) * q)) << s;
         return f2(16) | f2(8) | f2(0);
       };
       if (k === "B") {
-        b.rect(0, 0, 16, 16, [d(c, 0.5), d(c, 0.72)]);
-        b.rect(0, 0, 16, 2, d(c, 0.9));
+        b.rect(0, 0, 16, 16, [d2(c, 0.5), d2(c, 0.72)]);
+        b.rect(0, 0, 16, 2, d2(c, 0.9));
         b.line(3, 0, 7, 6, 854040);
         b.line(7, 6, 4, 11, 854040);
         b.line(4, 11, 9, 15, 854040);
@@ -13968,12 +13992,12 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       const k = G2.at(x, y);
       if ("BXWG".includes(k)) tile(g2, k, x * T, y * T, x * 7 + y * 3 & 1, k === "B" ? L.bio.map : 0);
       else if (k === "~") {
-        const top = G2.at(x, y - 1) !== "~", [a, b] = L.bio.liquid, X = x * T, Y = y * T;
+        const top2 = G2.at(x, y - 1) !== "~", [a, b] = L.bio.liquid, X = x * T, Y = y * T;
         g2.globalAlpha = 0.8;
         g2.fillStyle = hex(b);
-        g2.fillRect(X, Y + (top ? 5 : 0), T, top ? T - 5 : T);
+        g2.fillRect(X, Y + (top2 ? 5 : 0), T, top2 ? T - 5 : T);
         g2.globalAlpha = 1;
-        if (top) {
+        if (top2) {
           g2.fillStyle = hex(a);
           for (let i = 0; i < T; i += 2) g2.fillRect(X + i, Y + 4 + Math.round(Math.sin((X + i) * 0.09 + t3 * 0.05) * 1.6), 2, 2);
         } else if ((x * 5 + y * 3 + (t3 >> 5)) % 7 === 0) {
@@ -14329,8 +14353,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         destello(g2, 0.5 - u * 0.1);
         return;
       }
-      const d = ease2(t3, 0, 44), y = lerp(-20, 92, d) + sin(t3 * 0.1) * 2 * d, abs1 = ease2(t3, 44, 10);
-      rayos(g2, 192, y, t3, T2.luz, 26, 30 + 78 * d, 0.5 * (1 - abs1));
+      const d2 = ease2(t3, 0, 44), y = lerp(-20, 92, d2) + sin(t3 * 0.1) * 2 * d2, abs1 = ease2(t3, 44, 10);
+      rayos(g2, 192, y, t3, T2.luz, 26, 30 + 78 * d2, 0.5 * (1 - abs1));
       sombra3(g2, 192, 24);
       raton(g2, 192, FL, t3, { win: t3 > 20 ? 1 : 0, ab: arma || t3 > 54 ? { atk: true } : { atk: false }, ...t3 > 50 ? { healT: 1 } : {} });
       if (t3 < 54) objeto(g2, k, 192, lerp(y, FL - 40, abs1), 3 * (1 - abs1 * 0.8), abs1 * 2);
@@ -14545,12 +14569,12 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (let i = 0; i <= 4; i++) P.push([192 - r2, 108 + r2 - i * (r2 / 2)]);
     return { n: 142, s: [[16, "land"], ...[26, 42, 58, 74, 90].map((a) => [a, "pogo"]), [108, "parry"], [110, "item"]], d: (g2, t3) => {
       tela2(g2);
-      const d = lin(t3, 0, 16);
+      const d2 = lin(t3, 0, 16);
       g2.globalAlpha = 0.35;
       g2.fillStyle = "#3a0c1c";
-      g2.fillRect(150 + round((1 - d) * 20), 68 + round((1 - d) * 30), 90, 90);
+      g2.fillRect(150 + round((1 - d2) * 20), 68 + round((1 - d2) * 30), 90, 90);
       g2.globalAlpha = 1;
-      objeto(g2, k, 192, 108, lerp(9, 5, d * d), (1 - d) * 0.6);
+      objeto(g2, k, 192, 108, lerp(9, 5, d2 * d2), (1 - d2) * 0.6);
       cose(g2, P, t3, 24, 5, 16774360);
       const q = t3 - 108;
       if (q > 0) {
@@ -14907,10 +14931,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           break;
         }
         case "barrida": {
-          const h = this.hands[1 - this.side], d = this.side ? 1 : -1;
+          const h = this.hands[1 - this.side], d2 = this.side ? 1 : -1;
           h.pose = "flat";
           h.y = lerp(106, FY - 16, unit(t3 / 24));
-          h.x = 200 + d * (clamp((t3 - 36) * 6.2, 0, 358) - 179);
+          h.x = 200 + d2 * (clamp((t3 - 36) * 6.2, 0, 358) - 179);
           h.hit = t3 >= 36 && t3 <= 96;
           if (t3 === 36) w2.snd("dash");
           if (h.hit && t3 % 3 === 0) w2.dust(h.x, FY, 3);
@@ -14946,7 +14970,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
             this.tx = clamp(p2.x + p2.vx * 5, 14, 386);
             w2.snd("tick");
             if (t3 === 60) w2.beam("hilo", 0, FY - 8, 400, FY - 8, 30, 7, 4);
-            for (const d of [-1, 1]) w2.beam("hilo", this.x + d * 15, this.y - 64, this.tx + d * 5, FY, 30, 7, 5);
+            for (const d2 of [-1, 1]) w2.beam("hilo", this.x + d2 * 15, this.y - 64, this.tx + d2 * 5, FY, 30, 7, 5);
           }
           if (t3 === 92) w2.darkTo = 0;
           if (t3 >= 120) this.set("idle");
@@ -14954,7 +14978,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
     }
     cielo(w2) {
-      const t3 = this.t, p2 = w2.p, d = this.side ? -1 : 1;
+      const t3 = this.t, p2 = w2.p, d2 = this.side ? -1 : 1;
       switch (this.state) {
         case "constelacion": {
           const u = (t3 - 1) % 71, i = u / 6;
@@ -14976,7 +15000,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         }
         case "luna": {
           const u = unit((t3 - 32) / 118);
-          this.tx = 200 + d * (184 - 368 * sin2(PI2 * u));
+          this.tx = 200 + d2 * (184 - 368 * sin2(PI2 * u));
           this.ty = FY - 14 - 30 * sin2(PI2 * 2 * u) ** 2 * (u < 0.5 ? 0.12 : 1);
           if (t3 === 24 || t3 === 74 || t3 === 123) {
             const a = Math.atan2(p2.y - 8 - 42, p2.x - this.x);
@@ -15009,11 +15033,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
     }
     recuerdo(w2) {
-      const t3 = this.t, p2 = w2.p, d = this.side ? 1 : -1;
+      const t3 = this.t, p2 = w2.p, d2 = this.side ? 1 : -1;
       if (t3 === 1) w2.fx(32, this.x, this.y, MIST, 4, -0.02, 40);
       switch (this.state) {
         case "cuca":
-          this.echo = 200 + d * (clamp((t3 - 29) * 6.1, 0, 344) - 172);
+          this.echo = 200 + d2 * (clamp((t3 - 29) * 6.1, 0, 344) - 172);
           if (t3 === 30) w2.snd("dash");
           if (this.rush && t3 % 3 === 0) w2.dust(this.echo, FY, 3);
           if (t3 === 39) w2.beam("hilo", 0, FY - 8, 400, FY - 8, 32, 7, 4);
@@ -15028,7 +15052,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           if (t3 === 1 || t3 === 43 || t3 === 85) {
             w2.snd(t3 === 1 ? "meow" : "tell");
             if (t3 === 43) for (const y of [FY - 9, FY - 70]) w2.beam("garra", 0, y, 400, y, 34, 7, 5);
-            else for (const o of [-84, -42, 0, 42, 84]) w2.beam("garra", p2.x + o - d * 74, 44, p2.x + o, FY, 34, 7, 6);
+            else for (const o of [-84, -42, 0, 42, 84]) w2.beam("garra", p2.x + o - d2 * 74, 44, p2.x + o, FY, 34, 7, 6);
           }
           if (t3 >= 129) this.set("idle");
           break;
@@ -15055,12 +15079,12 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     miedo(w2) {
       const t3 = this.t, s = this.state, p2 = w2.p, u = this.cut;
       if (t3 === 1 || s === "doble" && t3 === 38) {
-        const d = p2.x < 80 ? 1 : p2.x > 320 ? -1 : p2.x > this.x ? 1 : -1;
+        const d2 = p2.x < 80 ? 1 : p2.x > 320 ? -1 : p2.x > this.x ? 1 : -1;
         const dx = s === "picado" ? 0 : s === "doble" ? 36 : s === "alza" ? 30 : 70;
         w2.fx(14, this.x, this.y - 12, MIST, 2.4, 0, 25);
-        this.x = clamp(p2.x + d * dx, 15, 385);
+        this.x = clamp(p2.x + d2 * dx, 15, 385);
         this.y = s === "picado" ? 86 : FY;
-        this.face = -d;
+        this.face = -d2;
         this.vy = 0;
         w2.ring(this.x, this.y - 12, ICE, 23);
         w2.snd("dash");
@@ -15160,17 +15184,17 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         if (i % 26) b.px(x, y, i % 3 ? 7956638 : 12957386);
         else twinkle(b, x, y, 1, 9999555);
       }
-      for (const d of [-1, 1]) {
-        const x = X + d * 181;
+      for (const d2 of [-1, 1]) {
+        const x = X + d2 * 181;
         for (let i = 0; i < 16; i++) {
           const y = i * 13 - 4;
-          b.ell(x - d * 17, y, 4, 7, brass.slice(0, 4));
-          b.ell(x - d * 17, y, 2, 5, 2168112);
-          b.cap(x - d * 17, y + 4, x - d * 17, y + 10, 1.3, 1.3, brass.slice(0, 5));
+          b.ell(x - d2 * 17, y, 4, 7, brass.slice(0, 4));
+          b.ell(x - d2 * 17, y, 2, 5, 2168112);
+          b.cap(x - d2 * 17, y + 4, x - d2 * 17, y + 10, 1.3, 1.3, brass.slice(0, 5));
         }
-        gear(b, x, 28 + 10 * d, 52, 18, d * 0.3);
-        gear(b, x + d * 14, 116 + 10 * d, 32, 12, d * 0.1);
-        gear(b, x - d * 27, 193, 48, 16, 0.18);
+        gear(b, x, 28 + 10 * d2, 52, 18, d2 * 0.3);
+        gear(b, x + d2 * 14, 116 + 10 * d2, 32, 12, d2 * 0.1);
+        gear(b, x - d2 * 27, 193, 48, 16, 0.18);
       }
       const arc = (r2, c, w2 = 1) => {
         for (let i = 0; i < 900; i++) {
@@ -15216,7 +15240,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       }
       b.at();
       b.glow(X, day ? FY : Y, 174, day ? 16768666 : 8957439, day ? 0.72 : 0.32);
-      for (const d of [-1, 1]) b.glow(X + d * 155, 159, 71, day ? 16757868 : 15369063, 0.48);
+      for (const d2 of [-1, 1]) b.glow(X + d2 * 155, 159, 71, day ? 16757868 : 15369063, 0.48);
     }, 0, 0);
   }
   function clock(g2, x, a) {
@@ -15266,8 +15290,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var skyDots = Array.from({ length: 545 }, (_, i) => [(i * 71 + i * i * 31) % 401, (i * 139 + i * i % 187) % 184]);
   function cloak() {
     return sprite2("manto", 244, 194, (b) => {
-      for (const d of [-1, 1]) {
-        b.at(0, 0, 0, d, 1);
+      for (const d2 of [-1, 1]) {
+        b.at(0, 0, 0, d2, 1);
         b.poly([[0, -75], [27, -65], [46, -49], [63, -40], [79, -41], [91, -52], [85, -37], [69, -25], [97, -16], [110, -18], [99, -9], [78, -7], [62, -13], [32, -17], [7, -18]], [1315123, 3154280, 6050211]);
         b.curve([[24, -72], [46, -49], [62, -40], [77, -40], [90, -51]], 2.5, 0.45, rim);
         b.poly([[0, -58], [38, -40], [54, -30], [62, -9], [75, 12], [87, 21], [103, 22], [117, 11], [110, 29], [95, 40], [69, 44], [49, 36], [75, 56], [87, 56], [75, 61], [36, 53], [0, 78]], night);
@@ -15284,8 +15308,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.ell(0, -65, 39, 36, rim);
       b.ell(0, -64, 38, 35, night);
       b.ell(0, -61, 33, 30, [1249335, 1117743, 723494]);
-      for (const d of [-1, 1]) {
-        b.at(0, 0, 0, d, 1);
+      for (const d2 of [-1, 1]) {
+        b.at(0, 0, 0, d2, 1);
         b.curve([[2, -98], [15, -94], [30, -82], [38, -61], [39, -43], [50, -32], [61, -29]], 4.8, 0.6, rim);
         b.curve([[0, -92], [12, -90], [23, -83], [30, -69], [33, -46], [40, -34], [49, -31]], 2.5, 0.5, [2761047, 5326725, 9663156]);
         b.curve([[1, -82], [14, -88], [25, -83], [32, -67], [32, -49]], 0.6, 1, [8937089, 14922382]);
@@ -15352,8 +15376,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function eyes(g2, w2, n, close) {
     const x = n.x + clamp((w2.p.x - n.x) / 26, -3, 3), y = n.y - 64;
     const b = sprite2("ojos" + close, 56, 32, (b3) => {
-      for (const d of [-1, 1]) {
-        b3.at(d * 14, 0, 0, d, 1);
+      for (const d2 of [-1, 1]) {
+        b3.at(d2 * 14, 0, 0, d2, 1);
         if (close === 3) {
           b3.curve([[-6, 1], [-2, 3], [3, 3], [7, 1]], 1, 0.5, 13489142);
           continue;
@@ -15393,7 +15417,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.line(-10, 18, 10, 18, GOLD3);
       diamond(b, 0, 2, 4, lit2 ? 16777215 : GOLD3);
       diamond(b, 0, 2, 2, night[1]);
-      for (const d of [-1, 1]) b.px(d * 7, 3, 16374713);
+      for (const d2 of [-1, 1]) b.px(d2 * 7, 3, 16374713);
       b.outline(OUT4);
     });
   }
@@ -15519,13 +15543,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b3.poly([[14, -7], [12, -16], [27, -14], [28, -7]], rim);
         diamond(b3, 20, -12, 2, GOLD3);
       } else if (s === "gato") {
-        for (const d of [-1, 1]) b3.poly([[d * 13, -24], [d * 40, -42], [d * 37, -6]], rim);
+        for (const d2 of [-1, 1]) b3.poly([[d2 * 13, -24], [d2 * 40, -42], [d2 * 37, -6]], rim);
         b3.ell(0, 0, 44, 32, night);
         b3.ell(0, 4, 41, 29, night.slice(0, 3));
-        for (const d of [-1, 1]) {
-          b3.ell(d * 20, -3, 10, 8, 16775901, -d * 0.24);
-          b3.ell(d * 20, -3, 2, 8, OUT4);
-          for (const k of [-1, 0, 1]) b3.line(d * 12, 13 + k * 3, d * 59, 12 + k * 9 + wave, 10061255);
+        for (const d2 of [-1, 1]) {
+          b3.ell(d2 * 20, -3, 10, 8, 16775901, -d2 * 0.24);
+          b3.ell(d2 * 20, -3, 2, 8, OUT4);
+          for (const k of [-1, 0, 1]) b3.line(d2 * 12, 13 + k * 3, d2 * 59, 12 + k * 9 + wave, 10061255);
         }
         b3.poly([[-5, 7], [5, 7], [0, 12]], 13407683);
       } else if (s === "cucu") {
@@ -15539,16 +15563,16 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b3.ell(8, -16, 3, 3, 16777215);
         b3.poly([[12, -16], [24, -12], [12, -10]], GOLD3);
       } else {
-        for (const d of [-1, 1]) {
-          const x = d * (49 + wave * 9);
-          b3.poly([[0, -14], [x, -38], [x * 0.85, -11], [d * 18, 4], [d * 35, 24], [d * 5, 35]], rim);
+        for (const d2 of [-1, 1]) {
+          const x = d2 * (49 + wave * 9);
+          b3.poly([[0, -14], [x, -38], [x * 0.85, -11], [d2 * 18, 4], [d2 * 35, 24], [d2 * 5, 35]], rim);
           b3.ell(x * 0.62, -14, 9, 9, OUT4);
           diamond(b3, x * 0.62, -14, 4, GOLD3);
-          b3.line(0, -19, d * 18, -37, 14204145);
+          b3.line(0, -19, d2 * 18, -37, 14204145);
         }
         b3.ell(0, 7, 9, 23, night);
         b3.ell(0, -14, 13, 11, night);
-        for (const d of [-1, 1]) b3.ell(d * 5, -15, 2, 4, 16777215);
+        for (const d2 of [-1, 1]) b3.ell(d2 * 5, -15, 2, 4, 16777215);
       }
       for (let i = 0; i < 25; i++) {
         const x = i * 47 % 53 - 26, y = i * 31 % 41 - 20;
@@ -15572,9 +15596,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b3.poly([[-5, -17 + k], [-12, -9], [-22, -6], [-13, -3], [-8, -4], [-12, 0], [0, -2], [9, 0], [6, -14 + k]], night);
       b3.ell(0, -18 + k, 10, 10, rim);
       b3.ell(1, -17 + k, 9, 9, night.slice(0, 3));
-      for (const d of [-1, 1]) {
-        b3.ell(3 + d * 3, -17 + k, 1.3, low2 ? 1.5 : 2.7, 16777215);
-        b3.curve([[d * 6, -10 + k], [d * (low2 ? 3 : 9), -5], [d * (low2 ? 1 : 11), -7]], 1.8, 1, rim);
+      for (const d2 of [-1, 1]) {
+        b3.ell(3 + d2 * 3, -17 + k, 1.3, low2 ? 1.5 : 2.7, 16777215);
+        b3.curve([[d2 * 6, -10 + k], [d2 * (low2 ? 3 : 9), -5], [d2 * (low2 ? 1 : 11), -7]], 1.8, 1, rim);
       }
       b3.px(-10, -6, ICE);
       b3.px(-6, -9, GOLD3);
@@ -15709,7 +15733,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     pelusa: { s: SKIN3.pelusa, bg: [3153980, 5518412], top: (b) => {
       b.poly([[8, 20], [13, 12], [24, 11], [33, 16], [31, 19], [20, 16], [11, 23]], [12606600, 15239344, 16763100]);
       for (const [x, y] of [[15, 16], [21, 14], [27, 15]]) b.px(x, y, 16777215);
-      for (const d of [-1, 1]) b.ell(22 + d * 4, 9, 4, 2.8, [12606600, 16758992], d * 0.4);
+      for (const d2 of [-1, 1]) b.ell(22 + d2 * 4, 9, 4, 2.8, [12606600, 16758992], d2 * 0.4);
       b.ell(22, 9.4, 1.6, 1.6, 16771312);
       b.line(28, 20, 30, 19, 1839654);
     } },
@@ -15927,11 +15951,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.rect(x + w2 / 2 + 1, y + 3, 1, h - 6, f2[2]);
     b.rect(x + 3, y + h * 0.55, w2 - 6, 4, f2);
     b.rect(x - 4, y + h - 3, w2 + 8, 6, f2);
-    for (const d of [-1, 1]) {
-      const X = x + (d < 0 ? w2 : 0);
+    for (const d2 of [-1, 1]) {
+      const X = x + (d2 < 0 ? w2 : 0);
       for (let i = 0; i < 3; i++) {
-        const u = X - d * i * 5;
-        b.poly([[u - d * 9, y - 5], [u + d * w2 * 0.26, y - 5], [u + d * 4, y + h * 0.66], [u + d * 11, y + h + 13], [u - d * 10, y + h + 10]], day ? [15303272, 16427133, 16768412] : [3154505, 4534888, 6375032]);
+        const u = X - d2 * i * 5;
+        b.poly([[u - d2 * 9, y - 5], [u + d2 * w2 * 0.26, y - 5], [u + d2 * 4, y + h * 0.66], [u + d2 * 11, y + h + 13], [u - d2 * 10, y + h + 10]], day ? [15303272, 16427133, 16768412] : [3154505, 4534888, 6375032]);
       }
       b.rect(X - 12, y + h * 0.65, 17, 4, gold);
     }
@@ -15984,19 +16008,19 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         for (let i = 0; i < 9; i++) curl(19 * cos3(i * 2.2), -6 + 18 * sin3(i * 2.2), 11);
         curl(0, -4, 14);
       } else {
-        for (const d of [-1, 1]) {
-          b3.ell(d * 25, 6, 6, 6, skin2);
-          b3.ell(d * 26, 6, 2, 3, 13461079);
+        for (const d2 of [-1, 1]) {
+          b3.ell(d2 * 25, 6, 6, 6, skin2);
+          b3.ell(d2 * 26, 6, 2, 3, 13461079);
         }
         b3.ell(0, 1, 26, 24, skin2);
         b3.ell(0, 6, 25.4, 18, 16757885);
         b3.ell(-2, 5, 22.5, 17, 16762510);
-        for (const d of [-1, 1]) {
-          const ex = 11 * d;
-          b3.ell(16 * d, 8, 5.4, 2.9, 16420979);
-          for (const j of [0, 2, 4]) b3.px(d * (14 + j), 7 + (j === 2 ? 1 : 0), 12606290);
+        for (const d2 of [-1, 1]) {
+          const ex = 11 * d2;
+          b3.ell(16 * d2, 8, 5.4, 2.9, 16420979);
+          for (const j of [0, 2, 4]) b3.px(d2 * (14 + j), 7 + (j === 2 ? 1 : 0), 12606290);
           const m2 = mood === "smile" || mood === "joy" || mood === "asleep" ? 0 : 3;
-          b3.curve([[ex - 4 * d, -7 - m2], [ex, -8], [ex + 4 * d, -7 + m2 / 2]], 1.1, 0.7, 5646136);
+          b3.curve([[ex - 4 * d2, -7 - m2], [ex, -8], [ex + 4 * d2, -7 + m2 / 2]], 1.1, 0.7, 5646136);
           if (closed || mood === "joy") {
             const r2 = mood === "joy" ? -2 : 1.7;
             b3.curve([[ex - 3.7, 1], [ex, 1 + r2], [ex + 3.7, 1]], 1.1, 1, ink);
@@ -16004,7 +16028,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
             b3.ell(ex, 1, 2.9, 4.25, ink);
             b3.ell(ex, 3, 1.6, 1.1, 8798262);
             b3.ell(ex - 0.85, -0.65, 1, 1, 16775133);
-            b3.line(ex, -2, ex + d * 3.4, -2, ink);
+            b3.line(ex, -2, ex + d2 * 3.4, -2, ink);
           }
         }
         b3.cap(-1, 7, 1, 7, 0.8, 1, 14383451);
@@ -16026,8 +16050,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     b.cap(0, 16, 0, 32, 8, 8, skin2);
     if (day) {
       b.curve([[-21, 28], [-12, 34], [0, 39], [12, 34], [21, 28]], 7, 4, c);
-    } else for (const d of [-1, 1]) {
-      b.ell(d * 8, 30, 9, 5, [16764800, 16774086], -d * 0.42);
+    } else for (const d2 of [-1, 1]) {
+      b.ell(d2 * 8, 30, 9, 5, [16764800, 16774086], -d2 * 0.42);
       b.ell(0, 41, 1.6, 1.6, gold);
     }
   }
@@ -16037,18 +16061,18 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const b = sprite3("cat" + mood + blink + k, w2 * 2, h * 2, w2, h, (b3) => {
       b3.at(0, 0, 0, k, k);
       b3.dither = 0.15;
-      for (const d of [-1, 1]) {
-        const a = d * (sad ? 66 : 55), z = sad ? -51 : -65;
-        b3.poly([[d * 14, -31], [a, z], [d * 55, -6]], fur);
-        b3.poly([[d * 27, -33], [a - d * 7, z + 10], [d * 50, -16]], [5647954, 10506606, 15893129]);
-        b3.line(a, z, d * 25, -33, 11703997);
+      for (const d2 of [-1, 1]) {
+        const a = d2 * (sad ? 66 : 55), z = sad ? -51 : -65;
+        b3.poly([[d2 * 14, -31], [a, z], [d2 * 55, -6]], fur);
+        b3.poly([[d2 * 27, -33], [a - d2 * 7, z + 10], [d2 * 50, -16]], [5647954, 10506606, 15893129]);
+        b3.line(a, z, d2 * 25, -33, 11703997);
       }
       b3.ell(0, 0, 59, 43, fur);
       b3.ell(0, 3, 58, 40, [1511975, 2300211, 3154757, 4338013]);
       for (const i of [-1, 0, 1]) b3.cap(i * 13, -38, i * 10, i ? -28 : -24, 3.6, 0.9, 2102831);
-      for (const d of [-1, 1]) {
-        for (const u of [0, 8]) b3.cap(d * 56, u, d * 46, u + 3, 2, 0.7, ink);
-        const ex = d * 26;
+      for (const d2 of [-1, 1]) {
+        for (const u of [0, 8]) b3.cap(d2 * 56, u, d2 * 46, u + 3, 2, 0.7, ink);
+        const ex = d2 * 26;
         if (blink) b3.curve([[ex - 12, 0], [ex - 6, 3], [ex + 4, 4], [ex + 12, 0]], 1.6, 1.2, 10061747);
         else {
           b3.ell(ex, -3, 15, 13, ink);
@@ -16058,11 +16082,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
           b3.ell(pupil - 2, -5, 2.6, 2.6, 16777215);
           b3.ell(pupil + 3, 1, 1.2, 1.2, 16775383);
           const z = sad ? 7 : mood === "stern" ? -5 : 0;
-          b3.poly([[ex - d * 16, -23], [ex + d * 17, -23], [ex + d * 17, -10 + z], [ex - d * 16, -10 - z]], 3746128);
+          b3.poly([[ex - d2 * 16, -23], [ex + d2 * 17, -23], [ex + d2 * 17, -10 + z], [ex - d2 * 16, -10 - z]], 3746128);
           if (sad) b3.curve([[ex - 7, 6], [ex, 8], [ex + 6, 6]], 0.8, 0.8, 13101293);
         }
-        b3.ell(d * 10, 21, 16, 12, [7759239, 12497100, 15391980]);
-        for (let i = -1; i <= 1; i++) b3.line(d * 19, 21 + i * 3, d * (73 - i * 3), 19 + i * 12, 15063265);
+        b3.ell(d2 * 10, 21, 16, 12, [7759239, 12497100, 15391980]);
+        for (let i = -1; i <= 1; i++) b3.line(d2 * 19, 21 + i * 3, d2 * (73 - i * 3), 19 + i * 12, 15063265);
       }
       b3.poly([[-7, 12], [7, 12], [0, 19]], [11748967, 16755882]);
       b3.curve([[-10, 24], [-5, 25], [0, 21], [5, 25], [10, 24]], 1, 1, 4334396);
@@ -16076,10 +16100,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }, true), x, y, 1, k / 0.45);
     put5(g2, sprite3("body", 65, 61, 32, 55, (b) => {
       b.cap(0, -13, 0, -38, 20, 14, fur);
-      for (const d of [-1, 1]) {
-        b.ell(16 * d, -9, 8, 10, fur);
-        b.cap(8 * d, -23, 7 * d, -4, 5, 4, fur);
-        b.ell(8 * d, -3, 6, 3, fur);
+      for (const d2 of [-1, 1]) {
+        b.ell(16 * d2, -9, 8, 10, fur);
+        b.cap(8 * d2, -23, 7 * d2, -4, 5, 4, fur);
+        b.ell(8 * d2, -3, 6, 3, fur);
       }
       b.poly([[-10, -34], [0, -19], [10, -34]], [8616089, 13812185]);
     }, true), x, y, 1, k / 0.45);
@@ -16117,7 +16141,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
   }
   function house(b, day) {
-    const R3 = random(), c = (n, d) => day ? d : n;
+    const R3 = random(), c = (n, d2) => day ? d2 : n;
     const edge = c(1380911, 7026755), roof = c(2695493, 10832195), rim2 = c(9545955, 16772251);
     for (let x = -12; x < 410; x += 24) {
       const y = 99 + R3(29), z = c(4732772, 13009266);
@@ -16142,10 +16166,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (let y = 54; y < 81; y += 5) for (let x = 181 - (y - 51); x < 230; x += 10) b.line(x, y, x + 7, y, c(4272993, 14906960));
     b.poly([[198, 137], [198, 66], [239, 30], [280, 66], [280, 137]], day ? ramp2(12148811, 16768137) : ramp2(2891330, 6575234));
     for (let j = 68; j < 136; j += 5) b.rect(198, j, 81, 1, c(4206940, 14187862));
-    for (const d of [-1, 1]) {
-      b.line(238, 30, 238 + d * 49, 71, edge, 5);
-      b.line(238, 28, 238 + d * 49, 69, d === -1 ? rim2 : roof, 2);
-      b.rect(238 + d * 39, 69, 4, 69, edge);
+    for (const d2 of [-1, 1]) {
+      b.line(238, 30, 238 + d2 * 49, 71, edge, 5);
+      b.line(238, 28, 238 + d2 * 49, 69, d2 === -1 ? rim2 : roof, 2);
+      b.rect(238 + d2 * 39, 69, 4, 69, edge);
     }
     b.ell(240, 51, 7, 7, edge);
     b.ell(240, 51, 5, 5, c(6514595, 16755813));
@@ -16196,9 +16220,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (let i = 0; i < 5; i++) {
       const flap = round3(2.5 * sin3(t3 / 9 + i)), x = (t3 * 0.32 + i * 15) % 430 - 25, y = 46 + sin3(t3 / 89 + i) * 12 + i * 3;
       put5(g2, sprite3("bird" + flap, 13, 9, 6, 4, (b) => {
-        for (const d of [-1, 1]) {
-          b.line(0, 1, d * 2, flap, 5716050);
-          b.line(d * 2, flap, d * 5, flap - 1, 5716050);
+        for (const d2 of [-1, 1]) {
+          b.line(0, 1, d2 * 2, flap, 5716050);
+          b.line(d2 * 2, flap, d2 * 5, flap - 1, 5716050);
         }
       }), x, y);
     }
@@ -16281,9 +16305,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.poly([[123, -59], [134, -69], [145, -59], [141, -59], [141, -50], [128, -50], [128, -59]], 12536129);
     }, true), x, y);
     text(g2, "FRÁGIL: PUEBLO", round3(x) + 56, y - 45, { al: "c", col: 9447745 });
-    for (let i = 0; i < 5; i++) if ((t3 + 54 * i) % 251 > 14) for (const d of [-2, 2]) {
+    for (let i = 0; i < 5; i++) if ((t3 + 54 * i) % 251 > 14) for (const d2 of [-2, 2]) {
       g2.fillStyle = "#fff8ba";
-      g2.fillRect(round3(x) + 20 + 17 * i + d, y - 64, 2, 2);
+      g2.fillRect(round3(x) + 20 + 17 * i + d2, y - 64, 2, 2);
     }
     light(g2, 35, 62, 150, 16755532, 0.45);
     motes(g2, t3, 0, 120, "#ffe499", 22, -47);
@@ -16373,10 +16397,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       const a = i * PI3 / 30, u = sin3(a), v = -cos3(a), l = i % 5 ? 40 : 37;
       b.cap(42 * u, 42 * v, l * u, l * v, i % 5 ? 0.42 : 1.2, 0.55, 6566973);
     }
-    for (const d of [-1, 1]) {
-      b.ell(d * 15, 14, 6, 6, 13207890);
-      b.ell(d * 14, 12, 5, 5, 15576934);
-      b.ell(d * 12, -12, 2, 2, 11889218);
+    for (const d2 of [-1, 1]) {
+      b.ell(d2 * 15, 14, 6, 6, 13207890);
+      b.ell(d2 * 14, 12, 5, 5, 15576934);
+      b.ell(d2 * 12, -12, 2, 2, 11889218);
     }
     b.poly([[-2, 6], [-2, -22], [-4, -23], [0, -27], [4, -23], [2, -22], [2, 6]], ink);
     b.poly([[-6, -2], [16, -2], [17, -5], [27, 0], [17, 5], [16, 2], [-6, 2]], ink);
@@ -16424,11 +16448,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.ell(0, 36, 9, 10, gold);
     }), 238, 80, 1, 1, 1, 0.21 * sin3(t3 / 17));
     put5(g2, sprite3("girl", 64, 76, 32, 69, (b) => {
-      for (const d of [-1, 1]) {
-        b.cap(d * 6, -22, d * 6, -2, 4, 3, skin2);
-        b.ell(d * 7, -1, 5, 2, skin2);
-        b.cap(d * 8, -39, d * 15, -24, 5, 4, nightie);
-        b.ell(d * 15, -20, 3, 4, skin2);
+      for (const d2 of [-1, 1]) {
+        b.cap(d2 * 6, -22, d2 * 6, -2, 4, 3, skin2);
+        b.ell(d2 * 7, -1, 5, 2, skin2);
+        b.cap(d2 * 8, -39, d2 * 15, -24, 5, 4, nightie);
+        b.ell(d2 * 15, -20, 3, 4, skin2);
       }
       b.poly([[-11, -40], [10, -40], [12, -29], [18, -13], [0, -11], [-17, -13], [-11, -31]], nightie);
       b.line(-16, -15, 16, -15, 16772795);
@@ -16443,8 +16467,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     put5(g2, layer("case", (b) => {
       hall(b);
       b.rect(95, 0, 194, 216, ink);
-      for (const d of [-1, 1]) {
-        const x = 192 + d * 85;
+      for (const d2 of [-1, 1]) {
+        const x = 192 + d2 * 85;
         b.rect(x - 22, 0, 44, 216, wood2);
         for (let j = -2; j <= 2; j++) {
           b.rect(x + j * 8, 0, 3, 216, wood2[1]);
@@ -16455,7 +16479,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         b.ell(x, 72, 11, 19, gold);
         b.ell(x, 73, 9, 17, wood2);
         b.poly([[x, 62], [x + 5, 73], [x, 84], [x - 5, 73]], gold);
-        for (let j = 0; j < 15; j++) b.ell(x - d * 31, 16 * j, 3, 8, gold);
+        for (let j = 0; j < 15; j++) b.ell(x - d2 * 31, 16 * j, 3, 8, gold);
       }
       b.glow(99, 39, 110, 11623507, 0.24);
     }));
@@ -16505,10 +16529,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       if (!h) continue;
       const look2 = round3(1.4 * sin3(t3 / 72 + i));
       put5(g2, sprite3("pair" + i + "/" + h, 70, 24, 35, 12, (b) => {
-        for (const d of [-1, 1]) {
-          const X = d * r2 * 1.68;
-          b.ell(X, 0, r2, h, c, d * 0.21);
-          b.ell(X - d, 0, r2 * 0.35, h * 0.82, 591636);
+        for (const d2 of [-1, 1]) {
+          const X = d2 * r2 * 1.68;
+          b.ell(X, 0, r2, h, c, d2 * 0.21);
+          b.ell(X - d2, 0, r2 * 0.35, h * 0.82, 591636);
           b.px(X - 1, -h * 0.5, 16776928);
         }
       }), x + look2, y);
@@ -16546,11 +16570,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       const c = 1051425;
       b.cap(0, -15, 0, -54, 33, 21, c);
       b.ell(0, -67, 30, 23, c);
-      for (const d of [-1, 1]) {
-        b.poly([[d * 8, -84], [d * 27, -104], [d * 30, -63]], c);
-        b.ell(d * 24, -10, 15, 16, c);
-        for (const j of [-1, 0, 1]) b.line(d * 14, -60 + j * 3, d * 46, -60 + j * 8, c);
-        b.line(d * 27, -103, d * 30, -69, 11292989);
+      for (const d2 of [-1, 1]) {
+        b.poly([[d2 * 8, -84], [d2 * 27, -104], [d2 * 30, -63]], c);
+        b.ell(d2 * 24, -10, 15, 16, c);
+        for (const j of [-1, 0, 1]) b.line(d2 * 14, -60 + j * 3, d2 * 46, -60 + j * 8, c);
+        b.line(d2 * 27, -103, d2 * 30, -69, 11292989);
       }
     }, true), 192, 141 + sin3(t3 / 43));
     light(g2, 263, 143, 58, 16750138, 0.36 + 0.08 * sin3(t3 / 31));
@@ -16563,12 +16587,12 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     for (const j of [0, 1, 2]) b.cap(-45, -22, 45, -22, 24 - 2 * j, 24 - 2 * j, j ? j === 1 ? 16758871 : [5316407, 9449275, 13977654, 16746321] : ink);
     b.line(-64, -31, 64, -31, ink);
     b.line(-64, -30, 64, -30, 16749143);
-    for (const d of [-1, 1]) {
-      b.cap(d * 41, -42, d * 41, -2, 5, 5, 4399158);
-      b.cap(d * 40, -42, d * 40, -2, 3, 3, 8009280);
-      b.poly([[d * 35, -36], [d * 47, -36], [d * 47, -26], [d * 35, -26]], gold);
-      b.ell(d * 41, -32, 2, 2, ink);
-      b.ell(d * 54, -10, 3, 3, gold);
+    for (const d2 of [-1, 1]) {
+      b.cap(d2 * 41, -42, d2 * 41, -2, 5, 5, 4399158);
+      b.cap(d2 * 40, -42, d2 * 40, -2, 3, 3, 8009280);
+      b.poly([[d2 * 35, -36], [d2 * 47, -36], [d2 * 47, -26], [d2 * 35, -26]], gold);
+      b.ell(d2 * 41, -32, 2, 2, ink);
+      b.ell(d2 * 54, -10, 3, 3, gold);
     }
     b.poly([[-13, -27], [13, -27], [13, -15], [-13, -15]], gold);
     b.ell(0, -20, 2, 3, ink);
@@ -16670,8 +16694,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     torso(b, day);
     b.at();
   }, true);
-  function mano(b, x, y, d, k = 1) {
-    b.at(x, y, 0, d * k, k);
+  function mano(b, x, y, d2, k = 1) {
+    b.at(x, y, 0, d2 * k, k);
     b.ell(0, 0, 8, 6, skin2);
     for (let i = 0; i < 3; i++) b.cap(4, -3 + i * 3, 11, -2 + i * 3, 2, 1.7, skin2);
     b.cap(2, -5, 9, -8, 2.2, 1.7, skin2);
@@ -16833,9 +16857,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       b.cx.fill();
       b.cx.globalAlpha = 1;
     }, true));
-    if (pk > 0.6) for (const d of [-1, 1]) put5(g2, sprite3("dedos" + d, 30, 20, 15, 10, (b) => {
+    if (pk > 0.6) for (const d2 of [-1, 1]) put5(g2, sprite3("dedos" + d2, 30, 20, 15, 10, (b) => {
       for (let i = 0; i < 4; i++) b.cap(-7 + i * 4.6, -2, -7 + i * 4.6, 4, 2.3, 2.3, skin2);
-    }, true), 284 + d * 36, 149);
+    }, true), 284 + d2 * 36, 149);
     put5(g2, sprite3("plato", 140, 34, 70, 20, (b) => {
       b.ell(0, 2, 64, 11, [8030384, 13161708]);
       b.ell(0, 0, 64, 10, [14214392, 16777215]);
@@ -16895,15 +16919,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     mouse2(g2, t3, 356, 152, 1.5, "sit", 0);
     put5(g2, cuerpo(1.25, true), 64, 108);
     clara2(g2, t3, 66, 112 + sin3(t3 / 50), 1.25, "back", 0.04);
-    const d = t3 % 90;
-    if (d < 26) {
+    const d2 = t3 % 90;
+    if (d2 < 26) {
       g2.fillStyle = "#dff8ff";
-      g2.fillRect(234, 149 + round3(d * d * 0.018), 1, 3);
-    } else if (d < 46) {
-      g2.globalAlpha = 1 - (d - 26) / 20;
+      g2.fillRect(234, 149 + round3(d2 * d2 * 0.018), 1, 3);
+    } else if (d2 < 46) {
+      g2.globalAlpha = 1 - (d2 - 26) / 20;
       g2.strokeStyle = "#dff8ff";
       g2.beginPath();
-      g2.ellipse(234, 166, (d - 24) * 1.4, (d - 24) * 0.3, 0, 0, 7);
+      g2.ellipse(234, 166, (d2 - 24) * 1.4, (d2 - 24) * 0.3, 0, 0, 7);
       g2.stroke();
       g2.globalAlpha = 1;
     }
@@ -16981,11 +17005,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const see = Math.abs(bx - 44) < 30, bl = t3 % 130 > 122;
     if (!bl) {
       const q = see ? 1 : 0;
-      for (const d of [-5, 5]) {
+      for (const d2 of [-5, 5]) {
         g2.fillStyle = "#fff4d8";
-        g2.fillRect(44 + d - 2, 160 + q, 4, 5 - q * 2);
+        g2.fillRect(44 + d2 - 2, 160 + q, 4, 5 - q * 2);
         g2.fillStyle = "#150d1e";
-        g2.fillRect(44 + d + (see ? 1 : 0), 161 + q, 2, 3 - q);
+        g2.fillRect(44 + d2 + (see ? 1 : 0), 161 + q, 2, 3 - q);
       }
     }
     motes(g2, t3, 30, 220, "#cfe0ff", 24);
@@ -17129,20 +17153,20 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         if (b.d[p2] >>> 24) b.px(x, y, [16777215, 10270975, 16769200, 8155344][Math.floor(R3(4))]);
       }
       for (const [x, y, q2] of [[22, -60, 26], [-14, -96, 20], [54, -30, 15]]) for (let i = 0; i < 46; i++) {
-        const a = i * 0.31, d = q2 * i / 46, X = round3(x + cos3(a) * d), Y = round3(y + sin3(a) * d * 0.55), p2 = (Y + 168) * b.w + X + 150;
+        const a = i * 0.31, d2 = q2 * i / 46, X = round3(x + cos3(a) * d2), Y = round3(y + sin3(a) * d2 * 0.55), p2 = (Y + 168) * b.w + X + 150;
         if (b.d[p2] >>> 24) b.px(X, Y, i < 16 ? 16773328 : 9207008);
       }
     }, false), 214, yb + r2);
     for (let i = 0; i < 24; i++) spark(g2, 120 + i * 53 % 190, 30 + i * 37 % 118 + r2, Math.max(0, sin3(t3 / 24 + i * 1.7)) * 0.8, i % 3 ? "#cfe0ff" : "#ffe8b0", 2);
     const bl = t3 % 210 > 198;
-    for (const d of [-1, 1]) put5(g2, sprite3("ojo" + bl + d, 40, 40, 20, 20, (b) => {
+    for (const d2 of [-1, 1]) put5(g2, sprite3("ojo" + bl + d2, 40, 40, 20, 20, (b) => {
       if (bl) b.curve([[-9, 0], [0, 4], [9, 0]], 1.4, 1.4, 15660287);
       else {
-        b.poly([[-10 * d, 1], [-7 * d, -5], [0, -4], [6 * d, 0], [10 * d, 6], [5 * d, 10], [-2 * d, 11], [-8 * d, 7]], [16777215, 14674175, 12110079]);
-        b.curve([[-12 * d, -2], [-5 * d, -7], [4 * d, -4], [12 * d, 5]], 1.5, 1, 1314880);
-        b.curve([[-6 * d, 12], [0, 14], [6 * d, 12]], 0.8, 0.8, 10270975);
+        b.poly([[-10 * d2, 1], [-7 * d2, -5], [0, -4], [6 * d2, 0], [10 * d2, 6], [5 * d2, 10], [-2 * d2, 11], [-8 * d2, 7]], [16777215, 14674175, 12110079]);
+        b.curve([[-12 * d2, -2], [-5 * d2, -7], [4 * d2, -4], [12 * d2, 5]], 1.5, 1, 1314880);
+        b.curve([[-6 * d2, 12], [0, 14], [6 * d2, 12]], 0.8, 0.8, 10270975);
       }
-    }), 150 + d * 17, 46 + r2);
+    }), 150 + d2 * 17, 46 + r2);
     const q = t3 % 170 / 170;
     g2.globalAlpha = q < 0.8 ? 0.9 : 0;
     g2.fillStyle = "#bfe8ff";
@@ -17481,6 +17505,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var sel = 0;
   var leave = null;
   var toggleFull = null;
+  var archivo = null;
   var isFull = () => false;
   var tr = null;
   var note = { s: "", t: 0 };
@@ -17701,13 +17726,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     open("bed");
   }
   function goRoom(id, o) {
-    const d = ROOM[id];
-    if (!d) {
+    const d2 = ROOM[id];
+    if (!d2) {
       console.warn("No existe el cuarto " + id);
       return;
     }
-    const old = p, was = f?.def.biome, def2 = d.boss ? DEFS[d.boss] : null;
-    f = new Field(d, S, host, def2 ? def2.arena.W : void 0, def2 ? def2.arena.plats : void 0);
+    const old = p, was = f?.def.biome, def2 = d2.boss ? DEFS[d2.boss] : null;
+    f = new Field(d2, S, host, def2 ? def2.arena.W : void 0, def2 ? def2.arena.plats : void 0);
     p = f.p;
     if (old) {
       p.hp = old.hp;
@@ -17772,18 +17797,18 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       p.y = S.y - 8;
       f.follow(true);
     }
-    if (d.biome !== was) title = { s: BIOME[d.biome].name, t: 200 };
+    if (d2.biome !== was) title = { s: BIOME[d2.biome].name, t: 200 };
     tune();
     deadT = 0;
   }
   var tune = () => music(f.def.boss ? S.fl["boss." + f.def.boss] ? BIOME[f.def.biome].mus : f.roam ? "" : f.def.boss : f.def.mus ?? BIOME[f.def.biome].mus);
   function crossing() {
-    const e = f.exit, d = f.def, gx = d.x * W2 + (d.boss ? e.d === "l" ? -8 : W2 + 8 : e.x + (e.d === "l" ? -6 : e.d === "r" ? 6 : 0)), gy = d.y * H2 + (d.boss ? 200 : e.y + (e.d === "u" ? -10 : e.d === "d" ? 4 : -8)), to = cellAt(Math.floor(gx / W2), Math.floor(gy / H2));
-    if (!to || to === d) {
+    const e = f.exit, d2 = f.def, gx = d2.x * W2 + (d2.boss ? e.d === "l" ? -8 : W2 + 8 : e.x + (e.d === "l" ? -6 : e.d === "r" ? 6 : 0)), gy = d2.y * H2 + (d2.boss ? 200 : e.y + (e.d === "u" ? -10 : e.d === "d" ? 4 : -8)), to = cellAt(Math.floor(gx / W2), Math.floor(gy / H2));
+    if (!to || to === d2) {
       f.exit = null;
       p.x = clamp(p.x, 6, f.W - 6);
       p.y = clamp(p.y, 16, f.H);
-      if (!to) console.warn(`${d.id}: la salida ${e.d} no lleva a ningún lado (${Math.floor(gx / W2)}, ${Math.floor(gy / H2)})`);
+      if (!to) console.warn(`${d2.id}: la salida ${e.d} no lleva a ningún lado (${Math.floor(gx / W2)}, ${Math.floor(gy / H2)})`);
       return;
     }
     const edge = { l: "r", r: "l", u: "d", d: "u" }[e.d], vy = p.vy, vx = p.vx;
@@ -18041,9 +18066,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function pauseTick() {
     shadeAll();
     text(g, "Pausa", VW / 2, 36, { k: 2, al: "c", col: 16774360, col2: 16758880 });
-    const it = ["Seguir", "Mapa", "Costurero de viaje", "Música", "Efectos", ...toggleFull ? [`Pantalla completa: ${isFull() ? "sí" : "no"}`] : [], "Guardar y salir"];
+    const it = ["Seguir", "Mapa", "Costurero de viaje", "Música", "Efectos", ...toggleFull ? [`Pantalla completa: ${isFull() ? "sí" : "no"}`] : [], ...archivo ? ["Guardar archivo"] : [], "Guardar y salir"];
     sel = nav(Math.min(sel, it.length - 1), it.length);
-    sel = list(it, VW / 2, 64, sel, 18);
+    sel = list(it, VW / 2, 64, sel, it.length > 7 ? 16 : 18);
     text(g, isVol(it[sel]) ? say("Izquierda y derecha: volumen", "Izquierda y derecha: volumen", "Tocá la barra, el - o el +") : "Al volver, arrancás en la última cama.", VW / 2, 198, { al: "c", col: DIM2 });
     if (hit("pause") || hit("back")) {
       open("play");
@@ -18060,7 +18085,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       back = "pause";
       open("bag");
     } else if (s[0] === "P") toggleFull?.();
-    else if (s[0] === "G") fadeTo(() => {
+    else if (s === "Guardar archivo") {
+      keep();
+      archivo?.(slot);
+    } else if (s[0] === "G") fadeTo(() => {
       keep();
       leave?.();
     });
@@ -18360,14 +18388,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       boost.stage = b.stage;
     }
     if (!f.roam && f.phase === "intro") {
-      const d = DEFS[f.def.boss], q = f.pt, a = clamp(Math.min((q - 40) / 20, (f.boss.introT - q) / 20), 0, 1), s = Math.round((1 - a) * 14);
+      const d2 = DEFS[f.def.boss], q = f.pt, a = clamp(Math.min((q - 40) / 20, (f.boss.introT - q) / 20), 0, 1), s = Math.round((1 - a) * 14);
       if (a > 0) {
         g.globalAlpha = a * 0.6;
         g.fillStyle = "#0d0818";
         g.fillRect(0, 40, VW, 48);
         g.globalAlpha = 1;
-        text(g, d.name, 24 - s, 47, { k: textW(d.name, 4) > 340 ? 2 : 4, col: 16774360, col2: 16758880, out: OUT2, alpha: a });
-        text(g, d.title, 360 + s, 75, { al: "r", out: OUT2, alpha: a });
+        text(g, d2.name, 24 - s, 47, { k: textW(d2.name, 4) > 340 ? 2 : 4, col: 16774360, col2: 16758880, out: OUT2, alpha: a });
+        text(g, d2.title, 360 + s, 75, { al: "r", out: OUT2, alpha: a });
       }
     }
     if (title.t > 0 && ui === "play") {
@@ -18506,9 +18534,10 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     if (tr && tr.t > 24) tr = null;
   }
-  function begin(i, onLeave, full2, inFull) {
+  function begin(i, onLeave, full2, inFull, toFile = null) {
     slot = i;
     leave = onLeave;
+    archivo = toFile;
     toggleFull = full2;
     isFull = inFull;
     const s = load2(i);
@@ -18541,11 +18570,11 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const e = escena(k, v, l);
     if (t3 <= e.n) cuadro(g, e, t3, "Enter: saltear");
     return e.n;
-  }, got, doIt, field: () => f, save: () => S, ui: () => ui, cine, next, host, open, goRoom, rooms: ROOMS, test(d, ab2 = ABS) {
-    const i = ROOMS.findIndex((r2) => r2.id === d.id);
-    if (i < 0) ROOMS.push(d);
-    else ROOMS[i] = d;
-    ROOM[d.id] = d;
+  }, got, doIt, field: () => f, save: () => S, ui: () => ui, cine, next, host, open, goRoom, rooms: ROOMS, test(d2, ab2 = ABS) {
+    const i = ROOMS.findIndex((r2) => r2.id === d2.id);
+    if (i < 0) ROOMS.push(d2);
+    else ROOMS[i] = d2;
+    ROOM[d2.id] = d2;
     S = fresh();
     S.ab = ab2;
     slot = 9;
@@ -18553,11 +18582,297 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     jobs.length = 0;
     f = void 0;
     p = void 0;
-    goRoom(d.id, {});
+    goRoom(d2.id, {});
     title.t = 0;
     open("play");
     return f;
   } };
+
+  // src/archivo.ts
+  var FORMATO = 1;
+  var MAXIMO = 2e6;
+  var AB = ["atk", "dash", "cling", "hook", "dj", "slam", "brasa"];
+  var obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  var num = (v, a, b, d2 = 0) => typeof v === "number" && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d2;
+  var ent = (v, a, b, d2 = 0) => Math.round(num(v, a, b, d2));
+  var lista2 = (v, ok) => [...new Set((Array.isArray(v) ? v : []).filter((s) => typeof s === "string" && ok(s)))];
+  function leerPartida(v) {
+    const o = obj(v), s = fresh();
+    if (typeof o.room !== "string" || !Array.isArray(o.ab) || typeof o.fl !== "object") return null;
+    if (Object.hasOwn(ROOM, o.room) && !ROOM[o.room].boss) {
+      s.room = o.room;
+      s.x = num(o.x, 0, 1e4);
+      s.y = num(o.y, 0, 1e4);
+    }
+    s.ab = lista2(o.ab, (k) => AB.includes(k));
+    s.fl = Object.fromEntries(Object.entries(obj(o.fl)).filter(([k, q]) => k.length < 80 && typeof q === "number" && Number.isFinite(q)).slice(0, 5e3));
+    s.btn = ent(o.btn, 0, 99999);
+    s.hpUp = ent(o.hpUp, 0, 10);
+    s.cheese = ent(o.cheese, 0, 2);
+    s.iron = ent(o.iron, 0, 99);
+    s.edge = ent(o.edge, 0, 3);
+    s.lost = ent(o.lost, 0, 10);
+    s.slots = ent(o.slots, 3, 12, 3);
+    s.time = ent(o.time, 0, 1e9);
+    s.deaths = ent(o.deaths, 0, 1e6);
+    s.patch = lista2(o.patch, (k) => Object.hasOwn(PATCH, k));
+    let c = 0;
+    s.worn = lista2(o.worn, (k) => s.patch.includes(k)).filter((k) => (c += PATCH[k].cost) <= s.slots);
+    s.seen = lista2(o.seen, (k) => Object.hasOwn(ROOM, k));
+    const b = obj(o.bag);
+    if (typeof b.room === "string" && Object.hasOwn(ROOM, b.room)) s.bag = { room: b.room, x: num(b.x, 0, 1e4), y: num(b.y, 0, 1e4), n: ent(b.n, 0, 99999) };
+    return s;
+  }
+  function leerJefes(v) {
+    const o = obj(v), ok = (k) => BOSSES.some((b) => b.id === k);
+    return { done: lista2(o.done, ok), best: Object.fromEntries(Object.entries(obj(o.best)).filter(([k, q]) => ok(k) && num(q, 0, 1e9) > 0)), rush: ent(o.rush, 0, 1e9) };
+  }
+  function leer(txt) {
+    let s = txt.replace(/^\uFEFF/, "").trim();
+    if (!s) throw new Error("Está vacío.");
+    if (s.length > MAXIMO) throw new Error("Es demasiado grande para ser una partida.");
+    if (s[0] !== "{") try {
+      s = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(atob(s.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
+    } catch {
+      throw new Error("Eso no es una partida, o el código está incompleto.");
+    }
+    let o;
+    try {
+      o = obj(JSON.parse(s));
+    } catch {
+      throw new Error("La partida está incompleta o dañada.");
+    }
+    if (o.juego !== "El Ratoncito") throw new Error("Ese archivo no es una partida de El Ratoncito.");
+    if (num(o.formato, 0, 1e6) > FORMATO) throw new Error("Es de una versión más nueva del juego. Recargá la página y probá de nuevo.");
+    const partida = o.partida ? leerPartida(o.partida) : null;
+    if (o.partida && !partida) throw new Error("La partida está incompleta o dañada.");
+    const jefes = leerJefes(o.jefes);
+    if (!partida && !jefes.done.length) throw new Error("Ese archivo no tiene ningún progreso.");
+    return { juego: "El Ratoncito", formato: FORMATO, fecha: typeof o.fecha === "string" ? o.fecha.slice(0, 10) : "", partida, jefes };
+  }
+  var codigo = (a) => {
+    let b = "";
+    for (const c of new TextEncoder().encode(JSON.stringify(a))) b += String.fromCharCode(c);
+    return btoa(b);
+  };
+  function sumar(a, b) {
+    a.done = [.../* @__PURE__ */ new Set([...a.done, ...b.done])];
+    for (const k in b.best) a.best[k] = Math.min(a.best[k] || Infinity, b.best[k]);
+    if (b.rush) a.rush = a.rush ? Math.min(a.rush, b.rush) : b.rush;
+  }
+  var claude = window.claude;
+  var marco = (() => {
+    try {
+      return self !== top;
+    } catch {
+      return true;
+    }
+  })();
+  var d = null;
+  var baja = marco ? null : async (n, b) => {
+    const a = document.createElement("a"), u = URL.createObjectURL(b);
+    a.href = u;
+    a.download = n;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 3e4);
+  };
+  var abierto = () => !!d?.open;
+  var el = (k, txt = "", cls = "") => {
+    const e = document.createElement(k);
+    e.textContent = txt;
+    e.className = cls;
+    return e;
+  };
+  var boton2 = (txt, f2, cls = "") => {
+    const b = el("button", txt, cls);
+    b.type = "button";
+    b.onclick = f2;
+    return b;
+  };
+  var resumen = (s) => `${percent(s)}% · ${clock2(s.time)} h`;
+  function abrir(q) {
+    d?.remove();
+    const w2 = d = el("dialog");
+    w2.id = "archivo";
+    w2.setAttribute("aria-labelledby", "archivo-t");
+    const h = el("h2", q.solo === void 0 ? "Guardar o cargar archivo" : "Guardar archivo");
+    h.id = "archivo-t";
+    const cuerpo2 = el("div"), av = el("p", "", "aviso");
+    av.setAttribute("role", "status");
+    const aviso = (s, mal = false) => {
+      av.textContent = s;
+      av.classList.toggle("mal", mal);
+      if (s) {
+        snd(mal ? "no" : "item");
+        av.scrollIntoView({ block: "nearest" });
+      }
+    };
+    const bajar = async (n, a) => {
+      try {
+        await baja(n + ".json", new Blob([JSON.stringify(a)], { type: "application/json" }));
+        aviso(`Listo: buscá ${n}.json en tus descargas.`);
+      } catch {
+        aviso("No se pudo descargar. Probá con Copiar código.", true);
+      }
+    };
+    const copiar = async (a, tras) => {
+      const c = codigo(a);
+      w2.querySelector("textarea.sale")?.remove();
+      try {
+        await navigator.clipboard.writeText(c);
+        aviso("Código copiado. Pegalo en un mensaje o una nota y cargalo donde quieras seguir.");
+      } catch {
+        const t3 = el("textarea", "", "sale");
+        t3.readOnly = true;
+        t3.value = c;
+        t3.setAttribute("aria-label", "Código de la partida");
+        tras.after(t3);
+        t3.focus();
+        t3.select();
+        aviso("Copiá todo el texto del cuadro.");
+      }
+    };
+    const sale = (partida) => {
+      const f2 = /* @__PURE__ */ new Date();
+      return { juego: "El Ratoncito", formato: FORMATO, fecha: `${f2.getFullYear()}-${String(f2.getMonth() + 1).padStart(2, "0")}-${String(f2.getDate()).padStart(2, "0")}`, partida, jefes: { done: q.jefes.done, best: q.jefes.best, rush: q.jefes.rush } };
+    };
+    const fila = (t3, det, n, s) => {
+      const r2 = el("div", "", "fila"), x = el("div");
+      x.append(el("strong", t3), el("span", det));
+      r2.append(x);
+      if (baja) r2.append(boton2("Descargar", () => void bajar(n, sale(s)), "oro"));
+      r2.append(boton2("Copiar código", () => void copiar(sale(s), r2)));
+      return r2;
+    };
+    const menu = () => {
+      const L = [0, 1, 2].map((i) => load2(i)), sec = [];
+      cuerpo2.replaceChildren();
+      L.forEach((s, i) => {
+        if (s && (q.solo === void 0 || q.solo === i)) sec.push(fila(`Partida ${i + 1}`, resumen(s), `el-ratoncito-partida-${i + 1}-${percent(s)}`, s));
+      });
+      if (q.solo === void 0 && q.jefes.done.length) sec.push(fila("Solo jefes", `${q.jefes.done.length} de ${BOSSES.length} vencidos`, "el-ratoncito-solo-jefes", null));
+      if (q.solo === void 0) cuerpo2.append(el("h3", "Guardar"));
+      cuerpo2.append(...sec.length ? sec : [el("p", "Todavía no hay ninguna partida para guardar.")]);
+      if (sec.length) cuerpo2.append(el("p", "Cada archivo de partida lleva también tu progreso de Solo jefes." + (q.solo === void 0 ? "" : " Al cargarlo, seguís desde la última cama."), "chico"));
+      if (q.solo !== void 0) return;
+      const inp = el("input");
+      inp.type = "file";
+      inp.accept = ".json,application/json,text/plain";
+      inp.hidden = true;
+      inp.onchange = async () => {
+        const a = inp.files?.[0];
+        inp.value = "";
+        if (!a) return;
+        if (a.size > MAXIMO) {
+          aviso("Es demasiado grande para ser una partida.", true);
+          return;
+        }
+        try {
+          recibe(await a.text());
+        } catch {
+          aviso("No se pudo leer el archivo.", true);
+        }
+      };
+      const t3 = el("textarea");
+      t3.placeholder = "O pegá acá el código";
+      t3.setAttribute("aria-label", "Código de la partida a cargar");
+      t3.spellcheck = false;
+      const usar = boton2("Cargar código", () => recibe(t3.value));
+      usar.disabled = true;
+      t3.oninput = () => {
+        usar.disabled = !t3.value.trim();
+      };
+      const r2 = el("div", "", "pegar");
+      r2.append(t3, usar);
+      cuerpo2.append(el("h3", "Cargar"), inp, boton2("Elegir archivo", () => inp.click(), "oro"), r2);
+    };
+    const recibe = (txt) => {
+      let a;
+      try {
+        a = leer(txt);
+      } catch (e) {
+        aviso(e.message, true);
+        return;
+      }
+      aviso("");
+      if (!a.partida) {
+        sumar(q.jefes, a.jefes);
+        q.guardaJefes();
+        menu();
+        aviso("Cargado: tu progreso de Solo jefes está al día.");
+        return;
+      }
+      destino(a, a.partida);
+    };
+    const destino = (a, s) => {
+      cuerpo2.replaceChildren(el("p", `Partida al ${percent(s)}%, con ${clock2(s.time)} h de juego${/^\d{4}-\d\d-\d\d$/.test(a.fecha) ? `, guardada el ${a.fecha.split("-").reverse().join("/")}` : ""}.`), el("h3", "¿En qué lugar la ponés?"));
+      let seguro = -1;
+      const B12 = [];
+      const nombre = (i) => {
+        const o = load2(i);
+        return `Partida ${i + 1}: ${o ? `reemplaza la de ${resumen(o)}` : "vacía"}`;
+      };
+      for (let i = 0; i < 3; i++) {
+        const b = boton2(nombre(i), () => {
+          if (load2(i) && seguro !== i) {
+            seguro = i;
+            B12.forEach((x, k) => {
+              x.textContent = k === i ? `¿Borrar la que está en Partida ${i + 1}? Tocá otra vez` : nombre(k);
+              x.classList.toggle("rojo", k === i);
+            });
+            snd("no");
+            return;
+          }
+          store(i, s);
+          if (JSON.stringify(load2(i)) !== JSON.stringify(s)) {
+            aviso("Este navegador no deja guardar partidas (¿ventana privada?).", true);
+            return;
+          }
+          sumar(q.jefes, a.jefes);
+          q.guardaJefes();
+          menu();
+          aviso(`Listo: está en Partida ${i + 1}. Entrá a Historia para seguir.`);
+          w2.querySelector(".cerrar")?.focus();
+        }, "ancho");
+        B12.push(b);
+        cuerpo2.append(b);
+      }
+      cuerpo2.append(boton2("Cancelar", () => {
+        aviso("");
+        menu();
+      }));
+      (B12.find((_, i) => !load2(i)) ?? B12[0]).focus();
+    };
+    menu();
+    w2.append(h, cuerpo2, av, boton2("Volver al juego", () => w2.close(), "cerrar"));
+    w2.onclose = () => {
+      w2.remove();
+      q.cerrar();
+    };
+    document.body.append(w2);
+    w2.showModal();
+    if (marco && !baja) void claude?.use("downloads").then((x) => {
+      if (!x) return;
+      baja = (n, b) => x.save({ filename: n, data: b });
+      if (w2.open && w2.querySelector(".fila") && !w2.querySelector(".fila .oro")) menu();
+    }, () => {
+    });
+  }
+  function mando(a) {
+    if (!d?.open) return;
+    if (a === "back") {
+      d.close();
+      return;
+    }
+    const B12 = [...d.querySelectorAll("button:not(:disabled)")], i = B12.indexOf(document.activeElement);
+    if (a === "ok") B12[i]?.click();
+    else {
+      B12[(i + (a === "d" ? 1 : B12.length - 1) + (i < 0 && a === "u" ? 1 : 0)) % B12.length]?.focus();
+      snd("move");
+    }
+  }
 
   // src/touch.ts
   var touch_exports = {};
@@ -18629,7 +18944,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   root.id = "touch";
   root.hidden = true;
   root.setAttribute("aria-hidden", "true");
-  var el = {};
+  var el2 = {};
   var pos = {};
   var base = document.createElement("i");
   var knob = document.createElement("i");
@@ -18637,34 +18952,34 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   knob.className = "knob";
   root.append(base, knob);
   for (const k of ["jump", "atk", "dash", "sp", "heal", "pause"]) {
-    const d = document.createElement("b");
-    d.className = k;
-    d.append(icon2(k).cv);
-    root.append(d);
-    el[k] = d;
+    const d2 = document.createElement("b");
+    d2.className = k;
+    d2.append(icon2(k).cv);
+    root.append(d2);
+    el2[k] = d2;
   }
   document.body.append(root);
   var home = { x: 0, y: 0 };
   var R2 = 40;
   var area = { x: 0, y: 0 };
   var portrait2 = false;
-  function place(W3, H3, top, safe) {
-    portrait2 = top > 0;
-    const u = Math.max(46, Math.min(portrait2 ? W3 * 0.165 : H3 * 0.175, 86)), free = H3 - safe.b - top, x0 = W3 - Math.max(safe.r, 8), y0 = H3 - safe.b - (portrait2 ? Math.max(10, (free - u * 2.8) * 0.42) : 8);
+  function place(W3, H3, top2, safe) {
+    portrait2 = top2 > 0;
+    const u = Math.max(46, Math.min(portrait2 ? W3 * 0.165 : H3 * 0.175, 86)), free = H3 - safe.b - top2, x0 = W3 - Math.max(safe.r, 8), y0 = H3 - safe.b - (portrait2 ? Math.max(10, (free - u * 2.8) * 0.42) : 8);
     for (const k in SPOT) {
-      const [x, y, d] = SPOT[k];
-      pos[k] = { x: x0 - x * u, y: y0 - y * u, r: d * u / 2 };
+      const [x, y, d2] = SPOT[k];
+      pos[k] = { x: x0 - x * u, y: y0 - y * u, r: d2 * u / 2 };
     }
     const q = u * 0.34;
-    pos.pause = portrait2 ? { x: W3 / 2, y: top + q + 14, r: q } : { x: W3 - Math.max(safe.r, 8) - q, y: Math.max(safe.t, 8) + q, r: q };
-    for (const k in el) {
-      const p2 = pos[k], s = el[k].style;
+    pos.pause = portrait2 ? { x: W3 / 2, y: top2 + q + 14, r: q } : { x: W3 - Math.max(safe.r, 8) - q, y: Math.max(safe.t, 8) + q, r: q };
+    for (const k in el2) {
+      const p2 = pos[k], s = el2[k].style;
       s.width = s.height = p2.r * 2 + "px";
       s.transform = `translate(${p2.x - p2.r}px,${p2.y - p2.r}px)`;
     }
     R2 = u * 0.62;
     home = { x: Math.max(safe.l, 10) + u * 1.15, y: y0 - u * 1.1 };
-    area = { x: W3 * 0.46, y: top };
+    area = { x: W3 * 0.46, y: top2 };
     base.style.width = base.style.height = R2 * 2 + "px";
     knob.style.width = knob.style.height = R2 * 0.9 + "px";
     if (!stick) rest2();
@@ -18683,17 +18998,17 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   function near(x, y, slack) {
     let b = null, m = slack;
     for (const k in pos) {
-      if (el[k].hidden) continue;
-      const p2 = pos[k], d = Math.hypot(x - p2.x, y - p2.y) / p2.r;
-      if (d < m) {
-        m = d;
+      if (el2[k].hidden) continue;
+      const p2 = pos[k], d2 = Math.hypot(x - p2.x, y - p2.y) / p2.r;
+      if (d2 < m) {
+        m = d2;
         b = k;
       }
     }
     return b;
   }
   var set = (k, on) => {
-    el[k].classList.toggle("on", on);
+    el2[k].classList.toggle("on", on);
     button(k, on ? ACTS[k] : null);
   };
   function start(id, x, y) {
@@ -18726,9 +19041,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     if (stick?.id !== id) return;
     let dx = x - stick.x, dy = y - stick.y;
-    const d = Math.hypot(dx, dy);
-    if (d > R2) {
-      const q = 1 - R2 / d;
+    const d2 = Math.hypot(dx, dy);
+    if (d2 > R2) {
+      const q = 1 - R2 / d2;
       stick.x += dx * q;
       stick.y += dy * q;
       dx = x - stick.x;
@@ -18777,8 +19092,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     for (const [k, q] of [["atk", "atk"], ["dash", "dash"], ["sp", "hook"]]) {
       const h = !!ab2 && !ab2[q];
-      if (el[k].hidden !== h) {
-        el[k].hidden = h;
+      if (el2[k].hidden !== h) {
+        el2[k].hidden = h;
         if (h) {
           down.forEach((v, id) => {
             if (v === k) end(id);
@@ -18790,8 +19105,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     if (r2 !== ready) {
       ready = r2;
       root.classList.toggle("menu", !fighting);
-      el.sp.classList.toggle("off", !canSpend);
-      el.heal.classList.toggle("off", !canHeal);
+      el2.sp.classList.toggle("off", !canSpend);
+      el2.heal.classList.toggle("off", !canHeal);
     }
   }
 
@@ -18835,14 +19150,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const w2 = innerWidth, h = innerHeight, k = Math.min(w2 / VW, h / VH), n = Math.max(1, Math.ceil(k * devicePixelRatio - 0.01)), cw = Math.floor(VW * k), ch = Math.floor(VH * k);
     const c = getComputedStyle(document.getElementById("safe")), px = (s) => parseFloat(s) || 0, safe = { t: px(c.paddingTop), r: px(c.paddingRight), b: px(c.paddingBottom), l: px(c.paddingLeft) };
     tall = device === "touch" && h - ch > 210;
-    const top = tall ? safe.t + Math.round(Math.min(40, (h - ch - safe.t) * 0.06)) : h - ch >> 1;
+    const top2 = tall ? safe.t + Math.round(Math.min(40, (h - ch - safe.t) * 0.06)) : h - ch >> 1;
     cv.width = VW * n;
     cv.height = VH * n;
-    Object.assign(cv.style, { width: cw + "px", height: ch + "px", left: (w2 - cw >> 1) + "px", top: top + "px" });
+    Object.assign(cv.style, { width: cw + "px", height: ch + "px", left: (w2 - cw >> 1) + "px", top: top2 + "px" });
     out.imageSmoothingEnabled = false;
-    place(w2, h, tall ? top + ch : 0, safe);
+    place(w2, h, tall ? top2 + ch : 0, safe);
     laid = device;
-    box3 = { x: w2 - cw >> 1, y: top, w: cw, h: ch };
+    box3 = { x: w2 - cw >> 1, y: top2, w: cw, h: ch };
+    out.drawImage(low, 0, 0, cv.width, cv.height);
   }
   var tall = false;
   var laid = "";
@@ -18865,6 +19181,16 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation.lock?.("landscape")).catch(() => {
     });
   }
+  var archivo2 = (solo) => {
+    abrir({ jefes: save, guardaJefes: () => {
+      save.seen ||= save.done.length > 0;
+      store2();
+    }, solo, cerrar: () => {
+      flush();
+      dropTap();
+      cv.focus();
+    } });
+  };
   var mode = "title";
   var from = "title";
   var t2 = 0;
@@ -18894,9 +19220,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     if (m === "adv") return;
     music(m === "slots" ? "title" : m === "fight" ? def.id === "practica" ? "map" : def.id : m === "help" ? from === "title" ? "title" : "map" : m);
   }
-  function fight(d, hp = MAXHP, soul = 0) {
-    def = d;
-    w = new World(d.make(), d.arena, Math.random() * 1e9 | 0);
+  function fight(d2, hp = MAXHP, soul = 0) {
+    def = d2;
+    w = new World(d2.make(), d2.arena, Math.random() * 1e9 | 0);
     w.p.hp = hp;
     w.p.soul = soul;
     U.ghost = hp;
@@ -18951,9 +19277,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     const wv = Math.round(Math.sin(t2 * 0.03));
     text(g, "El", 26, 22 + wv, { k: 2, col: 16774360, col2: 16762992, out: OUT2 });
     text(g, "Ratoncito", 22, 42 + wv, { k: 4, col: 16774360, col2: 16758880, out: OUT2 });
-    const it = ["Historia", "Solo jefes", "Práctica", "Controles", "Música", "Efectos", ...canFull() ? [`Pantalla completa: ${isFull2() ? "sí" : "no"}`] : []];
+    const it = ["Historia", "Solo jefes", "Práctica", "Controles", "Música", "Efectos", "Guardar o cargar archivo", ...canFull() ? [`Pantalla completa: ${isFull2() ? "sí" : "no"}`] : []], m8 = it.length > 7;
     sel2 = nav(Math.min(sel2, it.length - 1), it.length);
-    sel2 = list(it, 52, isTouch() ? 92 : 98, sel2, isTouch() ? 15 : 14, "l");
+    sel2 = list(it, 52, m8 ? 84 : 92, sel2, isTouch() && !m8 ? 15 : 14, "l");
     text(g, sel2 === 4 || sel2 === 5 ? say("Izquierda y derecha: volumen", "Izquierda y derecha: volumen", "Tocá la barra, el - o el +") : say("Flechas y Enter para elegir", "A para elegir", tall ? "Girá el celu para verlo más grande" : "Tocá para elegir"), 28, 199, { col: 12103896, out: OUT2 });
     if (hit("ok")) {
       snd("ok");
@@ -18977,7 +19303,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         from = "title";
         enter("help");
       });
-      if (sel2 === 6) full();
+      if (sel2 === 6) archivo2();
+      if (sel2 === 7) full();
     }
   }
   var slot2 = 0;
@@ -18989,14 +19316,14 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     g.fillRect(0, 0, VW, VH);
     text(g, "Historia", VW / 2, 18, { k: 2, al: "c", col: 16774360, col2: 16758880, out: OUT2 });
     const L = slots(), o = slot2;
-    if (hit("u")) slot2 = (slot2 + 2) % 3;
-    if (hit("d")) slot2 = (slot2 + 1) % 3;
+    if (hit("u")) slot2 = (slot2 + 3) % 4;
+    if (hit("d")) slot2 = (slot2 + 1) % 4;
     if (o !== slot2) {
       sure = -1;
       snd("move");
     }
     L.forEach((s, i) => {
-      const y = 46 + i * 46;
+      const y = 40 + i * 43;
       panel(72, y, 240, 38);
       if (i === slot2) {
         g.fillStyle = "#ffd070";
@@ -19022,8 +19349,13 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         press("ok");
       }
     });
-    text(g, say("Enter: jugar    Supr o D: borrar    Esc: volver", "A: jugar    Derecha: borrar    B: volver", "Volver"), VW / 2, 194, { al: "c", col: 12103896, out: OUT2 });
-    if (tapped(100, 186, 184, 30)) press("back");
+    text(g, "Guardar o cargar archivo", VW / 2, 175, { al: "c", col: slot2 === 3 ? GOLD2 : INK, out: OUT2 });
+    if (tapped(90, 169, 204, 20)) {
+      slot2 = 3;
+      press("ok");
+    }
+    text(g, slot2 === 3 ? say("Para seguir tu partida en otro lado", "Para seguir tu partida en otro lado", "Volver") : say("Enter: jugar    Supr o D: borrar    Esc: volver", "A: jugar    Derecha: borrar    B: volver", "Volver"), VW / 2, 196, { al: "c", col: 12103896, out: OUT2 });
+    if (tapped(100, 190, 184, 26)) press("back");
     if (hit("r") && L[slot2]) {
       sure = slot2;
       snd("no");
@@ -19034,7 +19366,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
     }
     if (hit("ok")) {
       snd("ok");
-      if (sure === slot2) {
+      if (slot2 === 3) archivo2();
+      else if (sure === slot2) {
         erase(slot2);
         sure = -1;
       } else go(() => {
@@ -19042,7 +19375,7 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         enter("adv");
         begin(k, () => {
           enter("title");
-        }, canFull() ? full : null, isFull2);
+        }, canFull() ? full : null, isFull2, archivo2);
       });
     }
   }
@@ -19265,17 +19598,17 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       ["Los diez jefes seguidos.", "Entre pelea y pelea", "recuperás dos quesos.", "Si caés, se termina."].forEach((s, i) => text(g, s, X, 74 + i * 12, { al: "c" }));
       text(g, save.rush ? `Mejor tiempo ${mm(save.rush)}` : "Todavía sin completar", X, 140, { al: "c", col: GOLD2 });
     } else {
-      const d = BOSSES[room3], open2 = isOpen(room3);
-      text(g, d.room, X, 22, { al: "c", col: DIM2 });
-      text(g, open2 ? d.name : "???", X, 36, { al: "c", k: textW(d.name, 2) > 148 ? 1 : 2, col: 16774360, col2: 16758880 });
-      if (open2) text(g, d.title, X, 57, { al: "c", col: INK });
+      const d2 = BOSSES[room3], open2 = isOpen(room3);
+      text(g, d2.room, X, 22, { al: "c", col: DIM2 });
+      text(g, open2 ? d2.name : "???", X, 36, { al: "c", k: textW(d2.name, 2) > 148 ? 1 : 2, col: 16774360, col2: 16758880 });
+      if (open2) text(g, d2.title, X, 57, { al: "c", col: INK });
       text(g, "Dificultad", X, 76, { al: "c", col: DIM2 });
       for (let i = 0; i < N; i++) cheese(X - 61 + i * 13.5, 94, i <= room3);
       g.fillStyle = "#3a2c50";
       g.fillRect(236, 108, 126, 1);
       if (open2) {
-        wrap(d.tip, X, 116, 132);
-        text(g, save.best[d.id] ? `Mejor tiempo ${mm(save.best[d.id])}` : isDone(room3) ? "Vencido" : "Sin vencer", X, 158, { al: "c", col: GOLD2 });
+        wrap(d2.tip, X, 116, 132);
+        text(g, save.best[d2.id] ? `Mejor tiempo ${mm(save.best[d2.id])}` : isDone(room3) ? "Vencido" : "Sin vencer", X, 158, { al: "c", col: GOLD2 });
       } else {
         text(g, "Vencé al jefe anterior", X, 118, { al: "c" });
         text(g, "para abrir este cuarto.", X, 130, { al: "c" });
@@ -19290,8 +19623,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
         rush = room3 === N ? 0 : -1;
         rushTime = 0;
         attempt = 0;
-        const d = BOSSES[room3 % N];
-        go(() => fight(d));
+        const d2 = BOSSES[room3 % N];
+        go(() => fight(d2));
       } else snd("no");
     }
     if (hit("back")) go(() => enter("title"));
@@ -19554,6 +19887,15 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   var manual = false;
   function frame2(now) {
     requestAnimationFrame(frame2);
+    if (abierto()) {
+      last2 = now;
+      acc = 0;
+      flush();
+      pollPad();
+      for (const a of ["u", "d", "ok", "back"]) if (hit(a)) mando(a);
+      flush();
+      return;
+    }
     if (manual) {
       last2 = now;
       return;
@@ -19571,6 +19913,8 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
   }
   requestAnimationFrame(frame2);
   window.ratoncito = {
+    leer,
+    codigo,
     manual: (v) => {
       manual = v;
     },
@@ -19602,9 +19946,9 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
       enter("adv");
       begin(i, () => enter("title"), null, () => false);
     },
-    test: (d, ab2) => {
+    test: (d2, ab2) => {
       enter("adv");
-      return debug.test(d, ab2);
+      return debug.test(d2, ab2);
     },
     go: (i, f2 = (_) => {
     }) => {

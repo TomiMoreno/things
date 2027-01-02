@@ -1,4 +1,5 @@
 import * as adv from './adv/adv';
+import { abierto, abrir, codigo, leer, mando } from './archivo';
 import { NOCHE } from './adv/noche';
 import { PANEL } from './adv/panels';
 import { portrait } from './adv/retratos';
@@ -30,13 +31,14 @@ function resize() { // escala entera hacia arriba y ajuste final suave: píxeles
   const w = innerWidth, h = innerHeight, k = Math.min(w / VW, h / VH), n = Math.max(1, Math.ceil(k * devicePixelRatio - 0.01)), cw = Math.floor(VW * k), ch = Math.floor(VH * k);
   const c = getComputedStyle(document.getElementById('safe')!), px = (s: string) => parseFloat(s) || 0, safe = { t: px(c.paddingTop), r: px(c.paddingRight), b: px(c.paddingBottom), l: px(c.paddingLeft) };
   tall = device === 'touch' && h - ch > 210; const top = tall ? safe.t + Math.round(Math.min(40, (h - ch - safe.t) * 0.06)) : (h - ch) >> 1;
-  cv.width = VW * n; cv.height = VH * n; Object.assign(cv.style, { width: cw + 'px', height: ch + 'px', left: ((w - cw) >> 1) + 'px', top: top + 'px' }); out.imageSmoothingEnabled = false; pads.place(w, h, tall ? top + ch : 0, safe); laid = device; box = { x: (w - cw) >> 1, y: top, w: cw, h: ch };
+  cv.width = VW * n; cv.height = VH * n; Object.assign(cv.style, { width: cw + 'px', height: ch + 'px', left: ((w - cw) >> 1) + 'px', top: top + 'px' }); out.imageSmoothingEnabled = false; pads.place(w, h, tall ? top + ch : 0, safe); laid = device; box = { x: (w - cw) >> 1, y: top, w: cw, h: ch }; out.drawImage(low, 0, 0, cv.width, cv.height); // cambiar el tamaño borra el lienzo
 }
 let tall = false, laid = '', box = { x: 0, y: 0, w: 1, h: 1 };
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); document.getElementById('load')?.remove(); resize(); initInput(cv); usePads(pads); onFirstInput(startAudio); cv.focus();
 const canFull = () => isTouch() && document.fullscreenEnabled, isFull = () => !!document.fullscreenElement;
 function full() { if (isFull()) { void document.exitFullscreen(); return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => { /* algunos navegadores no dejan girar la pantalla */ }); }
 
+const archivo = (solo?: number) => { abrir({ jefes: save, guardaJefes: () => { save.seen ||= save.done.length > 0; store(); }, solo, cerrar: () => { flush(); dropTap(); cv.focus(); } }); };
 type Mode = 'title' | 'slots' | 'adv' | 'help' | 'map' | 'fight' | 'end';
 let mode: Mode = 'title', from: Mode = 'title', t = 0, sel = 0, room = 0, paused = false, psel = 0, fade = 0, going: (() => void) | null = null;
 let w: World, def: BossDef = BOSSES[0], rush = -1, rushTime = 0, attempt = 0, record = false;
@@ -63,23 +65,24 @@ function title() {
   for (let i = 0; i < 7; i++) { const u = ((t * 0.3 + i * 17) % 120) / 120; g.globalAlpha = 0.4 * (1 - u); g.fillStyle = '#c8bce0'; const s = 3 + u * 8; g.fillRect(Math.round(350 + Math.sin(u * 5 + i) * 6 + u * 16 - s / 2), Math.round(118 - u * 70), Math.round(s), Math.round(s * 0.7)); } g.globalAlpha = 1;
   mouse(270, 175, 3); const wv = Math.round(Math.sin(t * 0.03));
   text(g, 'El', 26, 22 + wv, { k: 2, col: 0xfff4d8, col2: 0xffc870, out: OUT }); text(g, 'Ratoncito', 22, 42 + wv, { k: 4, col: 0xfff4d8, col2: 0xffb860, out: OUT });
-  const it = ['Historia', 'Solo jefes', 'Práctica', 'Controles', 'Música', 'Efectos', ...(canFull() ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : [])]; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, 52, isTouch() ? 92 : 98, sel, isTouch() ? 15 : 14, 'l');
+  const it = ['Historia', 'Solo jefes', 'Práctica', 'Controles', 'Música', 'Efectos', 'Guardar o cargar archivo', ...(canFull() ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : [])], m8 = it.length > 7; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, 52, m8 ? 84 : 92, sel, isTouch() && !m8 ? 15 : 14, 'l');
   text(g, sel === 4 || sel === 5 ? say('Izquierda y derecha: volumen', 'Izquierda y derecha: volumen', 'Tocá la barra, el - o el +') : say('Flechas y Enter para elegir', 'A para elegir', tall ? 'Girá el celu para verlo más grande' : 'Tocá para elegir'), 28, 199, { col: 0xb8b0d8, out: OUT });
   if (hit('ok')) { snd('ok');
     if (sel === 0) go(() => { slot = 0; enter('slots'); });
     if (sel === 1) go(() => { if (save.seen) { room = nextRoom(); enter('map'); } else { save.seen = true; store(); from = 'map'; enter('help'); } });
     if (sel === 2) go(() => fight(PRACTICE)); if (sel === 3) go(() => { from = 'title'; enter('help'); });
-    if (sel === 6) full(); }
+    if (sel === 6) archivo(); if (sel === 7) full(); }
 }
 
 // ---------- Partidas del modo Historia ----------
 let slot = 0, sure = -1;
 function slotsTick() {
-  tb ??= titleArt(); g.drawImage(tb.cv, 0, 0); g.fillStyle = 'rgba(10,6,20,.66)'; g.fillRect(0, 0, VW, VH); text(g, 'Historia', VW / 2, 18, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860, out: OUT }); const L = adv.slots(), o = slot; if (hit('u')) slot = (slot + 2) % 3; if (hit('d')) slot = (slot + 1) % 3; if (o !== slot) { sure = -1; snd('move'); }
-  L.forEach((s, i) => { const y = 46 + i * 46; panel(72, y, 240, 38); if (i === slot) { g.fillStyle = '#ffd070'; g.fillRect(70, y, 2, 38); g.fillRect(312, y, 2, 38); } text(g, `Partida ${i + 1}`, 84, y + 8, { col: i === slot ? GOLD : INK }); if (sure === i) text(g, say('¿Borrarla? Enter: sí   Esc: no', '¿Borrarla? A: sí   B: no', '¿Borrarla? Tocá acá para borrar'), 84, y + 22, { col: RED }); else if (s) { text(g, `${adv.percent(s)}%   ${adv.clock(s.time)}`, 84, y + 22, { col: DIM }); for (let k = 0; k < 5 + s.hpUp; k++) cheese(198 + k * 12, y + 24, true); text(g, s.fl['boss.noche'] ? 'Ya amaneció' : 'Las tres en punto', 300, y + 8, { al: 'r', col: DIM }); } else text(g, 'Nueva historia', 84, y + 22, { col: DIM });
+  tb ??= titleArt(); g.drawImage(tb.cv, 0, 0); g.fillStyle = 'rgba(10,6,20,.66)'; g.fillRect(0, 0, VW, VH); text(g, 'Historia', VW / 2, 18, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860, out: OUT }); const L = adv.slots(), o = slot; if (hit('u')) slot = (slot + 3) % 4; if (hit('d')) slot = (slot + 1) % 4; if (o !== slot) { sure = -1; snd('move'); }
+  L.forEach((s, i) => { const y = 40 + i * 43; panel(72, y, 240, 38); if (i === slot) { g.fillStyle = '#ffd070'; g.fillRect(70, y, 2, 38); g.fillRect(312, y, 2, 38); } text(g, `Partida ${i + 1}`, 84, y + 8, { col: i === slot ? GOLD : INK }); if (sure === i) text(g, say('¿Borrarla? Enter: sí   Esc: no', '¿Borrarla? A: sí   B: no', '¿Borrarla? Tocá acá para borrar'), 84, y + 22, { col: RED }); else if (s) { text(g, `${adv.percent(s)}%   ${adv.clock(s.time)}`, 84, y + 22, { col: DIM }); for (let k = 0; k < 5 + s.hpUp; k++) cheese(198 + k * 12, y + 24, true); text(g, s.fl['boss.noche'] ? 'Ya amaneció' : 'Las tres en punto', 300, y + 8, { al: 'r', col: DIM }); } else text(g, 'Nueva historia', 84, y + 22, { col: DIM });
     if (s && sure !== i && isTouch()) { text(g, 'Borrar', 358, y + 15, { al: 'r', col: DIM, out: OUT }); if (tapped(316, y, 68, 38)) { slot = sure = i; return; } } if (tapped(72, y, 240, 38)) { slot = i; press('ok'); } });
-  text(g, say('Enter: jugar    Supr o D: borrar    Esc: volver', 'A: jugar    Derecha: borrar    B: volver', 'Volver'), VW / 2, 194, { al: 'c', col: 0xb8b0d8, out: OUT }); if (tapped(100, 186, 184, 30)) press('back');
-  if (hit('r') && L[slot]) { sure = slot; snd('no'); } if (hit('back') || hit('pause')) { if (sure >= 0) sure = -1; else go(() => enter('title')); } if (hit('ok')) { snd('ok'); if (sure === slot) { adv.erase(slot); sure = -1; } else go(() => { const k = slot; enter('adv'); adv.begin(k, () => { enter('title'); }, canFull() ? full : null, isFull); }); }
+  text(g, 'Guardar o cargar archivo', VW / 2, 175, { al: 'c', col: slot === 3 ? GOLD : INK, out: OUT }); if (tapped(90, 169, 204, 20)) { slot = 3; press('ok'); }
+  text(g, slot === 3 ? say('Para seguir tu partida en otro lado', 'Para seguir tu partida en otro lado', 'Volver') : say('Enter: jugar    Supr o D: borrar    Esc: volver', 'A: jugar    Derecha: borrar    B: volver', 'Volver'), VW / 2, 196, { al: 'c', col: 0xb8b0d8, out: OUT }); if (tapped(100, 190, 184, 26)) press('back');
+  if (hit('r') && L[slot]) { sure = slot; snd('no'); } if (hit('back') || hit('pause')) { if (sure >= 0) sure = -1; else go(() => enter('title')); } if (hit('ok')) { snd('ok'); if (slot === 3) archivo(); else if (sure === slot) { adv.erase(slot); sure = -1; } else go(() => { const k = slot; enter('adv'); adv.begin(k, () => { enter('title'); }, canFull() ? full : null, isFull, archivo); }); }
 }
 
 // ---------- Controles ----------
@@ -189,10 +192,10 @@ function tick() {
   const k = Math.abs(fade) / 14; if (fade) { g.fillStyle = '#0b0813'; const n = 12, cw = VW / 24; for (let y = 0; y < n; y++) for (let x = 0; x < 24; x++) { const q = clamp(k * 2 - (fade > 0 ? x : 23 - x) / 24, 0, 1), s = q * 1.02; if (s > 0) g.fillRect(x * cw + (cw * (1 - s)) / 2, y * 18 + (18 * (1 - s)) / 2, cw * s, 18 * s); } }
 }
 let manual = false;
-function frame(now: number) { requestAnimationFrame(frame); if (manual) { last = now; return; } acc += Math.min(100, now - last); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; behind = acc >= 1000 / 60 && n < 5 && (mode === 'adv' || (mode === 'fight' && !paused && w.phase === 'fight')) && !fade; tick(); } if (acc > 50) acc = 0; if (n) out.drawImage(low, 0, 0, cv.width, cv.height); }
+function frame(now: number) { requestAnimationFrame(frame); if (abierto()) { last = now; acc = 0; flush(); pollPad(); for (const a of ['u', 'd', 'ok', 'back'] as const) if (hit(a)) mando(a); flush(); return; } if (manual) { last = now; return; } acc += Math.min(100, now - last); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 5) { acc -= 1000 / 60; behind = acc >= 1000 / 60 && n < 5 && (mode === 'adv' || (mode === 'fight' && !paused && w.phase === 'fight')) && !fade; tick(); } if (acc > 50) acc = 0; if (n) out.drawImage(low, 0, 0, cv.width, cv.height); }
 requestAnimationFrame(frame);
 
 // Gancho de depuración para las capturas y pruebas automáticas.
-(window as unknown as Record<string, unknown>).ratoncito = { manual: (v: boolean) => { manual = v; }, step: () => { behind = false; tick(); }, paint: () => out.drawImage(low, 0, 0, cv.width, cv.height), cara: (who: string, x: number, y: number, t: number, talk: boolean) => portrait(g, who, x, y, t, talk), panel: (k: string, n: number) => { PANEL[k](g, n); out.drawImage(low, 0, 0, cv.width, cv.height); },
+(window as unknown as Record<string, unknown>).ratoncito = { leer, codigo, manual: (v: boolean) => { manual = v; }, step: () => { behind = false; tick(); }, paint: () => out.drawImage(low, 0, 0, cv.width, cv.height), cara: (who: string, x: number, y: number, t: number, talk: boolean) => portrait(g, who, x, y, t, talk), panel: (k: string, n: number) => { PANEL[k](g, n); out.drawImage(low, 0, 0, cv.width, cv.height); },
   noche: (s: string, st: number) => { enter('adv'); adv.debug.test({ id: 'b_noche', biome: 'reloj', x: 91, y: 91, map: [], boss: 'noche', exits: 'l' }); const f = adv.debug.field(); adv.debug.save().fl['antes.noche'] = 1; f.startBoss(NOCHE.make()); f.phase = 'fight'; f.boss.start(f); f.boss.stage = st; f.boss.set(s); f.p.x = 110; f.p.inv = 9999; },
   adv: adv.debug, begin: (i: number) => { enter('adv'); adv.begin(i, () => enter('title'), null, () => false); }, test: (d: never, ab?: string[]) => { enter('adv'); return adv.debug.test(d, ab); }, go: (i: number, f = (_: World) => {}) => { rush = -1; fight(i < 0 ? PRACTICE : BOSSES[i]); f(w); }, world: () => w, save, mode: () => mode, enter, room: (i: number) => { room = i; } };
