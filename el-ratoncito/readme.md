@@ -16,6 +16,7 @@ Juego 2D en pixel art: un ratón con una aguja en una casa donde la noche no ter
 - `node scripts/emboscada.mjs`: juega la emboscada 300 veces y falla si las rejas no se abren
 - `node scripts/bichos.mjs`: un duelo contra cada bicho
 - `node scripts/danio.mjs`: láminas con el daño visible de cada jefe (`wear`) y los retratos
+- `node scripts/escenas.mjs [mini | cierre | adios | flujo]`: láminas y pruebas de las escenas cortas
 - `node scripts/touch.mjs`: los dos modos con toques de varios dedos, en un celular simulado
 - `node scripts/e2e.mjs`: recorre el juego con teclado real (usa Chrome y el último build)
 
@@ -26,6 +27,7 @@ Juego 2D en pixel art: un ratón con una aguja en una casa donde la noche no ter
 - `src/world.ts`: colisiones, parry (`par` en golpes, `ref` en proyectiles) y ataques de línea (`beam`)
 - `src/touch.ts`: palanca y botones del modo celular (`SPOT` tiene posiciones y tamaños)
 - `src/arenas.ts`: escenarios. `src/audio.ts`: efectos y música
+- `src/cierre.ts`: el golpe final a un jefe, en los dos modos
 - `src/main.ts`: menús, mapa, HUD y guardado de «Solo jefes»
 
 Modo Historia, en `src/adv/`:
@@ -33,6 +35,7 @@ Modo Historia, en `src/adv/`:
 - `rooms/`: los cuartos dibujados con letras (`plano.ts` explica cada una) y su lugar en el plano de la casa
 - `story.ts`: diálogos, notas y textos de las cinemáticas. `panels/`: el dibujo de cada cuadro
 - `adv.ts`: partida, jefes (`VIDA` ajusta cuánto aguantan), cinemáticas, tienda, mapa y parches
+- `escenas.ts`: escenas cortas de cada mejora. `despedidas.ts`: cómo se va cada jefe
 - `field.ts`: física sobre bloques. `objs.ts`: camas, portones, palancas, tesoros
 - `foes/`: los bichos. `noche.ts`: la jefa final. `bio/`: los escenarios
 

@@ -3,12 +3,15 @@ import { drawWorld, scene } from '../arenas';
 import { boost, music, snd, vol } from '../audio';
 import { BOSSES, type BossDef } from '../bosses';
 import { device, flush, gameInput, hit, noInput, press, tapped, tookBlur } from '../input';
+import { cierre } from '../cierre';
 import { COST, Player } from '../player';
 import { clamp, text, textW } from '../px';
 import { DIM, GOLD, INK, OUT, RED, U, cheese, g, hero, isTouch, isVol, list, nav, panel, say, spool, wrap } from '../ui';
 import { FY, VH, VW } from '../world';
 import { BIOME } from './biomes';
+import { despedir, seVa } from './despedidas';
 import { drawField, look } from './draw';
+import { cuadro, escena, type Escena } from './escenas';
 import { Field, dress, type Host, type Obj, type RoomDef } from './field';
 import { NOCHE, nocheScene } from './noche';
 import { LOW } from './npcs';
@@ -26,7 +29,7 @@ const VIDA: Record<string, number> = { arana: 0.8, rata: 1.15, tijeras: 1.25, bu
 const EPILOGO: Record<string, string> = { cucu: 'cucu2', gato: 'gato2', noche: 'final' };
 const W2 = 384, H2 = 224;
 let S: Save = fresh(), slot = 0, f: Field, p: Player, t = 0;
-type Ui = 'play' | 'talk' | 'got' | 'pause' | 'map' | 'bag' | 'bed' | 'shop' | 'train' | 'cine' | 'credits';
+type Ui = 'play' | 'talk' | 'got' | 'pause' | 'map' | 'bag' | 'bed' | 'shop' | 'train' | 'cine' | 'mini' | 'credits';
 let ui: Ui = 'play', back: Ui = 'play', sel = 0, leave: (() => void) | null = null, toggleFull: (() => void) | null = null, isFull = () => false;
 let tr: { t: number; f: () => void } | null = null, note = { s: '', t: 0 }, title = { s: '', t: 0 }, bar = 1, sitting: Obj | null = null, deadT = 0;
 const jobs: (() => void)[] = []; // lo que falta mostrar: carteles, cinemáticas, charlas
@@ -44,19 +47,27 @@ const host: Host = {
 };
 function doIt(k?: string) {
   if (k === 'shop') { open('shop'); return; }
-  if (k === 'edge') { S.iron -= S.edge + 1; S.edge++; dress(p, S); snd('parry'); f.fx(24, p.x, p.y - 10, [0xffffff, 0x9cf4ff], 3); host.note(`La aguja quedó más filosa (${S.edge} de 3)`); keep(); }
-  if (k === 'kids') { const PRE: Record<number, () => void> = { 2: () => { S.btn += 80; host.note('Doña Pelusa te regaló 80 botones'); }, 4: () => jobs.push(() => got('parche.erizo')), 6: () => jobs.push(() => got('queso')), 8: () => jobs.push(() => got('lima')), 10: () => jobs.push(() => got('parche.coraje')) }; for (let i = (S.fl['pelusa.n'] ?? 0) + 1; i <= S.lost; i++) PRE[i]?.(); S.fl['pelusa.n'] = S.lost; keep(); }
+  if (k === 'edge') { S.iron -= S.edge + 1; S.edge++; dress(p, S); keep(); mini(escena('filo', S.edge), () => { f.fx(24, p.x, p.y - 10, [0xffffff, 0x9cf4ff], 3); host.note(`La aguja quedó más filosa (${S.edge} de 3)`); next(); }); return; }
+  if (k === 'kids') { const nuevos = S.lost - (S.fl['pelusa.n'] ?? 0), PRE: Record<number, () => void> = { 2: () => { S.btn += 80; host.note('Doña Pelusa te regaló 80 botones'); }, 4: () => jobs.push(() => got('parche.erizo')), 6: () => jobs.push(() => got('queso')), 8: () => jobs.push(() => got('lima')), 10: () => jobs.push(() => got('parche.coraje')) }; for (let i = (S.fl['pelusa.n'] ?? 0) + 1; i <= S.lost; i++) PRE[i]?.(); S.fl['pelusa.n'] = S.lost; keep(); if (nuevos > 0) { mini(escena('chicos', nuevos), next); return; } }
   if (k === 'cucu') { S.fl['cucu.armado'] = 1; fadeTo(() => goRoom('b_cucu', { x: 20, y: FY })); } if (k === 'noche') fadeTo(() => goRoom('reloj1', { x: 80, y: 416 })); if (k === 'volver') fadeTo(() => goRoom('pasillo1', { x: 260, y: 416 }));
   next();
 }
+// ---------- Escenas cortas de las mejoras ----------
+let me: Escena | null = null, mt = 0, mthen: () => void = next;
+function mini(e: Escena | null, then: () => void) { if (!e) { then(); return; } me = e; mt = 0; mthen = then; open('mini'); }
+function miniTick(behind: boolean) {
+  const e = me!; mt++; for (const [n, s] of e.s ?? []) if (n === mt) snd(s); if (!behind) cuadro(g, e, mt, say('Enter: saltear', 'A: saltear', 'Tocá para saltear'));
+  const skip = mt > 20 && (hit('ok') || hit('back') || hit('pause') || tapped(0, 0, VW, VH) || (mt > 40 && hit('atk'))); if (mt >= e.n || skip) { me = null; flush(); mthen(); }
+}
 let gotK = '';
 function got(k: string) {
+  let otras: string[] = []; const shop = ui === 'shop', show = (e: Escena | null, then: () => void) => { if (shop) jobs.unshift(() => open('shop')); mini(e, then); };
   if (k.startsWith('ab.')) { const a = k.slice(3) as never; if (!S.ab.includes(a)) S.ab.push(a); } else if (k.startsWith('parche.')) { if (!S.patch.includes(k.slice(7))) S.patch.push(k.slice(7)); }
-  else if (k === 'queso') { S.cheese++; if (S.cheese >= 3) { S.cheese = 0; S.hpUp++; dress(p, S); p.hp = p.maxHp; host.note('¡Un queso más de vida!'); } else host.note(`Pedazo de queso (${S.cheese} de 3)`); snd('item'); keep(); return; }
-  else if (k === 'ranura') { S.slots++; host.note('Una puntada más para tus parches'); snd('item'); keep(); return; }
+  else if (k === 'queso') { S.cheese++; if (S.cheese >= 3) { S.cheese = 0; S.hpUp++; dress(p, S); p.hp = p.maxHp; keep(); show(escena('queso', p.maxHp), () => { host.note('¡Un queso más de vida!'); next(); }); return; } host.note(`Pedazo de queso (${S.cheese} de 3)`); snd('item'); keep(); return; }
+  else if (k === 'ranura') { S.slots++; keep(); show(escena('ranura'), () => { host.note('Una puntada más para tus parches'); next(); }); return; }
   else if (k === 'lima') { S.iron++; host.note('Limadura de hierro: Filo sabe qué hacer'); snd('item'); keep(); return; } else if (k === 'perdido') { host.note(`¡Liberaste a un ratoncito! (${S.lost} de 10)`); keep(); return; }
-  else { S.fl['pieza.' + k] = 1; jobs.unshift(() => cine('m_' + k)); }
-  dress(p, S); keep(); gotK = k; snd('item'); open('got');
+  else { otras = ['cuerda', 'minutero', 'horaria'].filter(q => q !== k && S.fl['pieza.' + q]); S.fl['pieza.' + k] = 1; jobs.unshift(() => cine('m_' + k)); }
+  dress(p, S); keep(); show(escena(k, 0, otras), () => { gotK = k; snd('item'); open('got'); });
 }
 function rest(o: Obj) { S.room = f.def.id; S.x = o.x; S.y = o.y; for (const k in S.fl) if (k[0] === '†') delete S.fl[k]; dress(p, S); p.hp = p.maxHp; U.ghost = p.hp; p.x = o.x + 2; p.y = o.y - 8; p.vx = 0; p.sit = true; p.face = 1; sitting = o; snd('rest'); keep(); open('bed'); }
 
@@ -91,9 +102,9 @@ function bosses() {
   // la primera vez entra, se presenta y recién ahí empieza la pelea
   if (!f.roam && f.phase === 'intro' && f.pt === f.boss.introT - 1 && !S.fl['antes.' + id]) { S.fl['antes.' + id] = 1; p.vx = 0; speak(BEFORE[id] ?? [], next); return; }
   if (!f.roam && f.phase === 'win') {
-    if (f.pt === 1) { music('', 1.2); dicho = false; } if (!dicho && f.pt >= (id === 'gato' ? 42 : 88)) { dicho = true; speak(AFTER[id] ?? [], next); return; } // se despide antes de irse
+    if (f.pt === 1) { music('', 1.2); dicho = false; } if (!dicho && f.pt >= (id === 'gato' ? 42 : 88)) { dicho = true; speak(AFTER[id] ?? [], () => { despedir(id, f); next(); }); return; } // se despide antes de irse
     if (f.pt === 125) { if (vol.mus) music('win'); else snd('win'); }
-    if (f.pt === 200) { S.fl['boss.' + id] = 1; f.endBoss(); p.hp = p.maxHp; U.ghost = p.hp; f.drop(f.W / 2, FY - 60, 60); keep(); for (const k of PRIZE[id] ?? []) jobs.push(() => got(k)); const c = EPILOGO[id]; if (c) jobs.push(() => cine(c)); jobs.push(() => { tune(); next(); }); next(); }
+    if (f.pt === (seVa(id) ? 240 : 200)) { S.fl['boss.' + id] = 1; f.endBoss(); p.hp = p.maxHp; U.ghost = p.hp; f.drop(f.W / 2, FY - 60, 60); keep(); for (const k of PRIZE[id] ?? []) jobs.push(() => got(k)); const c = EPILOGO[id]; if (c) jobs.push(() => cine(c)); jobs.push(() => { tune(); next(); }); next(); }
   }
 }
 
@@ -181,7 +192,7 @@ const WARES: Ware[] = [{ k: 'parche.iman', n: 'Parche Imán', c: 60, d: PATCH.im
 function shopTick() {
   shadeAll(0.6); panel(50, 14, 284, 176); text(g, 'Tito Carretel', 64, 21, { k: 2, col: 0xfff4d8, col2: 0xffb860 }); text(g, `${S.btn} botones`, 320, 26, { al: 'r', col: GOLD }); const L = WARES.filter(w => !S.fl['tienda.' + w.k]); if (!L.length) wrap('Me compraste todo. Voy a tener que dormir la siesta.', VW / 2, 90, 220); sel = nav(Math.min(sel, Math.max(0, L.length - 1)), Math.max(1, L.length));
   L.forEach((w, i) => { const y = 46 + i * 12; if (tapped(56, y - 2, 272, 12)) { if (sel === i) press('ok'); sel = i; } text(g, w.n, 74, y, { col: i === sel ? GOLD : INK }); text(g, String(w.c), 320, y, { al: 'r', col: S.btn >= w.c ? INK : 0x9a5a60 }); if (i === sel) { g.fillStyle = '#e24a58'; g.fillRect(64, y + 2, 4, 4); } }); const w = L[sel]; if (w) { g.fillStyle = '#3a2c50'; g.fillRect(60, 160, 264, 1); typed(w.d, 999, 64, 166, 256, { col: DIM }); } exitBtn();
-  if (hit('back') || hit('pause')) { next(); return; } if (w && hit('ok')) { if (S.btn < w.c) { snd('no'); return; } S.btn -= w.c; S.fl['tienda.' + w.k] = 1; if (w.k === 'ranura') got(w.k); else if (w.k.startsWith('parche')) { jobs.unshift(() => open('shop')); got(w.k); } else got(w.k.split('.')[0]); }
+  if (hit('back') || hit('pause')) { next(); return; } if (w && hit('ok')) { if (S.btn < w.c) { snd('no'); return; } S.btn -= w.c; S.fl['tienda.' + w.k] = 1; if (w.k === 'ranura' || w.k.startsWith('parche')) got(w.k); else got(w.k.split('.')[0]); }
 }
 function trainTick() {
   const L = ROOMS.filter(r => S.fl['tren.' + r.id]); shadeAll(0.6); panel(92, 24, 200, 158); text(g, 'El Trencito', VW / 2, 32, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); sel = nav(Math.min(sel, L.length - 1), L.length); sel = list(L.map(r => r.name ?? BIOME[r.biome].name), VW / 2, 60, sel, 14); if (L.length < 2) wrap('Cuando encuentres otra estación, te lleva.', VW / 2, 130, 180); exitBtn();
@@ -203,7 +214,7 @@ let held = false;
 function loose() { g.save(); g.translate(-Math.round(f.cam), 0); for (const o of f.objs) o.draw(g, f); f.drawCoins(g); g.restore(); }
 export function tick(behind = false) {
   t++; S.time++; const frozen = ui !== 'play' || !!tr;
-  if (ui === 'cine' || ui === 'credits') { if (ui === 'cine') cineTick(); else credits(); fades(); return; }
+  if (ui === 'cine' || ui === 'mini' || ui === 'credits') { if (ui === 'cine') cineTick(); else if (ui === 'mini') miniTick(behind); else credits(); fades(); return; }
   if (tookBlur() && ui === 'play' && !tr && f.phase !== 'lose') open('pause');
   if (ui === 'play' && !tr) {
     if (hit('pause') && f.phase !== 'lose' && f.phase !== 'win') { open('pause'); snd('ok'); } else if (hit('map') && f.roam) { back = 'play'; open('map'); snd('ok'); }
@@ -214,7 +225,7 @@ export function tick(behind = false) {
   } else if (tr) p.buffer(noInput());
   if (behind && ui === 'play' && !tr) return;
   if (f.grid) drawField(g, f); else drawWorld(g, f, sceneOf(f.def.boss!, f.W), f.def.boss! === 'gato' && f.roam ? 'x' : f.def.boss!), loose();
-  if (ui !== 'talk' && (!f.roam || ui === 'play')) hud();
+  const cerrando = !!f.def.boss && !f.roam && cierre(g, f, f.def.boss); if (!cerrando && (f.roam || f.phase !== 'win') && ui !== 'talk' && (!f.roam || ui === 'play')) hud();
   if (f.phase === 'lose' && deadT > 40) text(g, 'Te quedaste dormido…', VW / 2, 90, { k: 2, al: 'c', col: 0xffb0a0, col2: RED, out: OUT, alpha: clamp((deadT - 40) / 20, 0, 1) });
   const T: Partial<Record<Ui, () => void>> = { talk: talkTick, got: gotTick, pause: pauseTick, map: mapTick, bag: bagTick, bed: bedTick, shop: shopTick, train: trainTick }; if (!tr) T[ui]?.(); if (frozen && ui !== 'play') { /* lo no usado se descarta */ flush(); } fades();
 }
@@ -234,4 +245,4 @@ export { percent };
 /** Datos que necesitan los controles táctiles. */
 export const view = () => ({ on: ui === 'play' && !tr && f.phase !== 'lose', menu: ui !== 'play', p, cam: f?.cam ?? 0, camY: f?.camY ?? 0, sp: p?.ab.hook && (p.soul >= COST || !!f?.hookTo), heal: !!p && p.soul >= COST && p.hp < p.maxHp, ab: p?.ab });
 /** Para pruebas y capturas: cargar un cuarto suelto con las habilidades que hagan falta. */
-export const debug = { field: () => f, save: () => S, ui: () => ui, cine, next, host, open, goRoom, rooms: ROOMS, test(d: RoomDef, ab: string[] = ABS) { const i = ROOMS.findIndex(r => r.id === d.id); if (i < 0) ROOMS.push(d); else ROOMS[i] = d; ROOM[d.id] = d; S = fresh(); S.ab = ab as never; slot = 9; tr = null; jobs.length = 0; f = undefined as never; p = undefined as never; goRoom(d.id, {}); title.t = 0; open('play'); return f; } };
+export const debug = { mini: (k: string, v = 0, l: string[] = []) => mini(escena(k, v, l), next), miniAt(k: string, v: number, l: string[], t: number) { const e = escena(k, v, l)!; if (t <= e.n) cuadro(g, e, t, 'Enter: saltear'); return e.n; }, got, doIt, field: () => f, save: () => S, ui: () => ui, cine, next, host, open, goRoom, rooms: ROOMS, test(d: RoomDef, ab: string[] = ABS) { const i = ROOMS.findIndex(r => r.id === d.id); if (i < 0) ROOMS.push(d); else ROOMS[i] = d; ROOM[d.id] = d; S = fresh(); S.ab = ab as never; slot = 9; tr = null; jobs.length = 0; f = undefined as never; p = undefined as never; goRoom(d.id, {}); title.t = 0; open('play'); return f; } };
