@@ -31,6 +31,28 @@ body{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-sele
 #touch .knob.on{background:#ffd070cc}
 #touch.menu :is(.atk,.dash,.sp,.heal){opacity:.35}
 #touch.menu .pause{display:none}
+#archivo{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:18px 20px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text;background:#171024;color:#f4ead8;border:2px solid #7a6694;font:16px/1.4 ui-monospace,Consolas,monospace}
+#archivo::backdrop{background:#0a0614cc}
+#archivo h2,#archivo h3{margin:0 0 10px;color:#ffd070;font-size:20px}
+#archivo h3{margin-top:18px;color:#f4ead8;font-size:16px}
+#archivo p{margin:10px 0}
+#archivo .chico{color:#b0a4c8;font-size:14px}
+#archivo .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #3a2c50}
+#archivo .fila div{flex:1 1 200px}
+#archivo .fila span{display:block;color:#b0a4c8;font-size:14px}
+#archivo button{min-height:44px;padding:8px 14px;background:#2a1f3c;color:#f4ead8;border:2px solid #7a6694;border-radius:0;font:inherit;cursor:pointer;touch-action:manipulation}
+#archivo button:hover{background:#3a2c50}
+#archivo button:focus-visible,#archivo textarea:focus-visible{outline:3px solid #ffd070;outline-offset:2px}
+#archivo button:disabled{opacity:.45;cursor:default}
+#archivo .oro{background:#ffd070;border-color:#ffd070;color:#171024}
+#archivo .oro:hover{background:#ffe09a}
+#archivo .rojo{border-color:#ff7a80;color:#ffb0b0}
+#archivo .ancho{display:block;width:100%;margin:8px 0;text-align:left}
+#archivo .pegar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:stretch}
+#archivo textarea{box-sizing:border-box;flex:1 1 220px;min-width:0;height:48px;padding:8px;resize:none;background:#0d0818;color:#f4ead8;border:2px solid #5a4870;border-radius:0;font:inherit}
+#archivo .aviso{min-height:1.4em;color:#a8f0c0}
+#archivo .aviso.mal{color:#ffb0b0}
+#archivo .sale{display:block;width:100%}
 </style>
 </head>
 <body>

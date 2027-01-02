@@ -17,6 +17,7 @@ Juego 2D en pixel art: un ratón con una aguja en una casa donde la noche no ter
 - `node scripts/bichos.mjs`: un duelo contra cada bicho
 - `node scripts/danio.mjs`: láminas con el daño visible de cada jefe (`wear`) y los retratos
 - `node scripts/escenas.mjs [mini | cierre | adios | flujo]`: láminas y pruebas de las escenas cortas
+- `node scripts/archivo.mjs`: guardar y cargar partidas en archivo, en escritorio, celular y dentro de un visor
 - `node scripts/saltos.mjs`: mide que ningún jefe se teletransporte
 - `node scripts/touch.mjs`: los dos modos con toques de varios dedos, en un celular simulado
 - `node scripts/e2e.mjs`: recorre el juego con teclado real (usa Chrome y el último build)
@@ -28,6 +29,7 @@ Juego 2D en pixel art: un ratón con una aguja en una casa donde la noche no ter
 - `src/world.ts`: colisiones, parry (`par` en golpes, `ref` en proyectiles) y ataques de línea (`beam`)
 - `src/touch.ts`: palanca y botones del modo celular (`SPOT` tiene posiciones y tamaños)
 - `src/arenas.ts`: escenarios. `src/audio.ts`: efectos y música
+- `src/archivo.ts`: partidas en un archivo `.json` o como código. Al sumar algo a `Save`, agregarlo también en `leerPartida`
 - `src/cierre.ts`: el golpe final a un jefe, en los dos modos
 - `src/main.ts`: menús, mapa, HUD y guardado de «Solo jefes»
 

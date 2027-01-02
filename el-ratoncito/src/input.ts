@@ -17,9 +17,11 @@ export let device: 'key' | 'pad' | 'touch' = globalThis.matchMedia?.('(pointer: 
 let onAny = () => {};
 export const onFirstInput = (f: () => void) => { onAny = f; };
 
+/** La ventana de archivos maneja sus propias teclas y toques. */
+const ventana = (_: Event) => !!document.querySelector('dialog[open]');
 export function initInput(el: HTMLElement) {
   addEventListener('keydown', e => {
-    const a = KEYS[e.code]; if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+    const a = KEYS[e.code]; if (ventana(e) || !a || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault(); onAny(); device = 'key';
     if (!e.repeat) { key.add(e.code); a.forEach(v => pressed.add(v)); }
   });
@@ -27,14 +29,14 @@ export function initInput(el: HTMLElement) {
   addEventListener('blur', () => { key.clear(); blurred = true; });
   // Dedos y mouse: si no cae en un control, al soltar cuenta como un toque en la pantalla del juego
   const taps = new Map<number, [number, number]>();
-  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') device = 'touch'; el.focus(); onAny(); if (e.button === 0 && !pads?.start(e.pointerId, e.clientX, e.clientY)) taps.set(e.pointerId, [e.clientX, e.clientY]); });
+  addEventListener('pointerdown', e => { if (ventana(e)) return; if (e.pointerType !== 'mouse') device = 'touch'; el.focus(); onAny(); if (e.button === 0 && !pads?.start(e.pointerId, e.clientX, e.clientY)) taps.set(e.pointerId, [e.clientX, e.clientY]); });
   addEventListener('pointermove', e => pads?.move(e.pointerId, e.clientX, e.clientY));
   const up = (e: PointerEvent) => {
     onAny(); const p = taps.get(e.pointerId); taps.delete(e.pointerId); if (pads?.end(e.pointerId) || !p || e.type === 'pointercancel') return;
     const r = el.getBoundingClientRect(); if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 24) touchAt = { x: ((e.clientX - r.left) / r.width) * 384, y: ((e.clientY - r.top) / r.height) * 216 };
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('touchend', () => onAny()); // iOS y Android solo habilitan el audio al levantar el dedo
-  addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); addEventListener('contextmenu', e => { if (device === 'touch') e.preventDefault(); });
+  addEventListener('touchstart', e => { if (e.cancelable && !ventana(e)) e.preventDefault(); }, { passive: false }); addEventListener('contextmenu', e => { if (device === 'touch' && !ventana(e)) e.preventDefault(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { key.clear(); pads?.release(); blurred = true; } });
 }
 interface Pads { start(id: number, x: number, y: number): boolean; move(id: number, x: number, y: number): void; end(id: number): boolean; release(): void }

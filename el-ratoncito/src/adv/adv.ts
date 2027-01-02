@@ -30,7 +30,7 @@ const EPILOGO: Record<string, string> = { cucu: 'cucu2', gato: 'gato2', noche: '
 const W2 = 384, H2 = 224;
 let S: Save = fresh(), slot = 0, f: Field, p: Player, t = 0;
 type Ui = 'play' | 'talk' | 'got' | 'pause' | 'map' | 'bag' | 'bed' | 'shop' | 'train' | 'cine' | 'mini' | 'credits';
-let ui: Ui = 'play', back: Ui = 'play', sel = 0, leave: (() => void) | null = null, toggleFull: (() => void) | null = null, isFull = () => false;
+let ui: Ui = 'play', back: Ui = 'play', sel = 0, leave: (() => void) | null = null, toggleFull: (() => void) | null = null, archivo: ((i: number) => void) | null = null, isFull = () => false;
 let tr: { t: number; f: () => void } | null = null, note = { s: '', t: 0 }, title = { s: '', t: 0 }, bar = 1, sitting: Obj | null = null, deadT = 0;
 const jobs: (() => void)[] = []; // lo que falta mostrar: carteles, cinemáticas, charlas
 const next = () => { const j = jobs.shift(); if (j) j(); else { ui = 'play'; flush(); } };
@@ -147,9 +147,9 @@ function gotTick() {
 const shadeAll = (a = 0.76) => { g.fillStyle = `rgba(10,6,20,${a})`; g.fillRect(0, 0, VW, VH); };
 const exitBtn = (s = say('Esc para volver', 'B para volver', 'Volver')) => { text(g, s, VW - 12, 203, { al: 'r', col: DIM, out: OUT }); if (tapped(VW - 100, 194, 100, 22)) press('back'); };
 function pauseTick() {
-  shadeAll(); text(g, 'Pausa', VW / 2, 36, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', 'Mapa', 'Costurero de viaje', 'Música', 'Efectos', ...(toggleFull ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : []), 'Guardar y salir']; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, VW / 2, 64, sel, 18);
+  shadeAll(); text(g, 'Pausa', VW / 2, 36, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', 'Mapa', 'Costurero de viaje', 'Música', 'Efectos', ...(toggleFull ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : []), ...(archivo ? ['Guardar archivo'] : []), 'Guardar y salir']; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, VW / 2, 64, sel, it.length > 7 ? 16 : 18);
   text(g, isVol(it[sel]) ? say('Izquierda y derecha: volumen', 'Izquierda y derecha: volumen', 'Tocá la barra, el - o el +') : 'Al volver, arrancás en la última cama.', VW / 2, 198, { al: 'c', col: DIM });
-  if (hit('pause') || hit('back')) { open('play'); return; } if (!hit('ok')) return; const s = it[sel]; snd('ok'); if (s === 'Seguir') open('play'); else if (s === 'Mapa') { back = 'pause'; open('map'); } else if (s[0] === 'C') { back = 'pause'; open('bag'); } else if (s[0] === 'P') toggleFull?.(); else if (s[0] === 'G') fadeTo(() => { keep(); leave?.(); });
+  if (hit('pause') || hit('back')) { open('play'); return; } if (!hit('ok')) return; const s = it[sel]; snd('ok'); if (s === 'Seguir') open('play'); else if (s === 'Mapa') { back = 'pause'; open('map'); } else if (s[0] === 'C') { back = 'pause'; open('bag'); } else if (s[0] === 'P') toggleFull?.(); else if (s === 'Guardar archivo') { keep(); archivo?.(slot); } else if (s[0] === 'G') fadeTo(() => { keep(); leave?.(); });
 }
 /** Salidas, camas y estaciones de un cuarto, en pantallas; se calcula una sola vez. */
 const MARK = new Map<string, { gaps: [number, number][]; spots: [number, number, boolean][] }>();
@@ -235,8 +235,8 @@ const start0 = () => { const b = f.objs.find(q => q.label(f) === 'Descansar'); i
 function fades() { if (!tr) return; tr.t++; if (tr.t === 11) { const fn = tr.f; fn(); } const a = tr ? (tr.t <= 11 ? tr.t / 11 : 1 - (tr.t - 13) / 12) : 0; if (a > 0) { g.globalAlpha = Math.min(1, a); g.fillStyle = '#0b0813'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; } if (tr && tr.t > 24) tr = null; }
 
 // ---------- Entrada desde el título ----------
-export function begin(i: number, onLeave: () => void, full: (() => void) | null, inFull: () => boolean) {
-  slot = i; leave = onLeave; toggleFull = full; isFull = inFull; const s = load(i); S = s ?? fresh(); tr = null; jobs.length = 0; note.t = 0; f = undefined as never; p = undefined as never; t = 0;
+export function begin(i: number, onLeave: () => void, full: (() => void) | null, inFull: () => boolean, toFile: ((i: number) => void) | null = null) {
+  slot = i; leave = onLeave; archivo = toFile; toggleFull = full; isFull = inFull; const s = load(i); S = s ?? fresh(); tr = null; jobs.length = 0; note.t = 0; f = undefined as never; p = undefined as never; t = 0;
   const r = ROOM[S.room] ? S.room : ROOMS[0].id; goRoom(r, { x: S.x || undefined, y: S.y || undefined, sit: !!S.x }); if (S.x) open('bed'); else { start0(); open('play'); } if (!s) { keep(); cine('intro', () => { p.sit = false; next(); }); }
 }
 export const slots = () => [0, 1, 2].map(load);
