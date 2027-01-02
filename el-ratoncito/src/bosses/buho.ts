@@ -6,26 +6,29 @@ let B: Buf;
 
 /** 5. Noctúa: domina el aire con picadas, plumas, garras y ráfagas. (x,y) = centro del cuerpo. */
 export class Buho extends Boss {
-  x0 = 0; y0 = 0; dir = 1; low = 0; hid = 0; n = 0; tilt = 0;
+  x0 = 0; y0 = 0; dir = 1; low = 0; n = 0; tilt = 0; ala = 0; fase = 0; edad = 0;
   bits = [0xe8c48c, 0xbc8c54, 0x8c6038];
   constructor() { super(); this.setHp(104); this.stunAt = 20; this.phases = [0.65, 0.32]; this.y = 60; }
   intro(w: World) { this.x = w.W / 2 + 70; this.y = lerp(-50, 86, Math.min(1, this.t / 50)) + Math.sin(this.age * 0.08) * 4; if (this.t === 55) { w.snd('screech'); w.quake(5); } }
-  hurt() { return this.hid ? [] : [box(this.x, this.y, 17, 20)]; }
-  hits(): Hit[] { if (this.harmless || this.hid) return []; const r: Hit[] = [box(this.x, this.y, 12, 15)]; if (this.state === 'swoop') r.push(box(this.x, this.y - 2, 26, 7)); if (this.state === 'talon') r.push(box(this.x, this.y + 16, 14, 10)); return r; }
+  hurt() { return [box(this.x, this.y, 17, 20)]; }
+  hits(): Hit[] { if (this.harmless) return []; const r: Hit[] = [box(this.x, this.y, 12, 15)]; if (this.state === 'swoop') r.push(box(this.x, this.y - 2, 26, 7)); if (this.state === 'talon') r.push(box(this.x, this.y + 16, 14, 10)); return r; }
+  /** Arranca la picada hacia el otro lado. El punto más bajo siempre queda entre la salida y la llegada. */
+  private pica(w: World) { this.x0 = this.x; this.y0 = this.y; const X1 = this.dir > 0 ? w.W - 44 : 44, a = Math.min(this.x0, X1), b = Math.max(this.x0, X1); this.low = clamp(w.p.x, a + 86, b - 86); this.set('swoop'); w.snd('dash'); }
   ai(w: World) {
     const p = w.p, rage = this.stage > 1, S = this.state, G = FY - 21; this.harmless = S === 'stun'; if (S !== 'swoop') this.tilt *= 0.8;
     const drift = (tx: number, ty: number, m: number) => { this.x += clamp((tx - this.x) * 0.06, -m, m); this.y += clamp((ty - this.y) * 0.07, -m, m); };
+    const mira = () => { if (Math.abs(p.x - this.x) > 10) this.look(w); }, lado = () => this.dir > 0 ? 44 : w.W - 44; // no se da vuelta a cada rato si te tiene justo abajo
     switch (S) {
-      case 'idle': drift(clamp(p.x + (this.x < p.x ? -62 : 62), 50, w.W - 50), 96 + Math.sin(this.age * 0.06) * 9, 2); this.look(w);
+      case 'idle': drift(clamp(p.x + (this.x < p.x ? -62 : 62), 50, w.W - 50), 96 + Math.sin(this.age * 0.06) * 9, 2); mira();
         if (this.t > (rage ? 30 : 46)) { this.n = this.stage; this.set(this.pick(w, { tellSwoop: 4, tellFan: 3, tellTalon: 4, gust: 2, ...(rage ? { rain: 2.2, apagon: this.stage > 2 ? 5 : 4 } : {}) })); } break;
-      case 'tellSwoop': if (this.t === 1) { this.dir = this.x < p.x ? 1 : -1; w.snd('screech'); } drift(this.dir > 0 ? 44 : w.W - 44, 62, 4.6); this.face = this.dir; if (this.t > 44) { this.set('swoop'); this.x0 = this.x; this.y0 = this.y; this.low = clamp(p.x, 130, w.W - 130); w.snd('dash'); } break;
+      case 'tellSwoop': if (this.t === 1) { this.dir = this.x < p.x ? 1 : -1; w.snd('screech'); } drift(lado(), 62, 4.6); this.face = this.dir; if (this.t > 44 && Math.abs(this.x - lado()) < 24) this.pica(w); break; // recién pica cuando llegó a su rincón
       case 'swoop': { // parábola que pasa por la posición marcada
-        const N = rage ? 74 : 84, u = this.t / N, X1 = this.dir > 0 ? w.W - 44 : 44, m = (this.low - this.x0) / (X1 - this.x0), px = this.x, py = this.y; this.x = lerp(this.x0, X1, u); const v = u < m ? 1 - u / m : (u - m) / (1 - m); this.y = lerp(FY - 19, this.y0, v * v);
+        const N = rage ? 80 : 84, u = this.t / N, X1 = this.dir > 0 ? w.W - 44 : 44, m = (this.low - this.x0) / (X1 - this.x0), px = this.x, py = this.y; this.x = lerp(this.x0, X1, u); const v = u < m ? 1 - u / m : (u - m) / (1 - m); this.y = lerp(FY - 19, this.y0, v * v);
         this.tilt = Math.atan2(this.y - py, Math.abs(this.x - px)) * 0.8; if (this.t % 5 === 0 && this.y > 130) w.dust(this.x, FY, 4);
         if (rage && this.t % 16 === 8) { w.snd('shoot'); w.add('feather', this.x, this.y, 0, 0.6, { g: 0.05, hw: 3, hh: 4 }); }
-        if (u >= 1) { this.n--; if (w.darkTo > 0) { if (this.n > 0) { this.hid = 1; this.set('ojos'); } else { w.darkTo = 0; this.set('tellTalon'); } break; } this.set(this.n > 0 ? 'tellSwoop' : 'idle'); if (this.n > 0) this.t = 18; } break;
+        if (u >= 1) { this.n--; if (w.darkTo > 0) { if (this.n > 0) { this.dir *= -1; this.set('ojos'); } else { w.darkTo = 0; this.set('tellTalon'); } break; } this.set(this.n > 0 ? 'tellSwoop' : 'idle'); if (this.n > 0) { this.dir *= -1; this.t = 8; w.snd('screech'); } } break; // vuelve desde donde quedó
       }
-      case 'tellFan': if (this.t === 1) w.snd('tell'); drift(this.x, 80, 1.5); this.look(w); { const c = rage ? 3 : 2; if (this.t >= 28 && (this.t - 28) % 26 === 0 && this.t < 28 + c * 26) { const k = (this.t - 28) / 26, n = 4 + (k & 1), a = Math.atan2(p.y - 8 - this.y, p.x - this.x); w.snd('shoot'); for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * 0.3; w.add('feather', this.x, this.y, Math.cos(q) * 3.5, Math.sin(q) * 3.5, { hw: 4, hh: 4 }); } } if (this.t > 34 + c * 26) this.set('idle'); } break;
+      case 'tellFan': if (this.t === 1) w.snd('tell'); drift(this.x, 80, 1.5); mira(); { const c = rage ? 3 : 2; if (this.t >= 28 && (this.t - 28) % 26 === 0 && this.t < 28 + c * 26) { const k = (this.t - 28) / 26, n = 4 + (k & 1), a = Math.atan2(p.y - 8 - this.y, p.x - this.x); w.snd('shoot'); for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * 0.3; w.add('feather', this.x, this.y, Math.cos(q) * 3.5, Math.sin(q) * 3.5, { hw: 4, hh: 4 }); } } if (this.t > 34 + c * 26) this.set('idle'); } break;
       case 'tellTalon': if (this.t === 1) w.snd('tell'); drift(p.x, 48, 4.2); if (this.t > (this.n > 1 || !rage ? 38 : 28)) { this.set('talon'); this.vy = 2; w.snd('dash'); } break;
       case 'talon': this.vy = Math.min(8.5, this.vy + 0.9); this.y += this.vy; if (this.y >= G) { this.y = G; w.quake(7); w.snd('boom'); w.dust(this.x, FY, 18); w.shocks(this.x, rage ? 3.2 : 2.7, 7); this.set('stuck'); } break;
       case 'stuck': if (this.t > (rage && this.n > 1 ? 24 : 40)) { this.n--; this.set(rage && this.n > 0 ? 'rise' : 'idle'); } break;
@@ -34,25 +37,24 @@ export class Buho extends Boss {
         if (this.t > 40 && this.t < 150) { w.wind = this.dir * 1.05; if (this.t % 12 === 0) w.snd('dash'); if (this.t % (rage ? 17 : 22) === 0) w.add('feather', this.x + this.dir * 16, w.rnd() < 0.55 ? FY - 9 : FY - w.rr(26, 60), this.dir * 3.3, 0, { hw: 5, hh: 3 }); w.fx(1, w.cam + (this.dir > 0 ? 0 : 384), 40 + (this.t * 37) % 130, [0xd8d0e8], 0.1, 0, 60); if (!w.quiet) { const q = w.parts[w.parts.length - 1]; if (q) q.vx = this.dir * 9; } }
         if (this.t > 170) this.set('idle'); break; }
       case 'apagon': // apaga la noche: solo se ven sus ojos antes de cada picada
-        if (this.t === 1) { w.snd('screech'); w.darkTo = 1; this.n = this.stage; } this.y -= 1.6; if (this.t > 60) { this.hid = 1; this.set('ojos'); } break;
-      case 'ojos': if (this.t === 1) { this.dir = w.rnd() < 0.5 ? 1 : -1; this.x = this.dir > 0 ? 44 : w.W - 44; this.y = 62; this.face = this.dir; w.snd('tell'); } if (this.t > (this.stage > 2 ? 34 : 42)) { this.hid = 0; this.x0 = this.x; this.y0 = this.y; this.low = clamp(p.x, 130, w.W - 130); this.set('swoop'); w.snd('dash'); } break;
+        if (this.t === 1) { w.snd('screech'); w.darkTo = 1; this.n = this.stage; } this.y -= Math.min(3.4, this.t * 0.12); if (this.y < -70) { this.dir = w.rnd() < 0.5 ? 1 : -1; this.x = lado(); this.y = -70; this.n = this.stage; this.set('ojos'); this.t = -24; } break; // sale del cuadro por arriba y baja en un rincón
+      case 'ojos': if (this.t === 1) w.snd('tell'); this.face = this.dir; drift(lado(), 62, 6); if (this.t > (this.stage > 2 ? 34 : 42)) this.pica(w); break;
       case 'rain': drift(w.W / 2, 52, 3); if (this.t === 1) w.snd('screech'); if (this.t === 30) { const o = w.rr(0, 40); for (let k = 0; k < 2; k++) for (let i = 0; i * 44 + o < w.W; i++) w.add('feather', i * 44 + o + k * 22, -8, 0, 3.6, { delay: 34 + k * 58, hw: 3, hh: 5 }); } if (this.t > 140) this.set('idle'); break;
       case 'stun': this.vy = Math.min(5, this.vy + 0.3); this.y = Math.min(G + 2, this.y + this.vy); if (this.t > 125) this.set('rise2'); break;
       case 'rise2': this.y -= 2.4; if (this.y < 100) this.set('idle'); break;
     }
   }
-  onStun(w: World) { this.vy = 0; this.hid = 0; w.darkTo = 0; }
-  onChange(w: World) { w.darkTo = 0; this.hid = 0; }
+  onStun(w: World) { this.vy = 0; w.darkTo = 0; }
+  onChange(w: World) { w.darkTo = 0; }
   /** Ojos que brillan por encima de la oscuridad. */
   over(g: Ctx, w: World) {
-    if (w.dark < 0.4 || (this.state !== 'ojos' && this.state !== 'swoop')) return; const n = this.state === 'swoop' ? 5 : 1;
-    for (let i = n - 1; i >= 0; i--) for (const d of [-1, 1]) { const x = Math.round(this.x + d * 6.5 - i * this.dir * 5), y = Math.round(this.y - 12), h = this.state === 'ojos' && this.t % 26 < 4 ? 1 : 4 - Math.min(3, i); g.fillStyle = i ? '#b86a14' : '#ffb828'; g.fillRect(x - 3, y - (h >> 1), 7, h + 1); if (!i && h > 1) { g.fillStyle = '#fff4b0'; g.fillRect(x - 1, y - 1, 3, 3); } }
+    if (w.dark < 0.4 || (this.state !== 'ojos' && this.state !== 'swoop' && this.state !== 'apagon')) return; const n = this.state === 'swoop' ? 5 : 1;
+    for (let i = n - 1; i >= 0; i--) for (const d of [-1, 1]) { const x = Math.round(this.x + d * 6.5 - i * this.dir * 5), y = Math.round(this.y - 12), h = this.state === 'ojos' && this.t > 0 && this.t % 26 < 4 ? 1 : 4 - Math.min(3, i); g.fillStyle = i ? '#b86a14' : '#ffb828'; g.fillRect(x - 3, y - (h >> 1), 7, h + 1); if (!i && h > 1) { g.fillStyle = '#fff4b0'; g.fillRect(x - 1, y - 1, 3, 3); } }
   }
   draw(g: Ctx, w: World) {
-    if (this.hid) return;
     const b = (B ??= new Buf(200, 140, 100, 70)).clear(), n = this.wear, s = this.state, a = this.age, dead = s === 'stun' || s === 'dead', gnd = s === 'stuck' || dead, tell = s.startsWith('tell') || (s === 'intro' && w.pt > 50);
-    const fast = s === 'gust' ? 0.42 : s === 'rise' || s === 'rise2' ? 0.34 : 0.15; let f = Math.sin(a * fast);
-    if (s === 'swoop') f = -0.55 + Math.sin(a * 0.3) * 0.08; if (s === 'talon') f = 1.15; if (s === 'tellTalon') f = 0.9 + Math.sin(a * 0.9) * 0.1; if (gnd) f = dead ? -1.15 : -0.7;
+    const fast = s === 'gust' ? 0.42 : s === 'rise' || s === 'rise2' ? 0.34 : 0.15; let f = Math.sin(this.fase += fast * clamp(a - this.edad, 0, 4)); const pasos = clamp(a - this.edad, 0, 4); this.edad = a;
+    if (s === 'swoop') f = -0.55 + Math.sin(a * 0.3) * 0.08; if (s === 'talon') f = 1.15; if (s === 'tellTalon') f = 0.9 + Math.sin(a * 0.9) * 0.1; if (gnd) f = dead ? -1.15 : -0.7; f = this.ala += (f - this.ala) * (1 - 0.62 ** pasos); // las alas pasan de una pose a otra sin cortes
     const j = tell ? Math.sin(a * 1.5) * 0.7 : 0, look = clamp((w.p.x - this.x) / 40, -1, 1) * this.face * 2;
     for (const d of [-1, 1]) { // alas de tres capas de plumas
       const A = -f * 0.85, cs = Math.cos(A), sn = Math.sin(A); b.at(j, 0, this.tilt);
