@@ -11,8 +11,9 @@ import { BIOME } from './biomes';
 import { drawField, look } from './draw';
 import { Field, dress, type Host, type Obj, type RoomDef } from './field';
 import { NOCHE, nocheScene } from './noche';
-import { LOW, NPCS } from './npcs';
-import { Bag, folk, gift, populate } from './objs';
+import { LOW } from './npcs';
+import { Bag, gift, populate } from './objs';
+import { portrait } from './retratos';
 import { PANEL } from './panels';
 import { ROOM, ROOMS, cellAt, size } from './rooms';
 import { PATCH, fresh, load, percent, store, wipe, type Save } from './state';
@@ -119,8 +120,8 @@ export const clock = (n: number) => `${Math.floor(n / 216000)}:${String(Math.flo
 
 // ---------- Pantallas ----------
 function talkTick() {
-  const [who, s] = lines[li], low = LOW.has(who), n = Object.values(NPCS).find(q => q.name === who), alto = !f.roam && f.phase === 'intro' && ['arana', 'buho', 'cucu', 'gato', 'noche', 'tijeras'].includes(f.def.boss!), y = p.y - f.camY > 120 && !alto ? 12 : 154; lc += 0.8; if (lc < s.length && t % 4 === 0) snd(low ? 'blipLow' : 'blip');
-  panel(40, y, 304, 56); let X = 52; if (n?.skin) { g.save(); g.beginPath(); g.rect(46, y + 4, 44, 48); g.clip(); g.fillStyle = '#1c1428'; g.fillRect(46, y + 4, 44, 48); g.translate(64, y + 74); g.scale(2, 2); folk(g, 0, 0, 1, t, n.skin); n.extra?.(g, 0, 0, 1, t); g.restore(); X = 98; } else if (who === 'El Ratoncito') { g.save(); g.beginPath(); g.rect(46, y + 4, 44, 48); g.clip(); g.fillStyle = '#1c1428'; g.fillRect(46, y + 4, 44, 48); g.translate(64, y + 74); g.scale(2, 2); hero.age++; p.sit = false; const b = new Player(); b.age = t; b.ab.atk = S.ab.includes('atk'); b.draw(g, f); g.restore(); X = 98; }
+  const [who, s] = lines[li], low = LOW.has(who), alto = !f.roam && f.phase === 'intro' && ['arana', 'buho', 'cucu', 'gato', 'noche', 'tijeras'].includes(f.def.boss!), y = p.y - f.camY > 120 && !alto ? 12 : 154; lc += 0.8; if (lc < s.length && t % 4 === 0) snd(low ? 'blipLow' : 'blip');
+  panel(40, y, 304, 56); const X = portrait(g, who, 45, y + 4, t, lc < s.length) ? 99 : 52;
   if (who) text(g, who, X, y + 7, { col: GOLD }); typed(s, lc, X, y + (who ? 20 : 12), 334 - X); if (lc >= s.length && (t >> 4) % 3) { g.fillStyle = '#ffd070'; g.fillRect(332, y + 46, 5, 1); g.fillRect(333, y + 47, 3, 1); g.fillRect(334, y + 48, 1, 1); }
   if (tapped(0, 0, VW, VH)) press('ok'); if (hit('ok') || hit('atk') || hit('pause')) { flush(); if (lc < s.length) lc = 999; else if (++li < lines.length) lc = 0; else { const a = after; after = null; ui = 'play'; if (a) a(); else next(); } }
 }

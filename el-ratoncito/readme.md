@@ -13,6 +13,7 @@ Juego 2D en pixel art: un ratón con una aguja en una casa donde la noche no ter
 - `node scripts/mundo.mjs`: comprueba con la física real que se puede terminar la Historia, llegar a cada tesoro y volver de cada pozo. Tarda unos 5 minutos en total: corta a los 55 s y sigue donde quedó (`LIMITE=500` para correrlo entero)
 - `node scripts/historia.mjs [base | jefes1 | jefes2 | final]`: recorre la Historia con teclado real, de la intro a los créditos
 - `node scripts/bichos.mjs`: un duelo contra cada bicho
+- `node scripts/danio.mjs`: láminas con el daño visible de cada jefe (`wear`) y los retratos
 - `node scripts/touch.mjs`: los dos modos con toques de varios dedos, en un celular simulado
 - `node scripts/e2e.mjs`: recorre el juego con teclado real (usa Chrome y el último build)
 

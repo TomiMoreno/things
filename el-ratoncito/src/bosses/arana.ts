@@ -7,6 +7,7 @@ let B: Buf;
 /** 2. La Tejedora: cuelga del techo, cae, se hamaca y teje proyectiles. (x,y) = centro del cuerpo. */
 export class Arana extends Boss {
   tx = 0; dir = 1; ang = 0; av = 0;
+  bits = [0xffffff, 0xc4a4d4, 0xd23b4a];
   constructor() { super(); this.setHp(74); this.stunAt = 17; this.phases = [0.6, 0.28]; this.calm = ['hang']; this.y = -40; }
   start() { this.y = 78; this.set('hang'); }
   intro(w: World) { this.x = w.W / 2 + 60; this.y = lerp(-40, 78, Math.min(1, this.t / 45)) + Math.sin(this.t * 0.2) * 3; if (this.t === 55) { w.snd('screech'); w.quake(4); } }
@@ -48,7 +49,7 @@ export class Arana extends Boss {
   }
   onStun() { this.vy = 0; }
   draw(g: Ctx, w: World) {
-    const b = (B ??= new Buf(170, 130, 85, 64)).clear(), s = this.state, a = this.age, y = this.y;
+    const b = (B ??= new Buf(170, 130, 85, 64)).clear(), n = this.wear, s = this.state, a = this.age, y = this.y;
     const gnd = s === 'down' || s === 'tellSkit' || s === 'skit' || s === 'stun' || s === 'dead', thread = !gnd && s !== 'drop';
     if (thread || s === 'drop') { g.fillStyle = '#d8d0ec'; const ax = s === 'swing' ? w.W / 2 : this.x, n = Math.max(1, Math.round(y + 14)); for (let i = 0; i < n; i++) g.fillRect(Math.round(ax + (this.x - ax) * (i / n)), Math.round(-14 + i), 1, 1); }
     const tell = s.startsWith('tell') || s === 'tela' || s === 'change' || s === 'web' && this.t < 24, j = tell ? Math.sin(a * 1.5) * 0.8 : 0, dead = s === 'stun' || s === 'dead';
@@ -58,14 +59,19 @@ export class Arana extends Boss {
       else if (s === 'drop') { kx = 9 + i * 3; ky = -14 - i * 4; fx = 13 + i * 4; fy = -30 - i * 5; }
       else if (s === 'tellDrop') { kx = 15 + i * 2; ky = -10 + i * 5; fx = 8 + i * 1.5; fy = 8 + i * 6; }
       else { kx = 16 + i * 5; ky = -16 + i * 6 + Math.sin(ph) * 2; fx = 24 + i * 5 + Math.sin(ph) * 2; fy = -4 + i * 9 + Math.cos(ph) * 2; }
+      const cut = n > 1 && i === 3 && d < 0 || n > 3 && i === 2 && d > 0; if (cut) { fx = kx + (fx - kx) * 0.3; fy = ky + (fy - ky) * 0.3; } // patas cortadas, con un hilo suelto
       b.at(j, 0); b.curve([[d * 6, i * 2 - 3], [d * kx, ky], [d * fx, fy]], 2, 0.8, i % 2 ? LEG : LEG.slice(0, 2)); b.ell(d * kx, ky, 1.8, 1.8, 0x8d6ca8);
     }
     const flipY = gnd ? -1 : 1; b.at(j, 0);
     b.ell(0, -7 * flipY - (gnd ? 12 : 0), 14, 13, BODY); // abdomen con un botón de costura
-    const cy = -7 * flipY - (gnd ? 12 : 0) - 1; b.ell(0, cy, 6.4, 6, BTN); b.ell(0, cy, 4.4, 4, 0xd23b4a); for (const [x, q] of [[-2, -2], [1, -2], [-2, 1], [1, 1]]) b.px(x, cy + q, 0x3a0f1c); b.line(-1, cy - 1, 1, cy + 1, 0xffd0c0);
+    const cy = -7 * flipY - (gnd ? 12 : 0) - 1, v = flipY; // se descose: primero la costura, después el relleno
+    if (n > 0) { b.scar([[-12, cy - 5 * v], [-7, cy - 2 * v], [-9, cy + 4 * v]], 0x140a20, 0xc4a4d4); for (const q of [-4, -1, 2]) b.scar([[-12, cy + q * v], [-7, cy + (q + 1) * v]], 0xe8d8ff); }
+    if (n > 2) { for (const [x, y, r] of [[11, -5, 4], [14, -8, 3], [9, -9, 3]]) b.ell(x, cy + y * v, r, r * 0.9, [0xb0a4c8, 0xe8e0f4, 0xffffff]); } if (n > 3) for (const [x, y, r] of [[-11, 5, 4], [-14, 2, 3]]) b.ell(x, cy + y * v, r, r * 0.9, [0xb0a4c8, 0xe8e0f4, 0xffffff]);
+    if (n > 3) { b.ell(0, cy, 5, 4.6, 0x140a20); b.scar([[-3, cy - 2], [3, cy + 2]], 0xe8d8ff); b.curve([[1, cy], [7, cy + 3], [6, cy + 7 + Math.sin(a * 0.1)]], 0.5, 0.5, 0xe8d8ff); b.ell(6, cy + 10 + Math.sin(a * 0.1), 5, 4, BTN); b.px(5, cy + 10, 0x3a0f1c); b.px(7, cy + 10, 0x3a0f1c); }
+    else { if (n > 1) b.at(j, 0, 0.3, 1, 1, 0, cy); b.ell(0, cy, 6.4, 6, BTN); b.ell(0, cy, 4.4, 4, 0xd23b4a); for (const [x, q] of [[-2, -2], [1, -2], [-2, 1], [1, 1]]) b.px(x, cy + q, 0x3a0f1c); b.line(-1, cy - 1, 1, cy + 1, 0xffd0c0); if (n > 1) b.scar([[-6, cy - 3], [-1, cy - 1], [1, cy + 5]], 0x3a0f1c); b.at(j, 0); }
     b.ell(0, gnd ? 5 : 9, 9, 7.5, BODY.slice(0, 4)); // cabeza
     const ey = gnd ? 4 : 9, col = dead ? 0x6a5a7a : tell ? 0xffffff : 0xffd84a;
-    for (const d of [-1, 1]) { b.ell(d * 3.2, ey, 2.3, 2.5, col); b.px(d * 3.2, ey + 1, 0x1e1430); b.ell(d * 7, ey - 2, 1.2, 1.3, col); b.px(d * 2, ey - 4, col); b.cap(d * 2.6, ey + 5, d * 1.6, ey + 9 + (tell ? 1.5 : 0), 1.4, 0.7, 0xe8d8c8); }
+    for (const d of [-1, 1]) { if (n > 2 && d > 0) { b.ell(3.2, ey, 2.6, 2.6, 0x140a20); b.line(2, ey - 1, 5, ey + 1, 0xe8d8ff); b.line(5, ey - 1, 2, ey + 1, 0xe8d8ff); } else { b.ell(d * 3.2, ey, 2.3, 2.5, col); b.px(d * 3.2, ey + 1, 0x1e1430); } b.ell(d * 7, ey - 2, 1.2, 1.3, col); b.px(d * 2, ey - 4, col); b.cap(d * 2.6, ey + 5, d * 1.6, ey + 9 + (tell ? 1.5 : 0), 1.4, 0.7, 0xe8d8c8); }
     finish(b, g, this, this.x, this.y, false, w, 0x0e0818);
     if (s === 'stun') stars(g, this.x, this.y - 20, this.t);
   }

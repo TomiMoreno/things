@@ -7,6 +7,7 @@ let A: Buf, B: Buf;
 /** El Cucú: un reloj de pared que detiene el tiempo. A medianoche se rompe y el pájaro queda suelto. */
 export class Cucu extends Boss {
   bx = CX; by = CY; tx = 0; ty = 0; n = 0; pen = 0; ang = 0; stop = 0; loose = false; drop = 0; penT = 0; bounces = 0;
+  bits = [0xc08850, 0x5cc0e0, 0xffd878];
   constructor() { super(); this.setHp(86); this.stunAt = 15; this.x = CX; this.y = CY; this.phases = [0.66, 0.33]; this.introT = 150; this.changeT = 90; }
   intro(w: World) { if (this.t % 24 === 1 && this.t < 100) w.snd('tick'); if (this.t === 100) { w.snd('gong'); w.quake(5); } this.by = this.t > 100 ? CY + 30 : CY; }
   aim() { return { x: this.bx, y: this.by }; }
@@ -60,11 +61,15 @@ export class Cucu extends Boss {
     const h = this.stop > 0 ? 3 : a * (this.stage > 1 ? 0.12 : 0.05); b.line(0, 10, Math.sin(h) * 11, 10 - Math.cos(h) * 10, 0x2c1620); b.line(0, 10, Math.sin(h / 12 - 0.2) * 7, 10 - Math.cos(h / 12 - 0.2) * 7, 0xb8283f); b.ell(0, 10, 1.6, 1.6, 0x2c1620);
     b.ell(0, -20, 10, 10, 0x140a12); b.poly([[-10, -20], [10, -20], [10, -9], [-10, -9]], 0x140a12); for (const s of [-1, 1]) b.poly([[s * 10, -28], [s * 18, -31], [s * 18, -11], [s * 10, -9]], [0x54302a, 0x8a5438]); // puertita
     if (this.out() && !this.loose) { const x0 = CX, y0 = CY - 18, dx = this.bx - x0, dy = this.by - y0, L = Math.hypot(dx, dy), n = Math.max(4, L / 2); b.at(); for (let i = 0; i < n; i++) { const u = i / n, k = Math.sin(i * 1.3) * 3.4; b.px(x0 + dx * u - (dy / L) * k, y0 + dy * u + (dx / L) * k, i & 1 ? 0xc4d0e8 : 0x8794b8); b.px(x0 + dx * u - (dy / L) * k + 1, y0 + dy * u + (dx / L) * k, 0x8794b8); } }
-    b.outline(0x140a12); if (!gone) b.blit(g, 0, 0);
+    const n = this.wear; b.at(CX, Y, tilt); // se raja el vidrio, se astilla la madera y salta un resorte
+    if (n > 0) { b.scar([[-12, 2], [-5, 7], [-7, 13], [-1, 20]], 0x5c6a80, 0xffffff); b.scar([[-5, 7], [4, 4]], 0x5c6a80, 0xffffff); } if (n > 1) { b.scar([[-30, -18], [-26, -8], [-29, 2], [-24, 12]], 0x2c1620, 0xc08850); b.bite(-41, -15, 4, 3); b.scar([[4, 4], [10, 8], [9, 17]], 0x5c6a80, 0xffffff); }
+    if (n > 2) { b.ell(6, 16, 5, 4, 0x2c1620); b.bite(22, -32, 4.4, 3.4); b.tape(-26, 18, 1.3); b.scar([[30, -16], [25, -4], [29, 6]], 0x2c1620, 0xc08850); } if (n > 3) { b.bite(-16, -36, 4.6, 3.4); b.bite(34, 24, 4); for (let i = 0; i < 20; i++) b.px(8 + i * 0.9 + Math.sin(i * 1.5) * 2.4, 16 + i * 0.7 + Math.cos(i * 1.5) * 2.4 + Math.sin(a * 0.2) * i * 0.1, i & 1 ? 0xffffff : 0x8794b8); }
+    b.at(); b.outline(0x140a12); if (!gone) b.blit(g, 0, 0);
     if (S === 'apunta') { g.fillStyle = this.t & 2 ? '#ff8a6a' : '#ffe28a'; const n = 24; for (let i = 2; i < n; i++) g.fillRect(Math.round(CX + (this.tx - CX) * (i / n)), Math.round(CY - 14 + (this.ty - CY + 14) * (i / n)), 2, 2); }
     const q = (B ??= new Buf(60, 60, 30, 30)).clear(), dizzy = S === 'stun' || S === 'mareado' || S === 'dead', f = this.loose ? this.vx < 0 : w.p.x < this.bx, fl = Math.sin(a * (S === 'canto' ? 0.5 : 0.9)) * 4, inn = !this.out(), X = 0, V = inn ? -16 : 0; // pájaro
     q.at(X, V, this.loose && S === 'rebota' ? clamp(this.vy * 0.07, -0.5, 0.5) : 0); q.poly([[-8, -2], [-19, -8 + fl * 0.4], [-18, 0], [-9, 4]], BIRD.slice(0, 3)); q.ell(-1, 1, 11, 9.6, BIRD); q.ell(2, 4, 7, 6, [0xe0cc98, 0xfff4d4]); q.ell(-4, 1 - fl * 0.5, 7, 4.4, BIRD.slice(0, 3), -0.5 + fl * 0.1); q.ell(4, -6, 8, 7, BIRD);
-    for (const [x, y] of [[0, -14], [3, -16], [6, -14]]) q.cap(4, -11, x, y, 1.3, 1, [0xb8283f, 0xff6a58]); const o = S === 'canto' || S === 'dispara' || S === 'change' ? 3 : 0; q.poly([[10, -8], [19, -5 - o * 0.4], [10, -4]], GOLD); q.poly([[10, -4], [17, -3 + o], [9, -1 + o * 0.4]], GOLD.slice(0, 2));
+    for (const [x, y] of [[0, -14], [3, -16], [6, -14]].slice(n > 3 ? 2 : n > 1 ? 1 : 0)) q.cap(4, -11, x, y, 1.3, 1, [0xb8283f, 0xff6a58]); const o = S === 'canto' || S === 'dispara' || S === 'change' ? 3 : 0; q.poly([[10, -8], [19, -5 - o * 0.4], [10, -4]], GOLD); q.poly([[10, -4], [17, -3 + o], [9, -1 + o * 0.4]], GOLD.slice(0, 2));
+    if (n > 1) q.scar([[-8, 2], [-4, 5]], 0x14406a, 0xc0f4ff); if (n > 2) q.tape(-3, -2, 0.8); if (n > 3) { q.bite(-17, -6, 3); q.bite(-15, 2, 1.8); }
     if (dizzy) { q.line(4, -9, 7, -5, 0x140a12); q.line(7, -9, 4, -5, 0x140a12); } else { q.ell(6, -7.4, 3, 3.2, 0xffffff); q.ell(7, -7, 1.4, 1.8, 0x140a12); q.line(3, -11, 9, -9, 0x14406a); }
     if (!inn || S === 'intro') finish(q, g, this, this.bx, this.by, f, w, 0x0c1424); if (dizzy && S !== 'dead') stars(g, this.bx, this.by - 20, this.t);
   }

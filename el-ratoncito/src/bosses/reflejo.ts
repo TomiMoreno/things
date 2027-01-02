@@ -9,6 +9,7 @@ interface Clon { x: number; y: number; face: number; at: number; air: boolean; r
 /** El Reflejo: pelea con tus mismos movimientos. Se cubre, se cura y al final se multiplica. */
 export class Reflejo extends Boss {
   m = new Player(); n = 0; cl: Clon[] = []; hid = false; heals = 0; run = 0; cd = 0;
+  bits = [0x9cf4ff, 0xffffff, 0x4a60a8];
   constructor() { super(); this.setHp(140); this.stunAt = 24; this.phases = [0.66, 0.33]; this.x = 300; this.changeT = 70; }
   hurt() { return this.hid ? [] : [box(this.x, this.y - 11, 7, 11)]; }
   hits(): Hit[] {
@@ -54,7 +55,13 @@ export class Reflejo extends Boss {
   }
   private rompe(w: World, c: Clon) { c.dead = true; w.snd('clink'); w.fx(16, c.x, c.y - 9, [0x9cf4ff, 0xffffff, 0x4a60a8], 3, 0.08); if (this.stage > 2) for (const s of [-1, 1]) w.add('shard', c.x, c.y - 10, s * 1.6, -3, { g: 0.14, hw: 3, hh: 3 }); }
   private pose(x: number, y: number, f: number, o: Partial<Player>) { const m = this.m; Object.assign(m, { x, y, face: f, age: this.age, ground: y >= FY - 0.5, vx: 0, vy: 0, atkT: 0, dashT: 0, spT: 0, healT: 0, hurtT: 0, flip: 0, land: 0, run: this.run, alt: this.n % 2 === 0, atkDir: 's' as const, win: 0 }, o); const T = m.tail, a = -Math.abs(m.vx) * 1.5 - 1, b = clamp(-m.vy * 1.4, -7, 5); m.tail = [T[0] + (a - T[0]) * 0.3, T[1] + (b - T[1]) * 0.3, T[2] + (a * 1.9 - T[2]) * 0.2, T[3] + (b * 1.8 - T[3]) * 0.2]; return m; }
-  private put(g: Ctx, w: World, m: Player, k: Skin) { const b = (B ??= new Buf(96, 80, 48, 56)).clear(); drawMouse(b, m, k); finish(b, g, this, m.x, m.y, m.face < 0, w, 0x0a0c26); if (m.atkT > 0 && m.atkT < 7) drawSlash(g, m, ['#ffffff', '#ff9cb0', '#a03058']); }
+  private put(g: Ctx, w: World, m: Player, k: Skin) { const b = (B ??= new Buf(96, 80, 48, 56)).clear(); drawMouse(b, m, k); this.grietas(b); finish(b, g, this, m.x, m.y, m.face < 0, w, 0x0a0c26); if (m.atkT > 0 && m.atkT < 7) drawSlash(g, m, ['#ffffff', '#ff9cb0', '#a03058']); }
+  /** Es un espejo: se raja y le van faltando pedazos. */
+  private grietas(b: Buf) {
+    const n = this.wear, W = 0xe8fcff, D = 0x141a40; b.at();
+    if (n > 0) b.scar([[-8, -12], [-4, -9], [-5, -5], [-1, -2]], W, D); if (n > 1) { b.scar([[2, -22], [0, -17], [4, -14], [3, -10]], W, D); b.scar([[0, -17], [-5, -19]], W); }
+    if (n > 2) { b.bite(-9, -8, 2.4); b.bite(-6, -25, 2.6); b.scar([[-5, -5], [2, -6], [6, -3]], W, D); } if (n > 3) { b.bite(-5, -3, 2.2); b.bite(-1, -20, 1.6); b.scar([[-5, -14], [1, -12], [7, -15]], W, D); }
+  }
   draw(g: Ctx, w: World) {
     const S = this.state, t = this.t;
     if (this.hid) { for (const c of this.cl) { if (c.dead) continue; const u = t - c.at; if (t < 14 && t & 1) continue; this.put(g, w, this.pose(c.x, c.y, c.face, u > 0 ? { dashT: 5, vx: 5 } : { spT: 4 }), c.real ? REAL : FAKE); } return; }

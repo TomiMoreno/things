@@ -7,6 +7,7 @@ let B: Buf;
 /** 5. Noctúa: domina el aire con picadas, plumas, garras y ráfagas. (x,y) = centro del cuerpo. */
 export class Buho extends Boss {
   x0 = 0; y0 = 0; dir = 1; low = 0; hid = 0; n = 0; tilt = 0;
+  bits = [0xe8c48c, 0xbc8c54, 0x8c6038];
   constructor() { super(); this.setHp(104); this.stunAt = 20; this.phases = [0.65, 0.32]; this.y = 60; }
   intro(w: World) { this.x = w.W / 2 + 70; this.y = lerp(-50, 86, Math.min(1, this.t / 50)) + Math.sin(this.age * 0.08) * 4; if (this.t === 55) { w.snd('screech'); w.quake(5); } }
   hurt() { return this.hid ? [] : [box(this.x, this.y, 17, 20)]; }
@@ -49,23 +50,26 @@ export class Buho extends Boss {
   }
   draw(g: Ctx, w: World) {
     if (this.hid) return;
-    const b = (B ??= new Buf(200, 140, 100, 70)).clear(), s = this.state, a = this.age, dead = s === 'stun' || s === 'dead', gnd = s === 'stuck' || dead, tell = s.startsWith('tell') || (s === 'intro' && w.pt > 50);
+    const b = (B ??= new Buf(200, 140, 100, 70)).clear(), n = this.wear, s = this.state, a = this.age, dead = s === 'stun' || s === 'dead', gnd = s === 'stuck' || dead, tell = s.startsWith('tell') || (s === 'intro' && w.pt > 50);
     const fast = s === 'gust' ? 0.42 : s === 'rise' || s === 'rise2' ? 0.34 : 0.15; let f = Math.sin(a * fast);
     if (s === 'swoop') f = -0.55 + Math.sin(a * 0.3) * 0.08; if (s === 'talon') f = 1.15; if (s === 'tellTalon') f = 0.9 + Math.sin(a * 0.9) * 0.1; if (gnd) f = dead ? -1.15 : -0.7;
     const j = tell ? Math.sin(a * 1.5) * 0.7 : 0, look = clamp((w.p.x - this.x) / 40, -1, 1) * this.face * 2;
     for (const d of [-1, 1]) { // alas de tres capas de plumas
       const A = -f * 0.85, cs = Math.cos(A), sn = Math.sin(A); b.at(j, 0, this.tilt);
       const P = (r: number, q: number): number[] => [d * (9 + r * cs - q * sn * 0.4), -8 + r * sn + q * (0.55 + 0.45 * Math.abs(cs))];
-      for (let i = 0; i < 8; i++) { const r = 15 + i * 5.4, len = 27 - i * 1.6; const [x1, y1] = P(r * 0.72, 2), [x2, y2] = P(r + 3, len - i * 1.5); b.cap(x1, y1, x2, y2, 4, 2.6, WG); b.line(x1, y1, x2, y2, 0x281a1c); }
-      for (let i = 0; i < 6; i++) { const r = 10 + i * 6; const [x1, y1] = P(r * 0.8, 0), [x2, y2] = P(r + 1, 13 - i); b.cap(x1, y1, x2, y2, 3.6, 2.4, FE); }
+      const sin = (i: number, k: number) => d > 0 ? n > 0 && i === 5 || n > 1 && i === 2 || n > 3 && i === 6 + k : n > 1 && i === 4 || n > 2 && i === 6 || n > 3 && i === 1; // plumas que ya perdió
+      for (let i = 0; i < 8; i++) { if (sin(i, 0)) continue; const r = 15 + i * 5.4, len = 27 - i * 1.6; const [x1, y1] = P(r * 0.72, 2), [x2, y2] = P(r + 3, len - i * 1.5); b.cap(x1, y1, x2, y2, 4, 2.6, WG); b.line(x1, y1, x2, y2, 0x281a1c); }
+      for (let i = 0; i < 6; i++) { if (n > 2 && sin(i, -3)) continue; const r = 10 + i * 6; const [x1, y1] = P(r * 0.8, 0), [x2, y2] = P(r + 1, 13 - i); b.cap(x1, y1, x2, y2, 3.6, 2.4, FE); }
       const [ax, ay] = P(0, 0), [bx, by] = P(26, -4), [cx, cy] = P(48, 1); b.curve([[ax, ay], [bx, by], [cx, cy]], 5, 2.4, FE);
     }
     b.at(j, 0, this.tilt);
     for (let i = -2; i <= 2; i++) b.cap(i * 2, 14, i * 4.4, 25 - Math.abs(i), 2.6, 2, WG); // cola
     b.ell(0, 3, 16.5, 19, FE); b.ell(0, 7, 11.5, 14, FA); for (let r = 0; r < 4; r++) for (let i = -2; i <= 2; i++) { const x = i * 4.4 + (r & 1) * 2.2, y = r * 5; if (Math.hypot(x / 10, (y - 7) / 13) < 0.95) { b.px(x - 1, y, 0x8c6038); b.px(x, y + 1, 0x8c6038); b.px(x + 1, y, 0x8c6038); } }
+    if (n > 1) { b.ell(-7, 1, 4, 5, [0xc88878, 0xf0b8a0]); b.line(-8, 0, -7, 2, 0x8c6038); b.line(-5, 2, -5, 4, 0x8c6038); } if (n > 2) { b.ell(8, 10, 3.6, 4.4, [0xc88878, 0xf0b8a0]); b.tape(8, 10, 0.9); } // peladuras
     const tl = s === 'talon' || s === 'tellTalon' ? 9 : 2; for (const d of [-1, 1]) { b.cap(d * 6, 17, d * 7, 18 + tl, 2.6, 1.8, FA); for (const q of [-3, 0, 3]) b.curve([[d * 7, 18 + tl], [d * 7 + q, 21 + tl], [d * 7 + q * 0.8, 24 + tl]], 1.4, 0.7, [0x4a4038, 0xe8b040, 0xffe890]); }
-    b.ell(0, -13, 17, 13, FE); for (const d of [-1, 1]) b.poly([[d * 6, -23], [d * 15, -20], [d * 19, -34]], FE); // cabeza y penachos
+    b.ell(0, -13, 17, 13, FE); for (const d of [-1, 1]) b.poly(n > 1 && d > 0 ? [[6, -23], [15, -20], [14, -26], [11, -25], [10, -28]] : n > 3 ? [[-6, -23], [-15, -20], [-20, -25]] : [[d * 6, -23], [d * 15, -20], [d * 19, -34]], FE); // cabeza y penachos
     for (const d of [-1, 1]) { b.ell(d * 6.6 + look * 0.5, -12, 8.4, 8.6, FA); const X = d * 6.4 + look; if (dead) { b.line(X - 3, -15, X + 3, -9, 0x5e3c28); b.line(X + 3, -15, X - 3, -9, 0x5e3c28); } else { b.ell(X, -12.5, 5.4, 5.6, 0x33201c); b.ell(X, -12.5, 4.6, 4.8, EYE); const pr = tell || s === 'swoop' ? 1.2 : 2.5; b.ell(X + look * 0.6, -12.3, pr, pr, 0x140c10); b.px(X - 2, -15, 0xffffff); b.px(X - 1, -15, 0xffffff); if (tell || s === 'swoop') b.cap(d * 2 + look, -16, d * 13 + look, -20, 1.6, 1.2, 0x33201c); } }
+    if (n > 3) { b.tape(-2, -23, 1.1); if (!dead) { const X = 6.4 + look; b.ell(X, -15, 6, 4, [0x4a2c40, 0x7a5060]); b.line(X - 5, -12, X + 5, -12, 0x140c10); } } if (n > 0) b.scar([[-13, -19], [-9, -22], [-11, -25]], 0x33201c, 0xfff0d0);
     b.poly([[-2.6 + look, -10], [2.6 + look, -10], [look, -2]], [0x8a5a18, 0xe8a830, 0xffe080]);
     finish(b, g, this, this.x, this.y, this.face < 0, w, 0x120a10);
     if (s === 'stun') stars(g, this.x, this.y - 36, this.t, 18);

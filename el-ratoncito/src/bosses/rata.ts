@@ -7,6 +7,7 @@ let B: Buf;
 /** 4. Rufián: duelo de esgrima. Rápido, con combos, estocadas y tenedor bumerán. */
 export class Rata extends Boss {
   n = 0; tx = 0; run = 0; armed = true; dx = 0; dy = 0;
+  bits = [0x7c98e0, 0x4460b4, 0xf4e8d0];
   constructor() { super(); this.setHp(104); this.stunAt = 20; this.phases = [0.62, 0.3]; }
   hurt() { return [box(this.x, this.y - 17, 11, 17)]; }
   hits(): Hit[] {
@@ -48,7 +49,7 @@ export class Rata extends Boss {
   onParry(w: World) { this.punish(w, 6); if (this.state === 'stun') return; if (this.state === 'lunge') { this.set('rest'); this.vy = -1.5; } else if (this.state === 'dive') { this.vy = -2; this.set('rest'); } }
   onStun(w: World) { this.armed = true; w.projs = w.projs.filter(q => q.k !== 'fork'); this.vy = -2; }
   draw(g: Ctx, w: World) {
-    const b = (B ??= new Buf(170, 120, 85, 90)).clear(), s = this.state, a = this.age, dead = s === 'stun' || s === 'dead', tell = s.startsWith('tell');
+    const b = (B ??= new Buf(170, 120, 85, 90)).clear(), n = this.wear, s = this.state, a = this.age, dead = s === 'stun' || s === 'dead', tell = s.startsWith('tell');
     const air = this.y < FY - 1, mov = s === 'idle' && Math.abs(this.vx) > 0.3, j = tell ? Math.sin(a * 1.5) * 0.7 : 0;
     const lean = s === 'lunge' ? 0.5 : s === 'tellLunge' ? -0.2 : s === 'dive' ? 0.9 : s === 'back' ? -0.25 : dead ? 0.25 : s === 'spin' ? a * 0.55 : 0, bob = mov ? Math.abs(Math.sin(this.run)) * 2 : Math.sin(a * 0.07) * 0.7, low = s === 'tellLeap' || s === 'tellSpin' || dead ? 5 : s === 'stuck' ? 3 : 0;
     const L = s === 'spin' ? -17 : 0; const at = () => b.at(j, L - bob + low * 0.6, lean, 1, 1 - low * 0.02);
@@ -56,6 +57,7 @@ export class Rata extends Boss {
     at(); const wv = Math.sin(a * 0.1) * 2; // cola y capa
     b.curve([[-6, Y(-7)], [-16, Y(-3) + wv * 0.4], [-25, Y(-7) - wv], [-31, Y(-15) - wv]], 1.7, 0.7, SKIN);
     const cx = s === 'lunge' ? -14 : air ? -6 : mov ? -4 : 0; b.poly([[-4, Y(-26)], [4, Y(-25)], [1, Y(-5)], [-9 + cx, Y(-3) + wv * 0.5], [-14 + cx, Y(-6) - wv * 0.6]], CAPE); b.line(-13 + cx, Y(-6), -5, Y(-24), 0x7c98e0);
+    if (n > 0) b.bite(-7 + cx * 0.7, Y(-9), 2.2); if (n > 1) b.bite(-12 + cx, Y(-4), 3, 4); if (n > 2) { b.bite(-5 + cx * 0.5, Y(-16), 2); b.bite(-5 + cx * 0.8, Y(-3), 2.4, 4); } if (n > 3) b.bite(-10 + cx * 0.8, Y(-13), 3); // la capa se va haciendo jirones
     // piernas
     if (s !== 'spin') b.at(j, 0); const st = mov ? Math.sin(this.run) * 6 : 0, sp = s === 'lunge' ? 11 : s === 'stuck' || s === 'cut' ? 6 : 3;
     if (air) { at(); b.curve([[-2, Y(-9)], [-7, Y(-5)], [-9, Y(1)]], 2.6, 1.6, FUR); b.curve([[3, Y(-9)], [7, Y(-7)], [4, Y(-1)]], 2.6, 1.6, FUR); }
@@ -66,14 +68,16 @@ export class Rata extends Boss {
     b.ell(17.5, Y(-23.5), 1.7, 1.6, 0xe08088); b.px(13, Y(-20), 0xfff4dc); b.px(13, Y(-19), 0xfff4dc); b.line(12, Y(-22), 18, Y(-18), 0xb0a0a0); b.line(12, Y(-22), 19, Y(-21), 0xb0a0a0);
     b.ell(-3, Y(-31), 3.6, 4, SKIN); b.px(-6, Y(-34), 0x26212e); // oreja mordida
     if (dead) { b.line(5, Y(-28), 8, Y(-25), 0xffe27a); b.line(8, Y(-28), 5, Y(-25), 0xffe27a); } else { b.ell(7, Y(-27), 1.9, 1.7, tell ? 0xffffff : 0xffc83a); b.px(8, Y(-27), 0x26212e); b.line(4, Y(-30), 9, Y(-28.5), 0x26212e); }
-    b.ell(3, Y(-32), 11, 2.4, HAT, 0.08); b.ell(1, Y(-35), 6.4, 4, HAT); b.cap(-4, Y(-33), 7, Y(-32.4), 0.9, 0.9, 0xc42a3a); // sombrero y pluma
-    b.curve([[-3, Y(-35)], [-9, Y(-41) + wv * 0.4], [-16, Y(-40) + wv]], 1.8, 0.8, [0xb8a890, 0xf4e8d0, 0xffffff]);
+    if (n > 0) b.scar([[9, Y(-26)], [13, Y(-22)]], 0xc04a50, 0xf0b0a8); if (n > 1) { b.scar([[11, Y(-27)], [15, Y(-23)]], 0xc04a50, 0xf0b0a8); b.scar([[-3, Y(-19)], [3, Y(-12)]], 0x26212e, 0xd0c4bc); } if (n > 2) b.tape(1, Y(-14), 0.8);
+    if (n > 3) { b.ell(3, Y(-33), 4, 3.4, [0xa84a50, 0xe89080, 0xffc0b0]); b.tape(4, Y(-33), 0.8); for (const q of [-3, 0, 7]) b.line(q, Y(-31), q - 2, Y(-35), 0x6e6270); } // sin sombrero y con un chichón
+    else { b.ell(3, Y(-32), 11, 2.4, HAT, 0.08); b.ell(1, Y(-35), 6.4, 4, HAT); b.cap(-4, Y(-33), 7, Y(-32.4), 0.9, 0.9, 0xc42a3a); // sombrero y pluma
+    b.curve(n > 1 ? [[-3, Y(-35)], [-8, Y(-39) + wv * 0.4], [-9, Y(-33) + wv]] : [[-3, Y(-35)], [-9, Y(-41) + wv * 0.4], [-16, Y(-40) + wv]], 1.8, 0.8, [0xb8a890, 0xf4e8d0, 0xffffff]); if (n > 2) { b.bite(13, Y(-32), 3); b.bite(3, Y(-39), 2.4); } }
     // brazo y tenedor
     let ang = -0.75, hx = 7, hy = -14;
     if (s === 'tellLunge') { ang = 0.12; hx = 0; hy = -15; } else if (s === 'lunge') { ang = -0.5; hx = 11; hy = -15; } else if (s === 'tellCut') { ang = -2.3; hx = 1; hy = -21; }
     else if (s === 'cut') { const k = Math.min(1, this.t / 6), o = this.n % 2; ang = o ? -2.0 + k * 2.5 : 1.0 - k * 2.4; hx = 8; } else if (s === 'aim') { ang = 0.9; hx = 4; hy = -18; } else if (s === 'dive') { ang = 0; hx = 8; } else if (s === 'stuck') { ang = 1.25; hx = 10; hy = -22; } else if (s === 'tellThrow') { ang = -2.7; hx = -3; hy = -22; } else if (s === 'spin') { ang = 0; hx = 6; } else if (dead) { ang = 0.5; hy = -9; }
     b.curve([[-1, Y(-20)], [hx * 0.5, Y(hy + 2)], [hx, Y(hy)]], 2.3, 1.7, FUR);
-    if (this.armed) { const c = Math.cos(lean), n = Math.sin(lean), X = hx, V = Y(hy); b.at(j + X * c - V * n, L - bob + X * n + V * c, lean + ang); fork(b, -9, 0); at(); }
+    if (this.armed) { const c = Math.cos(lean), n = Math.sin(lean), X = hx, V = Y(hy); b.at(j + X * c - V * n, L - bob + X * n + V * c, lean + ang); fork(b, -9, 0); if (n > 2) b.bite(23, -4, 4, 2); if (n > 3) b.bite(25, 0, 2.6, 1.8); at(); } // al tenedor le faltan dientes
     b.ell(hx, Y(hy), 2, 2, SKIN);
     if (s === 'cut' && this.t < 9) for (let y = -22; y <= 20; y++) for (let x = 0; x < 34; x++) { const r = Math.hypot(x, y), e = 36, th = 11 * (1 - this.t / 9) * Math.cos((Math.atan2(y, x) / 1.4) * 1.5); if (r < e && r > e - th && Math.abs(Math.atan2(y, x)) < 1.4) { b.at(); b.px(8 + x, -16 + y, r > e - th / 2 ? 0xffffff : 0xb8c4dc); } }
     finish(b, g, this, this.x, this.y, this.face < 0, w, 0x0c0a16);

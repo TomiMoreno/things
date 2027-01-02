@@ -7,6 +7,7 @@ let B: Buf;
 /** 3. Don Sapo: saltos con onda de choque, lengüetazo largo y burbujas venenosas. */
 export class Sapo extends Boss {
   tong = 0; n = 0; puff = 0; sky = false;
+  bits = [0xf08ab0, 0x86c04c, 0xffc4d8];
   constructor() { super(); this.setHp(94); this.stunAt = 18; this.phases = [0.6, 0.28]; }
   hurt(): Box[] { if (this.sky) return []; const r = [box(this.x, this.y - 21, 27, 20)]; if (this.tong > 12) r.push(this.tongue()); return r; }
   hits(): Hit[] { if (this.harmless || this.sky) return []; const r: Hit[] = [box(this.x, this.y - 18, 23, 16)]; if (this.tong > 8) r.push(this.tongue()); return r; }
@@ -34,13 +35,14 @@ export class Sapo extends Boss {
   }
   draw(g: Ctx, w: World) {
     if (this.sky) { const k = Math.min(1, this.t / 50); g.fillStyle = this.t > 46 && this.t & 2 ? '#ff8a6a' : '#0a0a14'; for (let i = -1; i < 3; i++) { const q = (30 * k) * Math.sqrt(1 - (i / 3) ** 2); g.fillRect(Math.round(this.x - q), FY + 1 + i, Math.round(q * 2), 1); } return; }
-    const b = (B ??= new Buf(420, 130, 80, 100)).clear(), s = this.state, a = this.age, air = s === 'jump' || s === 'mega' || s === 'caida', tell = s.startsWith('tell') && s !== 'tellBub', dead = s === 'stun' || s === 'dead';
+    const b = (B ??= new Buf(420, 130, 80, 100)).clear(), n = this.wear, s = this.state, a = this.age, air = s === 'jump' || s === 'mega' || s === 'caida', tell = s.startsWith('tell') && s !== 'tellBub', dead = s === 'stun' || s === 'dead';
     const br = Math.sin(a * 0.06) * 0.02, sq = tell && (s === 'tellJump' || s === 'tellMega') ? 0.76 : s === 'rest' && this.t < 10 ? 0.75 + this.t * 0.025 : air ? 1.1 : 1 + br, j = tell ? Math.sin(a * 1.4) * 0.8 : 0;
     const puff = Math.max(this.puff, s === 'intro' && w.pt > 45 && w.pt < 95 ? 1 : 0) * (0.8 + 0.2 * Math.sin(a * 0.5)), rot = air ? clamp(this.vy * 0.05, -0.25, 0.25) : 0, open = s === 'tongue' || (s === 'tellTongue' && this.t > 12);
     b.at(j, 0, rot, 2 - sq, sq);
     // pata trasera
     if (air) b.curve([[-16, -12], [-28, -4], [-36, 8], [-44, 10]], 6, 2.4, SKIN); else { b.ell(-17, -10, 13, 10, SKIN, -0.3); b.curve([[-22, -4], [-12, -2], [-2, -1.6]], 3.4, 2.4, SKIN); }
     b.ell(-3, -21, 27, 18, SKIN, -0.18); b.ell(8, -14, 18, 11.5, BEL, -0.1); // cuerpo y panza
+    if (n > 0) for (const i of [0, 1, 2]) b.scar([[-20 + i * 5, -28 + i], [-24 + i * 5, -19 + i]], 0x16361f, 0xc4e87a); if (n > 2) { b.ell(-8, -14, 5, 3.6, [0x5a3a6a, 0x7a5a78]); b.scar([[0, -16], [14, -8]], 0x7a5a30); for (let i = 0; i < 4; i++) b.scar([[2 + i * 3.4, -18 + i * 2], [0 + i * 3.4, -13 + i * 2]], 0x7a5a30); } // rasguños, moretón y costura
     if (puff > 0.15) b.ell(15, -13, 8 + puff * 9, 6 + puff * 8, [0xb89a58, 0xf0dc90, 0xfffbd8]);
     b.ell(12, -28, 17, 11, SKIN, 0.05); // cabeza
     for (const [x, y, r] of [[-18, -31, 2.6], [-10, -36, 3], [-23, -23, 2.2], [-3, -33, 2], [-14, -25, 2], [2, -39, 1.8]]) b.ell(x, y, r, r * 0.85, [0x2a5e2c, 0x9ad05c, 0xe0f8a0]);
@@ -49,10 +51,12 @@ export class Sapo extends Boss {
     if (this.tong > 0) { b.at(); b.cap(20, -19, 20 + this.tong, -19, 3, 2.4, TNG); b.ell(20 + this.tong, -19, 6, 5, TNG); }
     b.at(j, 0, rot, 2 - sq, sq);
     for (const [x, y, r] of [[4, -39, 6], [20, -38, 6.6]]) { b.ell(x, y, r, r, SKIN); if (dead) { b.line(x - 2, y - 2, x + 2, y + 2, 0xffe27a); b.line(x + 2, y - 2, x - 2, y + 2, 0xffe27a); } else { b.ell(x + 0.6, y, r - 2, r - 2, [0xd8901c, 0xffc83a, 0xfff08a]); b.ell(x + 1.4, y + 0.4, 2.6, 1.2, 0x16160a); } }
+    if (n > 1) b.scar([[8, -31], [13, -28], [10, -25]], 0x16361f, 0xc4e87a); if (n > 2) b.tape(12, -31, 1.1);
+    if (n > 3 && !dead) { b.ell(4, -40, 6.6, 5.4, [0x3a2a50, 0x6a4a78, 0x8a6a90]); b.line(0, -37, 9, -37, 0x16160a); } // ojo en compota
     b.px(29, -29, 0x16361f); b.px(26, -30, 0x16361f);
     if (air) b.curve([[14, -10], [24, -2], [30, 2]], 4, 2, SKIN); else { b.curve([[14, -13], [20, -6], [19, -2]], 4.4, 3, SKIN); b.curve([[15, -1.6], [26, -1.4]], 1.8, 1.4, SKIN); }
     // un nenúfar en flor como sombrero
-    b.ell(-1, -45, 8, 2.4, [0x1f6a3a, 0x3fa04a]); for (const [x, y, c] of [[-4, -48, 0xf08ab0], [2, -48, 0xf08ab0], [-1, -50, 0xffc4d8]]) b.ell(x, y, 2.6, 3.2, [0xc85a88, c]); b.px(-1, -48, 0xffe27a);
+    b.ell(-1, -45, 8, 2.4, [0x1f6a3a, 0x3fa04a]); for (const [x, y, c] of [[-4, -48, 0xf08ab0], [2, -48, 0xf08ab0], [-1, -50, 0xffc4d8]].slice(Math.min(n, 3))) b.ell(x, y, 2.6, 3.2, [0xc85a88, c]); if (n < 4) b.px(-1, -48, 0xffe27a); if (n > 2) b.bite(-8, -46, 2.6); if (n > 3) b.curve([[-1, -46], [1, -50], [5, -49]], 0.6, 0.5, 0x3fa04a); // va perdiendo los pétalos
     finish(b, g, this, this.x, this.y, this.face < 0, w, 0x0c1a12);
     if (s === 'stun') stars(g, this.x + this.face * 10, this.y - 58, this.t, 18);
   }

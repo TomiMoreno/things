@@ -1,6 +1,7 @@
 import * as adv from './adv/adv';
 import { NOCHE } from './adv/noche';
 import { PANEL } from './adv/panels';
+import { portrait } from './adv/retratos';
 import { drawWorld, scene, vignette } from './arenas';
 import { applyVol, boost, music, snd, startAudio, vol } from './audio';
 import { BOSSES, PRACTICE, type BossDef } from './bosses';
@@ -190,6 +191,6 @@ function frame(now: number) { requestAnimationFrame(frame); if (manual) { last =
 requestAnimationFrame(frame);
 
 // Gancho de depuración para las capturas y pruebas automáticas.
-(window as unknown as Record<string, unknown>).ratoncito = { manual: (v: boolean) => { manual = v; }, step: () => { behind = false; tick(); }, paint: () => out.drawImage(low, 0, 0, cv.width, cv.height), panel: (k: string, n: number) => { PANEL[k](g, n); out.drawImage(low, 0, 0, cv.width, cv.height); },
+(window as unknown as Record<string, unknown>).ratoncito = { manual: (v: boolean) => { manual = v; }, step: () => { behind = false; tick(); }, paint: () => out.drawImage(low, 0, 0, cv.width, cv.height), cara: (who: string, x: number, y: number, t: number, talk: boolean) => portrait(g, who, x, y, t, talk), panel: (k: string, n: number) => { PANEL[k](g, n); out.drawImage(low, 0, 0, cv.width, cv.height); },
   noche: (s: string, st: number) => { enter('adv'); adv.debug.test({ id: 'b_noche', biome: 'reloj', x: 91, y: 91, map: [], boss: 'noche', exits: 'l' }); const f = adv.debug.field(); adv.debug.save().fl['antes.noche'] = 1; f.startBoss(NOCHE.make()); f.phase = 'fight'; f.boss.start(f); f.boss.stage = st; f.boss.set(s); f.p.x = 110; f.p.inv = 9999; },
   adv: adv.debug, begin: (i: number) => { enter('adv'); adv.begin(i, () => enter('title'), null, () => false); }, test: (d: never, ab?: string[]) => { enter('adv'); return adv.debug.test(d, ab); }, go: (i: number, f = (_: World) => {}) => { rush = -1; fight(i < 0 ? PRACTICE : BOSSES[i]); f(w); }, world: () => w, save, mode: () => mode, enter, room: (i: number) => { room = i; } };

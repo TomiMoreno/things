@@ -105,6 +105,21 @@ export class Buf {
       for (let j = 0; j < th; j++) for (let k = 0; k < th; k++) this.raw(x + j, y + k, col);
     }
   }
+  /** Marca (rasguño, grieta) que solo pinta donde ya hay dibujo. `lit`: borde claro de un lado. */
+  scar(p: number[][], col: number, lit?: number) {
+    const put = (x: number, y: number, c: number) => { if (x >= 0 && y >= 0 && x < this.w && y < this.h && this.d[y * this.w + x]) this.d[y * this.w + x] = abgr(c); };
+    for (let i = 0; i + 1 < p.length; i++) {
+      const x1 = this.tx(p[i][0], p[i][1]), y1 = this.ty(p[i][0], p[i][1]), x2 = this.tx(p[i + 1][0], p[i + 1][1]), y2 = this.ty(p[i + 1][0], p[i + 1][1]), n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1))));
+      for (let j = 0; j <= n; j++) { const x = Math.round(lerp(x1, x2, j / n)), y = Math.round(lerp(y1, y2, j / n)); if (lit !== undefined) put(x + 1, y + 1, lit); put(x, y, col); }
+    }
+  }
+  /** Mordisco: borra lo dibujado en un óvalo. Usar antes del contorno, que bordea el agujero. */
+  bite(cx: number, cy: number, r: number, ry = r) {
+    const X = this.tx(cx, cy), Y = this.ty(cx, cy);
+    for (let y = Math.max(0, Math.ceil(Y - ry)); y <= Math.min(this.h - 1, Y + ry); y++) for (let x = Math.max(0, Math.ceil(X - r)); x <= Math.min(this.w - 1, X + r); x++) if (((x - X) / r) ** 2 + ((y - Y) / ry) ** 2 <= 1) this.d[y * this.w + x] = 0;
+  }
+  /** Curita en cruz. */
+  tape(x: number, y: number, k = 1) { for (const d of [-1, 1]) this.cap(x - 3 * k, y - 2 * k * d, x + 3 * k, y + 2 * k * d, 1.3 * k, 1.3 * k, [0xc89070, 0xf0c8a0, 0xffe4c4]); this.px(x, y, 0xa86848); }
   /** Rectángulo sin transformar (para escenarios). */
   rect(x: number, y: number, w: number, h: number, f: Fill) {
     x = Math.round(x + this.ox); y = Math.round(y + this.oy);
