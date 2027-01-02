@@ -149,7 +149,7 @@ export class Player {
 let b0: Buf | undefined;
 
 export interface Skin { art: Record<string, number>; fur: Ramp; paw: Ramp; cape: Ramp; hem: number; eye: number }
-const HERO: Skin = {
+export const MOUSE: Skin = {
   art: { W: 0xf4ecec, w: 0xcfc3d2, d: 0x9486a4, p: 0xe88a98, P: 0xf8b4b4, c: 0xfffaf2, n: 0xe0566e, b: 0xf6b9b4, e: 0x1c1226, h: 0xffffff },
   fur: [0x9486a4, 0xcfc3d2, 0xf4ecec], paw: [0xc86c80, 0xf0a0a4], cape: [0x7c1834, 0xb8283f, 0xe2434c, 0xff7a68], hem: 0xffb48c, eye: 0x1c1226,
 };
@@ -175,7 +175,7 @@ const EAR = ['..wWWw...', '.wWWWWWw.', 'wWWPPPWWw', 'wWPPppPWw', 'wWPppppWw', 'w
 const EAR2 = ['..wwww..', '.wwWWww.', 'dwPPPPww', 'dwPpppww', 'ddppppww', '.ddppww.', '..dddd..'];
 
 /** El Ratoncito, mirando a la derecha, con los pies en el origen. */
-export function drawMouse(b: Buf, p: Player, k: Skin = HERO) {
+export function drawMouse(b: Buf, p: Player, k: Skin = MOUSE) {
   b.dither = 0;
   const sit = p.sit, slide = p.slide; if (p.slam > 0) { p = Object.assign(Object.create(Object.getPrototypeOf(p)), p); p.atkT = 4; p.atkDir = 'd'; } else if (p.hook) { p = Object.assign(Object.create(Object.getPrototypeOf(p)), p); p.spT = 8; }
   const air = !p.ground && !sit, dash = p.dashT > 0, heal = p.healT > 0, hurt = p.hurtT > 0, atk = p.atkT > 0, mov = p.ground && Math.abs(p.vx) > 0.3 && !hurt && !dash;

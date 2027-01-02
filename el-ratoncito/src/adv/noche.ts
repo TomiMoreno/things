@@ -20,6 +20,7 @@ const cutAt: Record<string, number> = { estocada: 25, picado: 30, alza: 27, dobl
 class Noche extends Boss {
   hands = [hand(84), hand(316)]; side = 0; tx = 0; ty = 0; wheel = 0;
   echo = 0; deck: string[] = []; path: number[][] = [];
+  bits = [0xffe6a0, 0xffb070, 0x968dd8];
   constructor() {
     super(); this.x = 200; this.y = 125; this.setHp(230); this.phases = [0.75, 0.48, 0.215]; this.stunAt = 33; this.introT = 138; this.changeT = 76;
   }
@@ -427,6 +428,18 @@ function cloak() {
     b.glow(b.ox, b.oy, 43, 0xf98277, 0.58); b.outline(OUT);
   }, 122, 105);
 }
+/** El manto se rasga con el daño y por los tajos se ve venir el día. */
+function torn(n: number) {
+  const m = cloak(); if (!n) return m;
+  return sprite('manto' + n, m.w, m.h, b => {
+    b.d.set(m.d); const rip = (p: number[][], r: number) => { for (let i = 0; i + 1 < p.length; i++) for (const k of [0, 1, 2]) if (k <= r) b.scar([[p[i][0] + k, p[i][1]], [p[i + 1][0] + k, p[i + 1][1]]], [0xffb070, 0xffe6a0, 0xfffbe0][k]); };
+    rip([[-34, -14], [-29, 2], [-36, 14], [-31, 30]], 1); rip([[52, -22], [60, -6], [56, 8]], 0);
+    if (n > 1) { rip([[-62, -6], [-70, 10], [-64, 24], [-72, 36]], 1); rip([[24, 22], [31, 36], [26, 52]], 1); b.bite(-69, 50, 9, 8); b.bite(75, 56, 9, 7); }
+    if (n > 2) { rip([[78, 14], [86, 24], [80, 36]], 2); rip([[-12, 26], [-18, 40], [-10, 54], [-15, 66]], 2); rip([[22, -90], [26, -78], [22, -70]], 1); b.bite(-106, 24, 10, 8); b.bite(1, 80, 9, 9); b.bite(108, -18, 9, 7); }
+    if (n > 3) { rip([[-26, -86], [-31, -72], [-27, -58], [-33, -46]], 2); rip([[40, -8], [46, 10], [40, 26], [48, 40]], 2); rip([[-52, 16], [-44, 26], [-50, 40]], 2); b.bite(106, 26, 12, 9); b.bite(-36, 62, 9, 8); b.bite(-88, -46, 9, 8); }
+    b.outline(n > 2 ? 0xffc890 : 0x5a4a98);
+  }, m.ox, m.oy);
+}
 function crescent(r: number) {
   return sprite('luna' + r, 2 * r + 8, 2 * r + 8, b => {
     for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
@@ -476,7 +489,7 @@ function palm(pose: string, lit: boolean) {
   });
 }
 function giant(g: Ctx, w: World, n: Noche) {
-  const t = n.t, s = n.state, x = round(n.x), y = round(n.y), b = cloak(), change = s === 'change';
+  const t = n.t, s = n.state, x = round(n.x), y = round(n.y), b = torn(n.wear), change = s === 'change';
   g.save(); g.beginPath(); g.rect(0, 0, w.W, FY); g.clip();
   if (n.small) { const k = 1 - unit((t - 10) / 46) * 0.9; g.translate(x, y); g.scale(k, k); g.translate(-x, -y); }
   if (n.stage === 3) g.globalAlpha = 0.82;

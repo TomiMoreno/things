@@ -281,8 +281,16 @@ export abstract class Boss {
   stagger(w: World) { const a = this.aim(); this.stunAcc = 0; this.set('stun'); w.snd('boom'); w.quake(5); w.ring(a.x, a.y, 0xfff0c0, 34); this.onStun(w); }
   set(s: string) { this.state = s; this.t = 0; }
   setHp(n: number) { this.hp = this.maxHp = n; }
+  /** Colores de lo que se le desprende al lastimarse: astillas, plumas, pelusa. */
+  bits: number[] = [0xffffff, 0xd8c8b0];
+  /** Cuánto se le nota el daño, de 0 a 4. Los escalones caen sobre los cambios de fase y a mitad de camino entre ellos. */
+  get wear() {
+    const [a = 0.5, b, c] = this.phases, r = this.ratio, T = b === undefined ? [(1 + a) / 2, a, a * 0.6, a * 0.3] : c === undefined ? [(1 + a) / 2, a, (a + b) / 2, b] : [(1 + a) / 2, a, b, (b + c) / 2];
+    let n = 0; while (n < 4 && r <= T[n]) n++; return n;
+  }
   damage(w: World, n: number, x: number, y: number) {
-    this.hp -= n; this.flash = 6; this.stunAcc += n; w.hitstop = 3; w.snd('hit');
+    const was = this.wear; this.hp -= n; this.flash = 6; this.stunAcc += n; w.hitstop = 3; w.snd('hit');
+    if (this.wear > was) { w.fx(22 + this.wear * 7, x, y, this.bits, 3.4, 0.13, 62); w.ring(x, y, this.bits[0], 26); w.snd('rip'); w.quake(4); }
     w.fx(7, x, y, [0xffffff, 0xffe0a0, 0xe8a060], 2.4); w.spark(x, y, w.p.atkDir === 's' ? 0.4 * (w.t % 2 ? 1 : -1) : 1.57 + 0.4 * (w.t % 2 ? 1 : -1));
     if (this.hp <= 0) { this.hp = 0; this.set('dead'); w.bossDie(); return; }
     if (this.ratio <= (this.phases[this.stage - 1] ?? -1)) this.pend = true;
@@ -296,6 +304,7 @@ export abstract class Boss {
     if (this.state === 'dead') { this.vx *= 0.9; if (this.y < FY && this.falls()) { this.vy += 0.2; this.y = Math.min(FY, this.y + this.vy); } if (w.pt % 7 === 0 && w.pt < 110) { const b = this.hurt()[0] ?? box(this.x, this.y - 20, 20, 20); w.fx(12, b.x + Math.random() * b.w, b.y + Math.random() * b.h, [0xffffff, 0xffd890, 0xe86a50], 2.6, 0.02, 34); w.snd('hit'); w.quake(2.5); } if (w.pt === 110) { w.snd('boom'); w.ring(this.x, this.y - 20, 0xffffff, 70); w.fx(60, this.x, this.y - 20, [0xffffff, 0xffe0a0, 0xd8c8f0], 4, 0.02, 60); w.quake(8); } return; }
     if (this.pend && this.calm.includes(this.state)) { this.pend = false; this.stage++; this.stunAcc = 0; this.set('change'); this.onChange(w); }
     if (this.state === 'change') { this.harmless = true; if (this.t === 12) { w.snd('roar'); w.quake(8); w.ring(this.aim().x, this.aim().y, 0xffb0a0, 60); } this.changing(w); if (this.t > this.changeT) { this.harmless = false; this.set(this.calm[0]); } return; }
+    if (!w.quiet && this.hurt().length && this.age % [1e9, 1e9, 64, 36, 20][this.wear] === 0) { const a = this.aim(); w.fx(1 + (this.wear > 3 ? 1 : 0), a.x + Math.sin(this.age) * 10, a.y - 4, this.bits, 0.9, 0.035, 54); } // se le van cayendo pedacitos
     this.ai(w);
   }
   changing(_w: World) {}

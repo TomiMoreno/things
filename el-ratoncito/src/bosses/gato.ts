@@ -13,6 +13,7 @@ interface Paw { x: number; y: number; s: 'up' | 'aim' | 'fall' | 'floor' | 'swee
 export class Gato extends Boss {
   paw: Paw[] = [{ x: 64, y: 96, s: 'up', t: 0 }, { x: 320, y: 96, s: 'up', t: 0 }];
   hx = 192; hy = 80; n = 0; cur = 0; open = 0; rally = 0; swat = 0;
+  bits = [0x8c70b0, 0xc0a4dc, 0x614a84];
   constructor() { super(); this.setHp(205); this.stunAt = 24; this.x = 192; this.introT = 160; this.phases = [0.68, 0.34]; this.changeT = 100; }
   intro(w: World) { this.hy = 80 + Math.max(0, 60 - this.t) * 2; if (this.t === 70) { w.snd('meow'); w.snd('roar'); w.quake(8); } this.open = this.t > 68 && this.t < 125 ? 1 : this.open * 0.8; }
   private low() { return this.state === 'bitten' || this.state === 'stun'; }
@@ -71,16 +72,20 @@ export class Gato extends Boss {
   /** Capa de fondo: la cabeza gigante y las patas de la etapa 1. */
   drawBack(g: Ctx, w: World) {
     const gone = this.state === 'dead' ? w.pt * w.pt * 0.012 : 0; if (gone > 170) return;
-    const b = (A ??= new Buf(384, 216)).clear(), dead = this.state === 'stun' || this.state === 'dead', lit = this.low() || this.state === 'dead' || this.state === 'bite', C = lit ? LIT : DIM, X = this.hx, Y = this.hy + gone, a = this.age, IR: Ramp = this.stage === 3 ? [0xa83010, 0xf08018, 0xffe060] : EYE;
+    const b = (A ??= new Buf(384, 216)).clear(), n = this.wear, dead = this.state === 'stun' || this.state === 'dead', lit = this.low() || this.state === 'dead' || this.state === 'bite', C = lit ? LIT : DIM, X = this.hx, Y = this.hy + gone, a = this.age, IR: Ramp = this.stage === 3 ? [0xa83010, 0xf08018, 0xffe060] : EYE;
     b.at(X * 0.4 + 115, 206); b.ell(0, 0, 98, 82, DIM); b.at(); b.cap(X, Math.min(Y + 14, 170), X * 0.4 + 115, 176, 38, 62, DIM); // lomo y cuello
     b.at(X, Y);
     for (const d of [-1, 1]) { b.poly([[d * 18, -34], [d * 56, -14], [d * 54, -66]], C); b.poly([[d * 30, -34], [d * 50, -22], [d * 50, -54]], lit ? PAD : [0x4a2844, 0x5e3450]); }
     b.ell(0, 0, 60, 43, C); for (const x of [-12, 0, 12]) b.cap(x, -40, x * 0.7, -26, 2.4, 1, C[0]); for (const d of [-1, 1]) for (const y of [0, 9]) b.cap(d * 58, y, d * 45, y + 2, 1.8, 0.8, C[0]);
     b.ell(-12, 21, 17, 13, lit ? WHT : [0x4a3f5c, 0x685a7c]); b.ell(12, 21, 17, 13, lit ? WHT : [0x4a3f5c, 0x685a7c]);
-    const o = this.open * 15; if (o > 1.5) { b.ell(0, 27, 15, o, 0x4a1028); b.ell(0, 27 + o * 0.5, 9, o * 0.4, PAD); for (const d of [-1, 1]) { b.poly([[d * 6, 20], [d * 13, 20], [d * 9.5, 32]], 0xffffff); } } else { b.curve([[-13, 25], [-6, 28], [0, 23], [6, 28], [13, 25]], 0.9, 0.9, 0x241a38); for (const d of [-1, 1]) b.poly([[d * 7, 27], [d * 11, 26], [d * 9, 32]], 0xffffff); }
+    const o = this.open * 15; if (o > 1.5) { b.ell(0, 27, 15, o, 0x4a1028); b.ell(0, 27 + o * 0.5, 9, o * 0.4, PAD); for (const d of [-1, 1]) { b.poly(n > 3 && d > 0 ? [[6, 20], [13, 20], [11, 24], [8, 23]] : [[d * 6, 20], [d * 13, 20], [d * 9.5, 32]], 0xffffff); } } else { b.curve([[-13, 25], [-6, 28], [0, 23], [6, 28], [13, 25]], 0.9, 0.9, 0x241a38); for (const d of n > 3 ? [-1] : [-1, 1]) b.poly([[d * 7, 27], [d * 11, 26], [d * 9, 32]], 0xffffff); }
     b.poly([[-6, 12], [6, 12], [0, 18]], PAD);
-    for (const d of [-1, 1]) { for (const k of [-1, 0, 1]) b.line(d * 20, 20 + k * 3, d * 72, 17 + k * 9 + Math.sin(a * 0.05 + k) * 2, 0xd8d0e8); const ex = d * 27; if (dead) { b.cap(ex - 9, -12, ex + 9, 4, 1.7, 1.7, 0xf4ff8a); b.cap(ex + 9, -12, ex - 9, 4, 1.7, 1.7, 0xf4ff8a); continue; }
+    for (const d of [-1, 1]) { for (const k of [-1, 0, 1]) if (n > 1 && d > 0 && k === 0 || n > 2 && d < 0 && k < 0) b.line(d * 20, 20 + k * 3, d * 38, 18 + k * 5, 0xd8d0e8); else b.line(d * 20, 20 + k * 3, d * 72, 17 + k * 9 + Math.sin(a * 0.05 + k) * 2, 0xd8d0e8); const ex = d * 27; if (dead) { b.cap(ex - 9, -12, ex + 9, 4, 1.7, 1.7, 0xf4ff8a); b.cap(ex + 9, -12, ex - 9, 4, 1.7, 1.7, 0xf4ff8a); continue; }
       b.ell(ex, -4, 16.5, 14, 0x150d22); b.ell(ex, -4, 14.5, 12, IR); const lx = clamp((w.p.x - X - ex) / 18, -6, 6), ly = clamp((w.p.y - Y) / 26, -3, 4), wide = this.state === 'tellBite' || this.state === 'bite' ? 7 : 3; b.ell(ex + lx, -4 + ly, wide, 9.5, 0x120a1c); b.ell(ex + lx - 3, -9 + ly, 2, 2, 0xffffff); b.poly([[ex - 19, -24], [ex + 19, -24], [ex + 19, d > 0 ? -15 : -6], [ex - 19, d > 0 ? -6 : -15]], [C[1], C[2]]); }
+    b.at(X, Y); const R = lit ? 0xd86a80 : 0xb0506c, L = C[C.length - 1]; // oreja mordida, arañazos, curitas y un ojo morado
+    if (n > 0) for (const i of [0, 1, 2]) b.scar([[-50 + i * 6, 8 + i], [-42 + i * 6, 20 + i]], R, L); if (n > 1) { b.bite(56, -50, 6, 5); b.scar([[46, -26], [50, -36]], R, L); }
+    if (n > 2) { b.tape(3, -29, 2); if (!dead) { b.ell(27, -11, 17, 8, lit ? [0x4a2050, 0x7a3a6a] : [0x2a1634, 0x4a2448]); b.line(11, -4, 43, -4, 0x150d22, 2); } for (const i of [0, 1]) b.scar([[20 + i * 7, 10], [27 + i * 7, 22]], R, L); }
+    if (n > 3) { b.bite(-54, -36, 5, 6); b.bite(50, -62, 7, 6); b.tape(-42, -22, 1.7); b.scar([[-34, -24], [-27, -6], [-21, 14]], R, L); }
     b.outline(0x0d0716); if (this.flash > 3 && lit) b.tint(0xffffff); b.blit(g, 0, 0);
     if (this.state === 'stun') stars(g, X, Y - 52, this.t, 40);
   }
@@ -89,7 +94,7 @@ export class Gato extends Boss {
     const b = A.clear(), a = this.age;
     for (const [i, q] of this.paw.entries()) { const act = q.s !== 'up', C = act ? LIT : DIM, sx = this.hx * 0.4 + 115 + (i ? 78 : -78), j = q.s === 'aim' && q.t > 14 ? Math.sin(a * 1.5) : 0; b.at(); const flat = q.s === 'sweep' || ['tellSweep', 'tellBall', 'bolas'].includes(this.state) && i === this.cur || this.state === 'tellClap', jy = (this.swat > 0 && i === this.cur ? -Math.sin((this.swat / 10) * 3.14) * 16 : 0) + gone;
       if (flat) b.curve([[i ? 420 : -36, FY - 34], [(q.x + (i ? 420 : -36)) / 2, FY - 24], [q.x, q.y - 14 + jy]], 17, 15, C); else b.curve([[sx, 190], [(sx + q.x) / 2 + (i ? 26 : -26), Math.min(120, q.y - 10)], [q.x, q.y - 24], [q.x, q.y - 14]], 21, 16, C);
-      b.at(q.x + j, q.y + jy); b.ell(0, -14, 23, 15, C); for (let k = -1; k <= 1; k++) { b.ell(k * 13, -7, 8, 7, C); b.poly([[k * 13 - 2.4, -4], [k * 13 + 2.4, -4], [k * 13, 2]], act ? 0xffffff : 0x6a5a80); } for (const k of [-0.5, 0.5]) b.line(k * 13, -14, k * 13, -3, C[0]); }
+      b.at(q.x + j, q.y + jy); b.ell(0, -14, 23, 15, C); for (let k = -1; k <= 1; k++) { b.ell(k * 13, -7, 8, 7, C); b.poly([[k * 13 - 2.4, -4], [k * 13 + 2.4, -4], [k * 13, 2]], act ? 0xffffff : 0x6a5a80); } for (const k of [-0.5, 0.5]) b.line(k * 13, -14, k * 13, -3, C[0]); const n = this.wear; if (n > (i ? 2 : 0)) for (const k of [0, 1, 2]) b.scar([[-12 + k * 6, -25], [-8 + k * 6, -16]], act ? 0xd86a80 : 0xb0506c, C[C.length - 1]); if (n > (i ? 3 : 1)) b.tape(i ? -6 : 9, -19, 1.5); }
     b.outline(0x0d0716); if (this.flash > 3 && !this.low()) b.tint(0xffffff); g.save(); g.beginPath(); g.rect(0, 0, 384, FY + 3); g.clip(); b.blit(g, 0, 0); g.restore();
   }
   draw(g: Ctx, w: World) { if (this.state !== 'dead' || w.pt < 110) this.drawPaws(g, w); }

@@ -10,6 +10,7 @@ const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a)
 export class Tijeras extends Boss {
   a = 1.57; open = 0.3; dir = 1; n = 0; two = false;
   bl: Blade[] = [{ x: 0, y: 0, a: 1.57, v: 0, s: 'libre' }, { x: 0, y: 0, a: 1.57, v: 0, s: 'libre' }];
+  bits = [0xc4d0e8, 0xffffff, 0xa85a38];
   constructor() { super(); this.setHp(118); this.stunAt = 22; this.phases = [0.6, 0.28]; this.x = 280; this.y = 110; }
   intro(w: World) { this.y = 112 + Math.max(0, 40 - this.t) * -4; this.open = this.t > 48 ? 0.3 + Math.abs(Math.sin(this.t * 0.35)) * 0.5 : 0.1; if (this.t > 48 && this.t % 9 === 0) w.snd('clink'); if (this.t === 50) w.quake(4); }
   hurt(): Box[] { if (this.two) return this.bl.map(q => this.bx(q.x, q.y, q.a, 25)); return [this.bx(this.x, this.y, this.a, 26)]; }
@@ -55,7 +56,9 @@ export class Tijeras extends Boss {
   private settle(q: Blade) { if (q.s === 'clavada') { q.v += 0.3; q.y = Math.min(Math.max(FY - 9, q.y > FY - 9 ? q.y : 0), q.y + q.v); } }
   private hoja(b: Buf, x: number, y: number, a: number, flip: number, col: Ramp) {
     b.at(x, y, a, 1.3, flip * 1.3); b.poly([[-6, -3.4], [16, -3], [27, 1.6], [16, 2.2], [-6, 2.4]], STEEL.slice(0, 3)); b.line(-4, 1.6, 26, 1.6, 0xffffff); b.line(-2, -2.6, 15, -2.2, 0x8794b8);
-    b.cap(-6, 0, -12, 3, 2.4, 2, col); b.ell(-18, 6, 8, 6, col, 0.3); b.ell(-18, 6, 4.4, 2.8, 0, 0.3); b.px(-13, 1, 0xffffff);
+    b.cap(-6, 0, -12, 3, 2.4, 2, col); b.ell(-18, 6, 8, 6, col, 0.3); b.ell(-18, 6, 4.4, 2.8, 0, 0.3); b.px(-13, 1, 0xffffff); const n = this.wear; // melladas, oxidadas, vendadas y sin punta
+    if (n > 1) { for (const [X, r] of [[4, 2.2], [13, 1.8]]) { b.ell(X, -1, r, r * 0.6, [0x7a3a24, 0xb86a3c]); } b.scar([[19, -2], [16, 1]], 0x3a4060, 0xffffff); } if (n > 2) { for (const q of [0, 2.4, 4.8]) b.scar([[-11 + q, -3], [-12 + q, 5]], 0xf0c8a0, 0xffe4c4); b.scar([[-24, 3], [-21, 6], [-23, 9]], 0x1a1020); }
+    if (n > 0) b.bite(9, 2.6, 1.7); if (n > 1) b.bite(17, 2.6, 2); if (n > 3) { b.bite(27, 1, 4.6); b.bite(2, 2.8, 1.5); }
   }
   draw(g: Ctx, w: World) {
     const one = (x: number, y: number, f: (b: Buf) => void) => { const b = (B ??= new Buf(140, 140, 70, 70)).clear(); f(b); for (let i = 0; i < b.d.length; i++) if (b.d[i] === 0xff000000) b.d[i] = 0; finish(b, g, this, x, y, false, w, 0x10101e); };
