@@ -1,11 +1,11 @@
 // Modo Historia: cuartos conectados, guardado, diálogos, mapa, tienda y cinemáticas.
 import { drawWorld, scene } from '../arenas';
-import { applyVol, boost, music, snd, vol } from '../audio';
+import { boost, music, snd, vol } from '../audio';
 import { BOSSES, type BossDef } from '../bosses';
 import { device, flush, gameInput, hit, noInput, press, tapped, tookBlur } from '../input';
 import { COST, Player } from '../player';
 import { clamp, text, textW } from '../px';
-import { DIM, GOLD, INK, OUT, RED, U, cheese, g, hero, isTouch, list, nav, panel, say, spool, wrap } from '../ui';
+import { DIM, GOLD, INK, OUT, RED, U, cheese, g, hero, isTouch, isVol, list, nav, panel, say, spool, wrap } from '../ui';
 import { FY, VH, VW } from '../world';
 import { BIOME } from './biomes';
 import { drawField, look } from './draw';
@@ -136,9 +136,9 @@ function gotTick() {
 const shadeAll = (a = 0.76) => { g.fillStyle = `rgba(10,6,20,${a})`; g.fillRect(0, 0, VW, VH); };
 const exitBtn = (s = say('Esc para volver', 'B para volver', 'Volver')) => { text(g, s, VW - 12, 203, { al: 'r', col: DIM, out: OUT }); if (tapped(VW - 100, 194, 100, 22)) press('back'); };
 function pauseTick() {
-  shadeAll(); text(g, 'Pausa', VW / 2, 36, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', 'Mapa', 'Costurero de viaje', `Música: ${vol.mus ? 'sí' : 'no'}`, `Efectos: ${vol.sfx ? 'sí' : 'no'}`, ...(toggleFull ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : []), 'Guardar y salir']; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, VW / 2, 64, sel, 18);
-  text(g, 'Al volver, arrancás en la última cama.', VW / 2, 198, { al: 'c', col: DIM });
-  if (hit('pause') || hit('back')) { open('play'); return; } if (!hit('ok')) return; const s = it[sel]; snd('ok'); if (s === 'Seguir') open('play'); else if (s === 'Mapa') { back = 'pause'; open('map'); } else if (s[0] === 'C') { back = 'pause'; open('bag'); } else if (s[0] === 'P') toggleFull?.(); else if (s[0] === 'G') fadeTo(() => { keep(); leave?.(); }); else { if (s[0] === 'M') vol.mus = !vol.mus; else vol.sfx = !vol.sfx; applyVol(); }
+  shadeAll(); text(g, 'Pausa', VW / 2, 36, { k: 2, al: 'c', col: 0xfff4d8, col2: 0xffb860 }); const it = ['Seguir', 'Mapa', 'Costurero de viaje', 'Música', 'Efectos', ...(toggleFull ? [`Pantalla completa: ${isFull() ? 'sí' : 'no'}`] : []), 'Guardar y salir']; sel = nav(Math.min(sel, it.length - 1), it.length); sel = list(it, VW / 2, 64, sel, 18);
+  text(g, isVol(it[sel]) ? say('Izquierda y derecha: volumen', 'Izquierda y derecha: volumen', 'Tocá la barra, el - o el +') : 'Al volver, arrancás en la última cama.', VW / 2, 198, { al: 'c', col: DIM });
+  if (hit('pause') || hit('back')) { open('play'); return; } if (!hit('ok')) return; const s = it[sel]; snd('ok'); if (s === 'Seguir') open('play'); else if (s === 'Mapa') { back = 'pause'; open('map'); } else if (s[0] === 'C') { back = 'pause'; open('bag'); } else if (s[0] === 'P') toggleFull?.(); else if (s[0] === 'G') fadeTo(() => { keep(); leave?.(); });
 }
 /** Salidas, camas y estaciones de un cuarto, en pantallas; se calcula una sola vez. */
 const MARK = new Map<string, { gaps: [number, number][]; spots: [number, number, boolean][] }>();

@@ -1,7 +1,16 @@
 // Efectos sintetizados y el volumen general. La música la toca la orquesta de music.ts.
 import { Orchestra } from './music';
 let ac: AudioContext | null = null, sfxG: GainNode, musG: GainNode, noise: AudioBuffer;
-export const vol = { sfx: true, mus: true };
+/** Volumen de 0 a 10. 7 es el de fábrica. */
+export const VOL = 7, vol = { sfx: VOL, mus: VOL };
+type Ch = keyof typeof vol;
+const last = { sfx: VOL, mus: VOL }; let saved = () => {};
+export const onVol = (f: () => void) => { saved = f; };
+export function setVol(k: Ch, n: number) { n = Math.max(0, Math.min(10, n)); if (n === vol[k]) return; if (!n) last[k] = vol[k]; vol[k] = n; applyVol(); saved(); }
+/** Silencia un canal o lo devuelve a donde estaba. */
+export const toggleVol = (k: Ch) => setVol(k, vol[k] ? 0 : last[k]);
+export function mute() { const on = !(vol.mus || vol.sfx); for (const k of ['mus', 'sfx'] as Ch[]) if (on || vol[k]) setVol(k, on ? last[k] : 0); }
+const curve = (n: number) => (n / VOL) ** 2; // el oído no es lineal: así cada paso se nota parecido
 let orq: Orchestra | null = null, wanted = '';
 
 export function startAudio() {
@@ -15,7 +24,7 @@ export function startAudio() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) void ac!.suspend(); else void ac!.resume(); });
 }
 const MUS = 0.8;
-export function applyVol() { if (ac) { sfxG.gain.value = vol.sfx ? 0.5 : 0; musG.gain.value = vol.mus ? MUS : 0; } }
+export function applyVol() { if (ac) { sfxG.gain.value = 0.5 * curve(vol.sfx); musG.gain.value = MUS * curve(vol.mus); } }
 
 function tone(type: OscillatorType, f0: number, f1: number, dur: number, g: number, at = 0, out = sfxG) {
   if (!ac) return;
